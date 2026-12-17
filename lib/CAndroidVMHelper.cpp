@@ -613,10 +613,12 @@ void CAndroidVMHelper::acknowledgeThorAction(std::uint64_t revision, ThorAction 
 
 void CAndroidVMHelper::publishThorHeroes(std::uint64_t revision, const std::vector<ThorHeroEntry> & heroes)
 {
-	callCustomMethod(NATIVE_METHODS_DEFAULT_CLASS, "publishThorHeroes", "(J[I[Ljava/lang/String;[I[I[I)V",
+	callCustomMethod(NATIVE_METHODS_DEFAULT_CLASS, "publishThorHeroes", "(J[I[Ljava/lang/String;[I[I[I[J[I)V",
 		[revision, &heroes](JNIEnv * env, jclass cls, jmethodID methodId)
 		{
 			const auto size = static_cast<jsize>(heroes.size());
+			jlongArray portraits = env->NewLongArray(size);
+			jintArray mana = env->NewIntArray(size * 2);
 			jintArray ids = env->NewIntArray(size);
 			jintArray movement = env->NewIntArray(size);
 			jintArray maximum = env->NewIntArray(size);
@@ -626,6 +628,10 @@ void CAndroidVMHelper::publishThorHeroes(std::uint64_t revision, const std::vect
 			for(jsize index = 0; index < size; ++index)
 			{
 				const auto & hero = heroes[index];
+				const jlong portrait = static_cast<jlong>(hero.portraitKey);
+				const jint points[] = {hero.mana, hero.manaLimit};
+				env->SetLongArrayRegion(portraits, index, 1, &portrait);
+				env->SetIntArrayRegion(mana, index * 2, 2, points);
 				const jint id = hero.id, move = hero.movement, max = hero.maximumMovement;
 				const jint state = (hero.selected ? 1 : 0) | (hero.sleeping ? 2 : 0);
 				env->SetIntArrayRegion(ids, index, 1, &id);
@@ -636,7 +642,9 @@ void CAndroidVMHelper::publishThorHeroes(std::uint64_t revision, const std::vect
 				env->SetObjectArrayElement(names, index, name);
 				env->DeleteLocalRef(name);
 			}
-			env->CallStaticVoidMethod(cls, methodId, static_cast<jlong>(revision), ids, names, movement, maximum, flags);
+			env->CallStaticVoidMethod(cls, methodId, static_cast<jlong>(revision), ids, names, movement, maximum, flags, portraits, mana);
+			env->DeleteLocalRef(portraits);
+			env->DeleteLocalRef(mana);
 			env->DeleteLocalRef(ids);
 			env->DeleteLocalRef(names);
 			env->DeleteLocalRef(movement);

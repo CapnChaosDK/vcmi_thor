@@ -59,8 +59,8 @@ Status values: `planned`, `proposed`, `approved`, `in progress`, `awaiting CI`, 
 
 ## Current state
 
-- Thor layout and menu audit fixes are implemented locally. See the
-  [current contract](#slice-67--thor-layout-and-menu-audit-fixes) and
+- Slice 69 builds on the hardware-validated Slice 68 Map first view.
+  See the [current contract](#slice-69--graphical-adventure-companion) and
   [device validation plan](CI/thor-validation-plan.json).
 
 - The candidate companion moved to
@@ -3541,7 +3541,7 @@ GitHub digest, and the APK matched receipt SHA-256
 - Native changes are limited to the Thor owner adapters and existing bounded
   browser transport. The changes carry forward with these adapters during an
   upstream update. Native game rules and window callbacks are unchanged.
-- [Candidate hardware checklist](CI/thor-validation-plan.json).
+- [Subsequent integrated checklist](docs/validation/thor-map-first-validation-plan.json).
   [Historical Slice 66 checklist](docs/validation/thor-companion-gameplay-validation-plan.json).
 
 ## Slice 68 — Map-first Adventure view
@@ -3557,5 +3557,22 @@ GitHub digest, and the APK matched receipt SHA-256
   app and applies only when Adventure owns the lower panel.
 - The layout switch is local to the Android presentation. Existing map gestures,
   native route authority and contextual actions serve both layouts.
-- The [candidate checklist](CI/thor-validation-plan.json) covers returning from
+- The [candidate checklist](docs/validation/thor-map-first-validation-plan.json) covers returning from
   native child windows, panel recreation, relaunch and the full-deck fallback.
+
+## Slice 69 — Graphical Adventure companion
+
+- Status: implemented, awaiting candidate CI and hardware validation.
+- Map first keeps the centre map interactive between up to eight local hero
+  portraits and Next Hero, Sleep/Wake, Spellbook, Towns and End Turn. Towns
+  temporarily opens the full tabs. Map returns to the dashboard. Full deck
+  restores the wider map and saves the layout choice.
+- Each card uses the installed portrait source through the existing visual cache.
+  Names remain usable without art. Green movement and blue mana bars complement
+  the selected hero's exact totals. Sleeping and selected states have markers.
+- The Thor Adventure adapter adds a portrait key and current/maximum mana per
+  bounded roster entry. Keep the JNI descriptor and Java array lengths in sync
+  when updating upstream. Stable object IDs remain the only selection targets.
+  Native command masks, MainGUI revalidation and route rules are unchanged.
+- [Device checklist](CI/thor-validation-plan.json) covers roster changes,
+  command availability, route actions, interrupted gestures and display recovery.

@@ -105,6 +105,10 @@ std::vector<std::uint64_t> collectThorContextVisualAssetKeys(const ThorContextRe
 		};
 		if(isThorHeroPortraitVisualAssetKey(context.heroPortraitAssetKey))
 			append(context.heroPortraitAssetKey);
+		if(context.contextId == ThorContextIds::ADVENTURE_MAP && context.heroes.size() <= THOR_MAX_HEROES)
+			for(const auto & hero : context.heroes)
+				if(isThorHeroPortraitVisualAssetKey(hero.portraitKey))
+					append(hero.portraitKey);
 		if(context.heroManagement)
 		{
 			for(const auto & slot : context.heroManagement->armySlots)

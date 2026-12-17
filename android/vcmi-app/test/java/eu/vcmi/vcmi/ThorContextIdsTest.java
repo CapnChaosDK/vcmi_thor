@@ -410,9 +410,10 @@ public class ThorContextIdsTest
         assertNotEquals(0, R.string.thor_town_page);
         assertNotEquals(0, R.string.thor_hero_sleeping);
         assertEquals(8, ThorHeroRoster.MAX_HEROES);
-        assertEquals(0, ThorHeroRoster.copyOf(new int[9], new String[9], new int[9], new int[9], new int[9]).ids.length);
+        assertEquals(0, ThorHeroRoster.copyOf(new int[9], new String[9], new int[9], new int[9], new int[9],
+                new long[9], new int[18]).ids.length);
         final ThorHeroRoster roster = ThorHeroRoster.copyOf(new int[]{42}, new String[]{"Hero"},
-                new int[]{100}, new int[]{200}, new int[]{1});
+                new int[]{100}, new int[]{200}, new int[]{1}, new long[]{0}, new int[]{10, 20});
         assertEquals(42, roster.ids[0]);
         assertEquals("Hero", roster.names[0]);
         assertEquals(64, ThorTownRoster.MAX_TOWNS);
