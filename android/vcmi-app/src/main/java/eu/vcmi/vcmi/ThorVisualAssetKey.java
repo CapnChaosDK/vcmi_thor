@@ -6,6 +6,8 @@ final class ThorVisualAssetKey
     static final int CREATURE_KIND = 1;
     static final int ARTIFACT_KIND = 2;
     static final int HERO_KIND = 3;
+    static final int RESULT_OK = 16;
+    static final int EFFECT_KIND = 4;
     static final int MAX_VISUAL_KEYS = 64;
 
     private ThorVisualAssetKey()
@@ -27,6 +29,26 @@ final class ThorVisualAssetKey
         return encode(HERO_KIND, portraitSourceHeroTypeId);
     }
 
+    static long forSpellEffect(int id)
+    {
+        return encode(EFFECT_KIND, id);
+    }
+
+    static long forInterface(int id)
+    {
+        return id >= 0 && id <= RESULT_OK ? encode(5, id) : 0;
+    }
+
+    static boolean interfaceAllowed(String context, long key)
+    {
+        if (!isValid(key) || key >>> 56 != 5) return false;
+        int id = typeId(key);
+        if (ThorContextIds.ADVENTURE_MAP.equals(context)) return id <= 7;
+        if (ThorBattleControls.isBattle(context)) return id == 0 || (id >= 8 && id < RESULT_OK);
+        if (ThorContextIds.BATTLE_RESULT.equals(context)) return id == 0 || id == RESULT_OK;
+        return ThorContextIds.SPELLBOOK.equals(context) && id == 0;
+    }
+
     private static long encode(final int kind, final int typeId)
     {
         return typeId < 0 ? 0L : (((long) kind) << 56) | ((long) typeId + 1L);
@@ -37,7 +59,8 @@ final class ThorVisualAssetKey
         final int kind = (int) (key >>> 56);
         final long typeIdPlusOne = key & 0xffffffffL;
         final long reserved = (key >>> 32) & 0xffffffL;
-        return (kind == CREATURE_KIND || kind == ARTIFACT_KIND || kind == HERO_KIND)
+        return (kind == CREATURE_KIND || kind == ARTIFACT_KIND || kind == HERO_KIND || kind == EFFECT_KIND
+                || kind == 5 && typeIdPlusOne <= RESULT_OK + 1)
                 && typeIdPlusOne > 0 && typeIdPlusOne <= ((long) Integer.MAX_VALUE + 1L) && reserved == 0;
     }
 

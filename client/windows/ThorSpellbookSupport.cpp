@@ -8,6 +8,7 @@
 
 #if defined(VCMI_ANDROID) && defined(TARGET_AYN_THOR)
 #include "../GameEngine.h"
+#include "../thor/ThorVisualAssetPublisher.h"
 #include "../GameInstance.h"
 #include "../CPlayerInterface.h"
 #include "../battle/BattleInterface.h"
@@ -113,7 +114,11 @@ void CSpellWindow::refreshThorSpellbook(bool invalidate, bool force)
 	if(state.revision == previous.revision) return;
 	CAndroidVMHelper bridge;
 	bridge.publishThorContext(state.revision, state.contextId, {}, {});
-	if(state.spellbook) bridge.publishThorSpellbook(state.revision, *state.spellbook);
+	if(state.spellbook)
+	{
+		bridge.publishThorSpellbook(state.revision, *state.spellbook);
+		publishThorVisualAssets(state);
+	}
 }
 
 bool CSpellWindow::executeThorSpellbook(const ThorActionRequest & request)

@@ -2,7 +2,6 @@ package eu.vcmi.vcmi;
 
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Paint;
 import android.graphics.RectF;
 import android.view.MotionEvent;
 
@@ -10,9 +9,10 @@ import android.view.MotionEvent;
 final class ThorBattleDeck
 {
     private final ThorControlGesture gesture = new ThorControlGesture(0);
+    ThorBattlePanel panel = ThorBattlePanel.EMPTY;
     private ThorExtendedCommands commands = ThorExtendedCommands.EMPTY;
     void cancel() { gesture.cancel(); }
-    void reset() { cancel(); commands = ThorExtendedCommands.EMPTY; }
+    void reset() { cancel(); panel = ThorBattlePanel.EMPTY; commands = ThorExtendedCommands.EMPTY; }
     void update(final ThorExtendedCommands state) { cancel(); commands = state; }
 
     private int label(final String context, final int control)
@@ -31,16 +31,18 @@ final class ThorBattleDeck
         }
     }
 
-    void draw(final Canvas canvas, final Paint paint, final Context context, final String id,
-              final long mask, final ThorPresentationLayout layout, final float density)
+    void draw(final Canvas canvas, final Context context, final String id,
+              final long mask, final ThorPresentationLayout layout, final ThorSkin skin)
     {
         for (int control = 1; control <= ThorBattleControls.count(id); ++control)
         {
             final float[] b = ThorBattleControls.bounds(control, id, layout);
             if (b == null) continue;
-            ThorDeckDrawing.drawChoiceButton(canvas, paint, new RectF(b[0], b[1], b[2], b[3]),
+            skin.button(canvas, new RectF(b[0], b[1], b[2], b[3]),
                     context.getString(label(id, control)), ThorBattleControls.enabled(id, control, mask, commands),
-                    control == 3 && commands.active(ThorExtendedCommands.AUTO_START), density);
+                    control == 3 && commands.active(ThorExtendedCommands.AUTO_START)
+                            || gesture.control() == control && ThorBattleControls.enabled(id, control, mask, commands),
+                    ThorVisualAssetKey.forInterface((ThorContextIds.BATTLE_TACTICS.equals(id) ? 13 : 7) + control), false);
         }
     }
 
@@ -61,6 +63,8 @@ final class ThorBattleDeck
             cancel();
             return false;
         }
+        if (action == MotionEvent.ACTION_MOVE && control != gesture.control())
+            cancel();
         if (action != MotionEvent.ACTION_UP) return false;
         final int pressed = gesture.control();
         if (!gesture.finish(id, control, event.getPointerCount(), event.getPointerId(0), revision, session,

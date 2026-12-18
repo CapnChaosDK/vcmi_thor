@@ -11,6 +11,7 @@
 #include "InfoWindows.h"
 #if defined(VCMI_ANDROID) && defined(TARGET_AYN_THOR)
 #include "../../lib/thor/ThorDialog.h"
+#include "../thor/ThorVisualAssetPublisher.h"
 #endif
 
 #include "../CPlayerInterface.h"
@@ -233,6 +234,8 @@ void publishThorEncounterContext(ThorContextRecord context)
 	if(context.contextId == ThorContextIds::ENCOUNTER_CHOICE || context.contextId == ThorContextIds::KINGDOM_OVERVIEW
 		|| context.contextId == ThorContextIds::THIEVES_GUILD || context.contextId == ThorContextIds::BATTLE_RESULT)
 		bridge.publishThorBrowser(context.revision, context.browserPage, context.browserPageCount, context.browserEntries);
+	if(context.contextId == ThorContextIds::BATTLE_RESULT)
+		publishThorVisualAssets(context);
 }
 
 void CSelWindow::configureThorEncounter(CPlayerInterface * player)

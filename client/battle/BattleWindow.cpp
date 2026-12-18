@@ -63,6 +63,7 @@
 #include "../../lib/thor/ThorAction.h"
 #include "../../lib/thor/ThorBattleControls.h"
 #include "../../lib/thor/ThorContext.h"
+#include "../thor/ThorVisualAssetPublisher.h"
 #endif
 
 BattleWindow::BattleWindow(BattleInterface & Owner)
@@ -1023,6 +1024,7 @@ void BattleWindow::updateThorActionState(bool invalidateActions)
 	context.title.clear();
 	context.status.clear();
 	context.details = {};
+	context.battlePanel.reset();
 	context.enabledActionMask = 0;
 	context.activeActionMask = 0;
 	const auto * activeStack = owner.stacksController->getActiveStack();
@@ -1046,6 +1048,40 @@ void BattleWindow::updateThorActionState(bool invalidateActions)
 		const auto topCreatureHealth = std::max<int64_t>(displayedStack->getAvailableHealth()
 			- static_cast<int64_t>(displayedStack->getCount() - 1) * maximumHealth, 0);
 		context.details[3] = std::to_string(topCreatureHealth) + " / " + std::to_string(maximumHealth);
+
+		auto & panel = context.battlePanel.emplace();
+		panel.creatureId = displayedStack->isTurret() ? -1 : displayedStack->creatureId().getNum();
+		panel.speed = displayedStack->getMovementRange();
+		panel.shots = displayedStack->isShooter() ? static_cast<int>(displayedStack->shots.available()) : -1;
+		panel.healthPercent = maximumHealth ? static_cast<int>(std::min<int64_t>(100, topCreatureHealth * 100 / maximumHealth)) : 0;
+		panel.defender = displayedStack->unitSide() == BattleSide::DEFENDER;
+		panel.commanding = activeStack && !thorUiBlocked && !owner.openingPlaying() && owner.makingTurn()
+			&& !owner.isInTacticsMode() && !owner.curInt->isAutoFightOn;
+		if(!owner.isInTacticsMode() && queue && !queue->isDisabled() && settings["battle"]["showQueue"].Bool())
+			panel.turns = queue->getThorTurns();
+
+		// Follow the native stack panel's SpellInt and duration visibility rules.
+		const auto spells = displayedStack->activeSpells();
+		panel.moreEffects = spells.size() > ThorBattlePanel::MAX_EFFECTS;
+		for(const auto effect : spells)
+		{
+			if(!effect.hasValue() || (effect >= SpellID::THUNDERBOLT && effect < SpellID::AFTER_LAST))
+				continue;
+			const auto * spell = effect.toSpell();
+			if(!spell)
+				continue;
+			int duration = -1;
+			if(settings["general"]["enableUiEnhancements"].Bool())
+			{
+				const auto bonuses = displayedStack->getBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(effect)));
+				if(!bonuses->empty())
+					duration = std::max<int>(0, bonuses->front()->turnsRemain);
+			}
+			panel.effects.push_back({effect.getNum(), duration, spell->isPositive() ? 1 : spell->isNegative() ? -1 : 0,
+				thorBoundedText(spell->getNameTranslated())});
+			if(panel.effects.size() == ThorBattlePanel::MAX_EFFECTS - (panel.moreEffects ? 1 : 0))
+				break;
+		}
 	}
 	if(!owner.isInTacticsMode())
 		context.status = std::to_string(owner.round);
@@ -1098,13 +1134,27 @@ void BattleWindow::updateThorActionState(bool invalidateActions)
 		context.extendedCommands.enabled.clear();
 	}
 	context = thorContextStore().publishNext(std::move(context));
+	// Hover information is observational. Changing it must not cancel an armed command.
+	const auto hint = context.battlePanel && activeStack && !thorUiBlocked && console && !console->isDisabled()
+		? thorBoundedText(console->thorHoverText(), 256) : std::string{};
+	const bool hintChanged = hint != thorLastHint;
+	thorLastHint = hint;
 	if(context.revision == previous.revision)
+	{
+		if(hintChanged && context.battlePanel)
+			CAndroidVMHelper().publishThorBattlePanel(context.revision, *context.battlePanel, hint);
 		return;
+	}
 
 	CAndroidVMHelper().publishThorContext(context.revision, context.contextId, context.title, context.status,
 		context.details);
 	CAndroidVMHelper().publishThorActionState(context.revision, context.enabledActionMask, context.activeActionMask);
 	CAndroidVMHelper().publishThorCommands(context.revision, context.extendedCommands);
+	if(context.battlePanel)
+	{
+		CAndroidVMHelper().publishThorBattlePanel(context.revision, *context.battlePanel, hint);
+		publishThorVisualAssets(context);
+	}
 }
 
 bool BattleWindow::executeThorCommand(int command)

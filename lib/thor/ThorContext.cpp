@@ -16,6 +16,7 @@ namespace
 			&& lhs.title == rhs.title
 			&& lhs.status == rhs.status
 			&& lhs.details == rhs.details
+			&& lhs.battlePanel == rhs.battlePanel
 			&& lhs.enabledActionMask == rhs.enabledActionMask
 			&& lhs.activeActionMask == rhs.activeActionMask
 			&& lhs.extendedCommands == rhs.extendedCommands
@@ -135,6 +136,21 @@ namespace
 			{
 				context.nativeOwnerToken = nullptr;
 				context.nativeParentToken = nullptr;
+			}
+		}
+		if(context.battlePanel)
+		{
+			if((context.contextId != ThorContextIds::BATTLE && context.contextId != ThorContextIds::BATTLE_TACTICS)
+				|| context.actionSubjectId < 0 || !context.battlePanel->valid())
+				context.battlePanel.reset();
+			else
+			{
+				if(context.contextId == ThorContextIds::BATTLE_TACTICS)
+					context.battlePanel->turns.clear();
+				for(auto & effect : context.battlePanel->effects)
+					effect.name = thorBoundedText(std::move(effect.name));
+				for(auto & turn : context.battlePanel->turns)
+					turn.name = thorBoundedText(std::move(turn.name));
 			}
 		}
 		for(auto & detail : context.details)
@@ -314,7 +330,9 @@ namespace
 				+ THOR_TOWN_HALL_PAGE_SIZE - 1) / THOR_TOWN_HALL_PAGE_SIZE)
 			&& context.browserNativeKeys.size() == context.browserEntries.size();
 		const bool readOnlyBrowser = (context.contextId == ThorContextIds::THIEVES_GUILD
-			|| context.contextId == ThorContextIds::BATTLE_RESULT) && context.browserEntries.empty()
+			|| context.contextId == ThorContextIds::BATTLE_RESULT)
+			&& (context.browserEntries.empty() || (context.contextId == ThorContextIds::BATTLE_RESULT
+				&& thorResultRowsValid(context.browserEntries)))
 			&& context.browserNativeKeys.empty() && context.browserPageCount <= 2000;
 		const bool nativeBrowser = (context.contextId == ThorContextIds::SAVE_GAME
 			|| context.contextId == ThorContextIds::CAMPAIGN_BROWSER

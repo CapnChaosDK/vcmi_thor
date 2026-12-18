@@ -102,11 +102,11 @@ final class ThorSpellbookDeck
         }
         canvas.restore();
     }
-    void draw(Canvas canvas, Paint paint, Context context, ThorPresentationLayout layout, float density)
+    void draw(Canvas canvas, Paint paint, Context context, ThorPresentationLayout layout, ThorSkin skin)
     {
         float left = layout.margin + layout.bevel * 3, w = layout.right - layout.bevel * 3 - left;
         float top = layout.margin, h = layout.contentHeight, center = left + w / 2;
-        text(canvas, paint, context.getString(R.string.thor_spellbook_title), left + w * .29f,
+        text(canvas, paint, context.getString(R.string.thor_spellbook_mana, journey.state.mana), left + w * .29f,
                 top + h * .05f, w * .58f, h * .035f);
         if (journey.state == ThorSpellbookState.EMPTY)
         {
@@ -136,8 +136,9 @@ final class ThorSpellbookDeck
         {
             int index = journey.row(control); if (index < 0) continue;
             ThorSpellbookState.Row row = journey.state.row(index); float[] b = bounds(control, layout);
-            ThorDeckDrawing.drawChoiceButton(canvas, paint, new RectF(b[0], b[1], b[2], b[3]),
-                    context.getString(R.string.thor_spellbook_row, row.level, row.name, row.cost), true, false, density);
+            skin.button(canvas, new RectF(b[0], b[1], b[2], b[3]),
+                    context.getString(R.string.thor_spellbook_row, row.level, row.name, row.cost), true, false,
+                    ThorVisualAssetKey.forSpellEffect(row.id), false);
         }
         text(canvas, paint, context.getString(journey.submitted ? R.string.thor_service_pending
                 : R.string.thor_spellbook_hint), center, top + h * .705f, w, h * .018f);
@@ -145,8 +146,8 @@ final class ThorSpellbookDeck
         {
             if (!visible(control)) continue;
             float[] b = bounds(control, layout);
-            ThorDeckDrawing.drawChoiceButton(canvas, paint, new RectF(b[0], b[1], b[2], b[3]), label(control, context),
-                    journey.enabled(control), false, density);
+            skin.button(canvas, new RectF(b[0], b[1], b[2], b[3]), label(control, context),
+                    journey.enabled(control), false, 0, false);
         }
         text(canvas, paint, (journey.selected >= 0 ? journey.textPage + 1 : journey.page + 1) + "/"
                 + (journey.selected >= 0 ? journey.textPages() : journey.pages()), center, top + h * .79f, w * .4f, h * .022f);

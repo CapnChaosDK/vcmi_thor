@@ -32,8 +32,11 @@ final class ThorAdventureHeroCard
         boolean drawn = asset.draw(canvas, heroes.portraits[i], portrait);
         paint.setColor(selected ? GOLD : TEXT);
         paint.setFakeBoldText(selected);
-        drawFittedText(canvas, paint, (selected ? "● " : "") + heroes.names[i], card.centerX(),
-                card.top + h * (drawn ? .735f : .48f), w * .91f, Math.min(w * .21f, h * .16f));
+        String name = heroes.names[i];
+        int space = name.indexOf(' ');
+        if (space > 0 && drawn) name = name.substring(0, space);
+        drawFittedText(canvas, paint, name, card.centerX(),
+                card.top + h * (drawn ? .735f : .48f), w * .91f, Math.min(w * .24f, h * .19f));
         paint.setFakeBoldText(false);
         if (sleeping)
         {

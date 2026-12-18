@@ -64,6 +64,19 @@ final class ThorSpellbookState
         if (offset != data.length) return EMPTY;
         return new ThorSpellbookState(revision, data[1], data[2], data[3] == 1, text[0], schools, names, rows);
     }
+    boolean referencesIcon(long key)
+    {
+        if (!ThorVisualAssetKey.isValid(key) || key >>> 56 != ThorVisualAssetKey.EFFECT_KIND) return false;
+        int remaining = ThorVisualAssetKey.MAX_VISUAL_KEYS - 1;
+        for (Row row : rows)
+            if (row.combat == battle)
+            {
+                if (remaining-- == 0) break;
+                if (row.id == ThorVisualAssetKey.typeId(key)) return true;
+            }
+        return false;
+    }
+
     int count() { return rows.length; }
     Row row(int i) { return rows[i]; }
     int schoolCount() { return schools.length; }

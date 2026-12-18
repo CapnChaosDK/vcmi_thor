@@ -2,6 +2,13 @@
 
 #include "../../lib/thor/ThorVisualAssetCache.h"
 
+TEST(ThorVisualAssetTest, interfaceArtworkIsBounded)
+{
+	EXPECT_TRUE(isThorVisualAssetKey(thorVisualAssetKey(ThorVisualAssetKind::INTERFACE, 0)));
+	EXPECT_TRUE(isThorVisualAssetKey(thorVisualAssetKey(ThorVisualAssetKind::INTERFACE, 16)));
+	EXPECT_FALSE(isThorVisualAssetKey(thorVisualAssetKey(ThorVisualAssetKind::INTERFACE, 17)));
+}
+
 namespace
 {
 	ThorVisualAssetPayload payload(std::uint64_t key, std::size_t bytes = 24)
@@ -101,6 +108,25 @@ TEST(ThorVisualAssetTest, SnapshotKeysStayWithTheirOccupiedSlotsAndDuplicateType
 	artifacts.artifactSlots[1].artifactTypeId = 12;
 	artifacts.artifactSlots[1].visualAssetKey = thorArtifactVisualAssetKey(12);
 	EXPECT_EQ(collectThorHeroMeetingVisualAssetKeys(armies, artifacts).size(), 5);
+}
+
+TEST(ThorVisualAssetTest, BattleAssetsSeparateEffectFramesAndReuseRepeatedCreatures)
+{
+	ThorContextRecord context;
+	context.contextId = ThorContextIds::BATTLE;
+	auto & panel = context.battlePanel.emplace();
+	panel.creatureId = 5;
+	panel.effects.push_back({5, 1, 1, "Haste"});
+	panel.turns = {{5, 3, 0, false, "Archer"}, {9, 2, 1, true, "Pikeman"}, {-1, 1, 1, true, "Tower"}};
+	const auto effect = thorVisualAssetKey(ThorVisualAssetKind::SPELL_EFFECT, 5);
+	EXPECT_EQ(thorVisualAssetAnimationName(ThorVisualAssetKind::SPELL_EFFECT), "SpellInt");
+	EXPECT_TRUE(isThorVisualAssetKey(effect));
+	const std::vector<std::uint64_t> expected{thorCreatureVisualAssetKey(5), effect, thorCreatureVisualAssetKey(9)};
+	EXPECT_EQ(collectThorContextVisualAssetKeys(context), expected);
+	context.contextId = ThorContextIds::BATTLE_TACTICS;
+	EXPECT_EQ(collectThorContextVisualAssetKeys(context).size(), 2);
+	context.contextId = ThorContextIds::UNKNOWN;
+	EXPECT_TRUE(collectThorContextVisualAssetKeys(context).empty());
 }
 
 TEST(ThorVisualAssetTest, AdventureRosterOnlyAddsDistinctHeroPortraits)

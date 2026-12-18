@@ -36,6 +36,7 @@ final class ThorSecondScreenController implements DisplayManager.DisplayListener
     private ThorSpellbookState spellbook = ThorSpellbookState.EMPTY;
     private ThorReferenceState reference = ThorReferenceState.EMPTY;
     private ThorTownServiceState servicePanel = ThorTownServiceState.EMPTY;
+    private ThorBattlePanel battlePanel = ThorBattlePanel.EMPTY;
     private ThorExtendedCommands commands = ThorExtendedCommands.EMPTY;
     private ThorHeroRoster heroes = ThorHeroRoster.EMPTY;
     private ThorTownRoster towns = ThorTownRoster.EMPTY;
@@ -174,7 +175,7 @@ final class ThorSecondScreenController implements DisplayManager.DisplayListener
             adventureTab = 0;
             adventureMap = ThorAdventureMap.EMPTY;
             adventureMapBitmap = null;
-            mapViewState = new ThorMapViewState();
+            mapViewState = mapViewState.cleared();
         }
         heroes = ThorHeroRoster.EMPTY;
         towns = ThorTownRoster.EMPTY;
@@ -196,6 +197,7 @@ final class ThorSecondScreenController implements DisplayManager.DisplayListener
         spellbook = ThorSpellbookState.EMPTY;
         servicePanel = ThorTownServiceState.EMPTY;
         reference = ThorReferenceState.EMPTY;
+        battlePanel = ThorBattlePanel.EMPTY;
         commands = ThorExtendedCommands.EMPTY;
         enabledActionMask = 0;
         activeActionMask = 0;
@@ -247,6 +249,13 @@ final class ThorSecondScreenController implements DisplayManager.DisplayListener
         if (revision != contextRevision || !ThorContextIds.TAVERN.equals(contextId)) return;
         tavern = state;
         if (presentation != null) presentation.updateTavern(state);
+    }
+
+    void publishBattlePanel(long revision, ThorBattlePanel panel)
+    {
+        if (!panel.accepts(contextId, revision, contextRevision)) return;
+        battlePanel = panel;
+        if (presentation != null) presentation.updateBattlePanel(panel);
     }
 
     void publishCommands(final long revision, final ThorExtendedCommands state)
@@ -402,6 +411,12 @@ final class ThorSecondScreenController implements DisplayManager.DisplayListener
 
     private boolean referencesVisualAsset(final long revision, final long key)
     {
+        if (revision == contextRevision && ThorContextIds.BATTLE_RESULT.equals(contextId)
+                && browser.referencesCasualty(key)) return true;
+        if (revision == contextRevision && revision == spellbook.revision
+                && ThorContextIds.SPELLBOOK.equals(contextId) && spellbook.referencesIcon(key)) return true;
+        if (battlePanel.accepts(contextId, revision, contextRevision) && battlePanel.references(key))
+            return true;
         if (revision == contextRevision && ThorContextIds.ADVENTURE_MAP.equals(contextId) && heroes.referencesPortrait(key))
             return true;
         return visualAssetReferences.references(revision, key, heroMeetingArmies,
@@ -497,6 +512,7 @@ final class ThorSecondScreenController implements DisplayManager.DisplayListener
                     contextDetails,
                     enabledActionMask, activeActionMask);
             newPresentation.updateCommands(commands);
+            newPresentation.updateBattlePanel(battlePanel);
             newPresentation.updateMarket(market);
             newPresentation.updateTavern(tavern);
             newPresentation.updateServicePanel(servicePanel);
@@ -553,7 +569,7 @@ final class ThorSecondScreenController implements DisplayManager.DisplayListener
         final ThorSecondScreenPresentation oldPresentation = presentation;
         adventureTab = ThorContextIds.ADVENTURE_MAP.equals(contextId) ? oldPresentation.getAdventureTab() : 0;
         mapViewState = ThorContextIds.ADVENTURE_MAP.equals(contextId)
-                ? oldPresentation.getMapViewState() : new ThorMapViewState();
+                ? oldPresentation.getMapViewState() : oldPresentation.getMapViewState().cleared();
         presentation = null;
         ++presentationSessionId;
         hapticState.resetTransientState();

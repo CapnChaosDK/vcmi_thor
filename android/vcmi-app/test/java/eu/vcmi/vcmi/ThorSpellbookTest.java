@@ -19,6 +19,14 @@ public class ThorSpellbookTest
         j.begin(control, j.state.revision, 4, 1, 1);
         return j.release(control, j.state.revision, 4, 1, 1, true);
     }
+    @Test public void restrictArtworkToBookMode()
+    {
+        ThorSpellbookState book = fixture(10);
+        check(book.referencesIcon(ThorVisualAssetKey.forSpellEffect(9)));
+        check(!book.referencesIcon(ThorVisualAssetKey.forSpellEffect(18)));
+        check(!book.referencesIcon(ThorVisualAssetKey.forCreature(9)));
+    }
+
     @Test public void adventureBrowseFilterDetailsAndCast()
     {
         ThorSpellbookJourney j = new ThorSpellbookJourney(); j.update(fixture(1));
