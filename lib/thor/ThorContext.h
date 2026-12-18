@@ -217,6 +217,9 @@ struct DLL_LINKAGE ThorHeroEntry
 	int maximumMovement = 0;
 	bool selected = false;
 	bool sleeping = false;
+	std::uint64_t portraitKey = 0;
+	int mana = 0;
+	int manaLimit = 0;
 	bool operator==(const ThorHeroEntry &) const = default;
 };
 

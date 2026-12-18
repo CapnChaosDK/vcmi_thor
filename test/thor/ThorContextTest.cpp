@@ -782,6 +782,23 @@ TEST(ThorContextStoreTest, HeroDetailsChangeRevisionExactlyOnceWithoutChurn)
 	EXPECT_EQ(changed.revision, initial.revision + 1);
 }
 
+TEST(ThorContextStoreTest, AdventureRosterPortraitAndManaRefreshIndependently)
+{
+	ThorContextStore store;
+	ThorContextRecord context;
+	context.contextId = ThorContextIds::ADVENTURE_MAP;
+	context.heroes.push_back({41, "Hero", 200, 300, false, false, thorCreatureVisualAssetKey(3), 10, 20});
+	const auto initial = store.publishNext(context);
+	ASSERT_EQ(initial.heroes.size(), 1);
+	EXPECT_EQ(initial.heroes.front().portraitKey, 0);
+	context.heroes.front().portraitKey = thorHeroPortraitVisualAssetKey(3);
+	const auto portrait = store.publishNext(context);
+	EXPECT_EQ(portrait.revision, initial.revision + 1);
+	EXPECT_EQ(store.publishNext(context).revision, portrait.revision);
+	context.heroes.front().mana = 5;
+	EXPECT_EQ(store.publishNext(context).revision, portrait.revision + 1);
+}
+
 TEST(ThorContextStoreTest, SelectedAdventureAndActiveWindowPortraitsAreRevisionBound)
 {
 	ThorContextStore store;

@@ -871,7 +871,8 @@ std::vector<ThorHeroEntry> AdventureMapShortcuts::getThorHeroes()
 		result.push_back({hero->id.getNum(), hero->getObjectName().toString(&GAME->translator()),
 			hero->movementPointsRemaining(), hero->movementPointsLimit(),
 			hero == GAME->interface()->localState->getCurrentHero(),
-			GAME->interface()->localState->isHeroSleeping(hero)});
+			GAME->interface()->localState->isHeroSleeping(hero),
+			thorHeroPortraitVisualAssetKey(hero->getPortraitSource().getNum()), hero->mana, hero->manaLimit()});
 	}
 	return result;
 }

@@ -344,6 +344,7 @@ final class ThorSecondScreenPresentation extends Presentation
         private static final String MAP_FIRST_PREFERENCE = "adventure_map_first";
         private final SharedPreferences deckPreferences;
         private boolean mapFirst;
+        private boolean dashboardTowns; // Temporary full-deck access without changing the saved preference.
         private final android.graphics.DashPathEffect routePreviewEffect =
                 new android.graphics.DashPathEffect(new float[]{12f, 8f}, 0);
         private ThorAdventureRoute adventureRoute = ThorAdventureRoute.EMPTY;
@@ -557,6 +558,7 @@ final class ThorSecondScreenPresentation extends Presentation
             if (!ThorContextIds.ADVENTURE_MAP.equals(contextId))
             {
                 adventureTab = 0;
+                dashboardTowns = false;
                 mapViewState = new ThorMapViewState();
                 heroes = ThorHeroRoster.EMPTY;
                 towns = ThorTownRoster.EMPTY;
@@ -957,7 +959,7 @@ final class ThorSecondScreenPresentation extends Presentation
 
             if (isMapFirst())
             {
-                drawMapHeaderStatus(canvas, frame, density, 0.070f);
+                drawDashboard(canvas, frame, density);
                 drawLobbyScenarioButton(canvas, mapFirstToggleBounds(), getContext().getString(R.string.thor_map_full_deck),
                         true, false, density);
                 drawAdventureMap(canvas, density);
@@ -1278,6 +1280,8 @@ final class ThorSecondScreenPresentation extends Presentation
                         mapGesture.cancel();
                         inspectedCluster = -1;
                         adventureTab = tab;
+                        if (tab == 3)
+                            dashboardTowns = false;
                         setContentDescription(commandDeckDescription());
                         invalidate();
                         performClick();
@@ -2850,9 +2854,97 @@ final class ThorSecondScreenPresentation extends Presentation
             paint.setFakeBoldText(false);
         }
 
+        private boolean dashboardEnabled(int control)
+        {
+            return ThorAdventureDashboard.enabled(control, heroes, enabledActionMask,
+                    adventureCommands.allows(ThorExtendedCommands.ADVENTURE_SPELLBOOK));
+        }
+
+        private RectF dashboardBounds(RectF frame, int control, boolean route)
+        {
+            float[] b = ThorAdventureDashboard.bounds(control, route);
+            return new RectF(frame.left + frame.width() * b[0], frame.top + frame.height() * b[1],
+                    frame.left + frame.width() * b[2], frame.top + frame.height() * b[3]);
+        }
+
+        private String dashboardLabel(int control)
+        {
+            switch (control)
+            {
+                case ThorAdventureDashboard.NEXT: return getContext().getString(R.string.thor_action_next_hero);
+                case ThorAdventureDashboard.SLEEP:
+                    return getContext().getString(isActionActive(ThorActionIds.TOGGLE_HERO_SLEEP)
+                            ? R.string.thor_action_wake_hero : R.string.thor_action_sleep_hero);
+                case ThorAdventureDashboard.SPELLS: return getContext().getString(R.string.thor_spellbook_title);
+                case ThorAdventureDashboard.TOWNS: return getContext().getString(R.string.thor_tab_towns);
+                case ThorAdventureDashboard.END: return getContext().getString(R.string.thor_action_end_turn);
+                default: return "";
+            }
+        }
+
+        private String dashboardDescription()
+        {
+            StringBuilder description = new StringBuilder(status);
+            for (int i = 0; i < heroes.ids.length; ++i)
+            {
+                description.append(". ").append(heroes.names[i]).append(" ").append(dashboardStats(i));
+                if ((heroes.flags[i] & 2) != 0)
+                    description.append(" ").append(getContext().getString(R.string.thor_hero_sleeping));
+            }
+            for (int control = ThorAdventureDashboard.NEXT; control <= ThorAdventureDashboard.END; ++control)
+                if (dashboardEnabled(control))
+                    description.append(". ").append(dashboardLabel(control));
+            return description.toString();
+        }
+
+        private String dashboardStats(int i)
+        {
+            return getContext().getString(R.string.thor_dashboard_status, heroes.movement[i], heroes.maximum[i],
+                    heroes.mana[2 * i], heroes.mana[2 * i + 1]);
+        }
+
+        private void drawDashboard(Canvas canvas, RectF frame, float density)
+        {
+            boolean route = mapRouteControls().length > 0;
+            int pressed = mapGesture.active() && !mapGesture.moved() ? mapGesture.control() : -1;
+            float left = frame.left + frame.width() * .035f;
+            float right = mapFirstToggleBounds().left - adventureBevel();
+            paint.setStyle(Paint.Style.FILL);
+            paint.setTextAlign(Paint.Align.CENTER);
+            paint.setColor(TEXT);
+            paint.setFakeBoldText(true);
+            int selected = -1;
+            for (int i = 0; i < heroes.ids.length; ++i)
+                if ((heroes.flags[i] & 1) != 0)
+                    selected = i;
+            drawEllipsizedText(canvas, selected < 0 ? status : heroes.names[selected], (left + right) / 2,
+                    frame.top + frame.height() * (selected < 0 ? .067f : .042f),
+                    right - left, Math.min(24f * density, frame.height() * .041f));
+            paint.setFakeBoldText(false);
+            if (selected >= 0)
+                drawFittedText(canvas, dashboardStats(selected), (left + right) / 2, frame.top + frame.height() * .09f,
+                        right - left, Math.min(20f * density, frame.height() * .034f));
+            if (heroes.ids.length == 0)
+            {
+                paint.setColor(BACKGROUND);
+                drawFittedText(canvas, getContext().getString(R.string.thor_no_heroes),
+                        frame.left + frame.width() * .15f, frame.centerY(), frame.width() * .22f, 19f * density);
+            }
+            for (int i = 0; i < heroes.ids.length; ++i)
+            {
+                int control = ThorAdventureDashboard.HERO + i;
+                RectF card = dashboardBounds(frame, control, route);
+                ThorAdventureHeroCard.draw(canvas, paint, card, heroes, i, dashboardEnabled(control),
+                        pressed == control, this::drawVisualAsset);
+            }
+            for (int control = ThorAdventureDashboard.NEXT; control <= ThorAdventureDashboard.END; ++control)
+                drawLobbyScenarioButton(canvas, dashboardBounds(frame, control, route), dashboardLabel(control),
+                        dashboardEnabled(control), pressed == control, density);
+        }
+
         private boolean isMapFirst()
         {
-            return mapFirst && ThorContextIds.ADVENTURE_MAP.equals(contextId);
+            return mapFirst && !dashboardTowns && ThorContextIds.ADVENTURE_MAP.equals(contextId);
         }
 
         private RectF mapFirstToggleBounds()
@@ -2901,8 +2993,10 @@ final class ThorSecondScreenPresentation extends Presentation
         {
             final RectF frame = adventureFrame();
             return new ThorMapTransform(adventureMap.width, adventureMap.height,
-                    frame.left + frame.width() * 0.035f, frame.top + frame.height() * ThorMapControls.mapTop(isMapFirst()),
-                    frame.right - frame.width() * 0.035f, frame.top + frame.height() * (mapRouteControls().length == 0
+                    frame.left + frame.width() * (isMapFirst() ? ThorAdventureDashboard.MAP_LEFT : .035f),
+                    frame.top + frame.height() * ThorMapControls.mapTop(isMapFirst()),
+                    frame.left + frame.width() * (isMapFirst() ? ThorAdventureDashboard.MAP_RIGHT : .965f),
+                    frame.top + frame.height() * (mapRouteControls().length == 0
                             ? ThorMapControls.MAP_BOTTOM : ThorMapControls.MAP_BOTTOM_WITH_ACTIONS),
                     mapViewState.zoom, mapViewState.centerX, mapViewState.centerY);
         }
@@ -2911,9 +3005,19 @@ final class ThorSecondScreenPresentation extends Presentation
         {
             if (mapFirstToggleBounds().contains(x, y))
                 return ThorMapControls.TOGGLE_MAP_FIRST;
+            if (isMapFirst())
+            {
+                RectF frame = adventureFrame();
+                boolean route = mapRouteControls().length > 0;
+                for (int control = ThorAdventureDashboard.HERO; control <= ThorAdventureDashboard.END; ++control)
+                    if (dashboardEnabled(control) && dashboardBounds(frame, control, route).contains(x, y))
+                        return control;
+            }
             final int tab = isMapFirst() ? -1 : tabAt(x, y);
             if (tab >= 0)
                 return 10 + tab;
+            if (adventureMapBitmap == null)
+                return -1;
             final int toolbarControl = mapControlAt(x, y, mapToolbar(), false);
             return toolbarControl >= 0 ? toolbarControl : mapControlAt(x, y, mapRouteControls(), true);
         }
@@ -2948,7 +3052,7 @@ final class ThorSecondScreenPresentation extends Presentation
             if (!adventureMap.valid() || adventureMapBitmap == null)
             {
                 drawFittedText(canvas, getContext().getString(R.string.thor_map_unavailable), frame.centerX(),
-                        frame.centerY(), frame.width() * 0.8f, 24f * density);
+                        frame.centerY(), frame.width() * (isMapFirst() ? .45f : .8f), 24f * density);
                 return;
             }
             drawMapControls(canvas, density, mapToolbar(), false);
@@ -3170,9 +3274,16 @@ final class ThorSecondScreenPresentation extends Presentation
             if (action == MotionEvent.ACTION_DOWN)
             {
                 inspectedCluster = -1;
+                int control = mapControlAt(event.getX(), event.getY());
+                if (control < 0 && adventureMapBitmap == null)
+                {
+                    mapGesture.cancel();
+                    return true;
+                }
                 mapGesture.begin(revision, presentationSessionId, event.getPointerId(0), adventureMap.level,
-                        mapViewState.modeKey(), mapControlAt(event.getX(), event.getY()), event.getX(), event.getY(),
+                        mapViewState.modeKey(), control, event.getX(), event.getY(),
                         mapTransform());
+                if (isMapFirst()) invalidate();
                 return true;
             }
             if (!mapGesture.matches(revision, presentationSessionId, event.getPointerId(0), event.getPointerCount(),
@@ -3183,11 +3294,13 @@ final class ThorSecondScreenPresentation extends Presentation
             {
                 mapGesture.cancel();
                 inspectedCluster = -1;
+                invalidate();
                 return true;
             }
             if (action == MotionEvent.ACTION_MOVE)
             {
                 mapGesture.move(event.getX(), event.getY(), touchSlop);
+                if (isMapFirst() && mapGesture.control() >= 0 && mapGesture.moved()) invalidate();
                 if (mapGesture.active() && mapGesture.moved() && mapGesture.control() < 0 && mapViewState.pan)
                 {
                     mapViewState.panFrom(mapGesture.transform, event.getX() - mapGesture.downX,
@@ -3223,7 +3336,23 @@ final class ThorSecondScreenPresentation extends Presentation
                     mapViewState.pan, mapViewState.plan, adventureRoute, enabledActionMask,
                     Math.max(10f, 10f * getResources().getDisplayMetrics().density), touchSlop,
                     event.getEventTime() - event.getDownTime());
-            if (release.localControl >= 10 && release.localControl <= 13)
+            if (isMapFirst() && dashboardEnabled(release.localControl))
+            {
+                if (release.localControl == ThorAdventureDashboard.TOWNS)
+                {
+                    dashboardTowns = true;
+                    adventureTab = 2;
+                }
+                else if (release.localControl == ThorAdventureDashboard.SPELLS)
+                    NativeMethods.submitThorCommand(revision, ThorExtendedCommands.ADVENTURE_SPELLBOOK);
+                else
+                {
+                    ThorMapGesture.Release request = ThorAdventureDashboard.request(release.localControl, heroes, enabledActionMask);
+                    if (request.action != ThorActionIds.NONE)
+                        NativeMethods.submitThorAction(revision, request.action, request.target);
+                }
+            }
+            else if (release.localControl >= 10 && release.localControl <= 13)
                 adventureTab = release.localControl - 10;
             else if (release.localControl == ThorMapControls.TOGGLE_MAP_FIRST)
             {
@@ -3922,7 +4051,7 @@ final class ThorSecondScreenPresentation extends Presentation
 
             if (isMapFirst() || adventureTab == 3)
                 return getContext().getString(R.string.thor_tab_map) + ". "
-                        + status + ". " + getContext().getString(isMapFirst() ? R.string.thor_map_full_deck
+                        + (isMapFirst() ? dashboardDescription() : status) + ". " + getContext().getString(isMapFirst() ? R.string.thor_map_full_deck
                                 : R.string.thor_map_focus) + ". "
                         + getContext().getString(!adventureMap.valid() ? R.string.thor_map_unavailable
                                 : R.string.thor_map_accessibility) + ". "

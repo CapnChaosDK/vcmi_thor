@@ -250,7 +250,11 @@ namespace
 			}
 		}
 		for(auto & hero : context.heroes)
+		{
 			hero.name = thorBoundedText(std::move(hero.name));
+			if(!isThorHeroPortraitVisualAssetKey(hero.portraitKey))
+				hero.portraitKey = 0;
+		}
 		for(auto & town : context.towns)
 			town.name = thorBoundedText(std::move(town.name));
 		if(context.contextId == ThorContextIds::SAVE_GAME)

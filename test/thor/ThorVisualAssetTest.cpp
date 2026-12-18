@@ -103,6 +103,24 @@ TEST(ThorVisualAssetTest, SnapshotKeysStayWithTheirOccupiedSlotsAndDuplicateType
 	EXPECT_EQ(collectThorHeroMeetingVisualAssetKeys(armies, artifacts).size(), 5);
 }
 
+TEST(ThorVisualAssetTest, AdventureRosterOnlyAddsDistinctHeroPortraits)
+{
+	ThorContextRecord adventure;
+	adventure.contextId = ThorContextIds::ADVENTURE_MAP;
+	adventure.heroPortraitAssetKey = thorHeroPortraitVisualAssetKey(6);
+	adventure.heroes.resize(3);
+	adventure.heroes[0].portraitKey = adventure.heroPortraitAssetKey;
+	adventure.heroes[1].portraitKey = thorHeroPortraitVisualAssetKey(9);
+	adventure.heroes[2].portraitKey = thorCreatureVisualAssetKey(9);
+	const std::vector<std::uint64_t> expected{adventure.heroPortraitAssetKey, adventure.heroes[1].portraitKey};
+	EXPECT_EQ(collectThorContextVisualAssetKeys(adventure), expected);
+	adventure.heroes.resize(THOR_MAX_HEROES + 1);
+	EXPECT_EQ(collectThorContextVisualAssetKeys(adventure), std::vector<std::uint64_t>{adventure.heroPortraitAssetKey});
+	adventure.heroes.resize(3);
+	adventure.contextId = ThorContextIds::HERO_WINDOW;
+	EXPECT_EQ(collectThorContextVisualAssetKeys(adventure), std::vector<std::uint64_t>{adventure.heroPortraitAssetKey});
+}
+
 TEST(ThorVisualAssetTest, ContextAssetReferencesStayWithinTheirSemanticSurface)
 {
 	ThorContextRecord adventure;

@@ -52,6 +52,62 @@ focus restoration. In-game Load intentionally follows upstream's departure quest
 Back after accepted departure follows the normal menu lifecycle. The checklist owns
 the complete steps and pass criteria. No product merge is authorized by CI alone.
 
+## Local development with Thor-Dev
+
+Use the persistent `Thor-Dev` WSL distribution for everyday development, testing
+and development APKs on this Windows workstation. For documentation-only edits,
+review the diff without building. GitHub Actions produces all official candidates.
+
+### Confirm the source before building
+
+The Linux checkout at `/home/thor/thor/src` is separate from the Windows checkout.
+Run these checks in PowerShell from the Windows repository root.
+
+```powershell
+git status --short --branch
+git rev-parse HEAD
+git submodule status --recursive
+wsl.exe -d Thor-Dev --exec bash -lc 'cd ~/thor/src && git status -sb && git rev-parse HEAD && git submodule status --recursive && git diff -- android/gradlew'
+```
+
+Work in the intended checkout. If developing in Windows, bring the intended commit
+or a reviewed patch including new files into Linux before testing. Compare the
+resulting changes and submodule revisions with the source under test. Matching
+HEADs alone cannot establish that uncommitted changes are present. Preserve local
+work on both sides. The expected Linux-only `android/gradlew` edit removes the
+obsolete Qt property described under [Build facts](#build-facts-that-matter).
+Exclude that workaround from commits. Report which revision and edits were tested.
+
+### Build and verify
+
+Run focused checks first. For an APK iteration or integrated Android change,
+run the following from PowerShell.
+
+```powershell
+wsl.exe -d Thor-Dev --exec bash -lc 'cd ~/thor && ./build && ./verify'
+```
+
+- The scripts load `~/thor/env.sh` with JDK 17, Android SDK 35 and the Linux
+  toolchain. The current setup uses Conan NDK r29, eight build jobs and a 15 GB
+  compiler cache. Reuse the local Ninja build tree and compatible caches.
+- For a new build tree or changed configuration, check the pinned dependency
+  bundle against `CI/install_conan_dependencies.sh` and restore it if needed.
+  Run `wsl.exe -d Thor-Dev --exec bash -lc 'cd ~/thor && ./configure'` before
+  building. This configures the `android-thor-release` preset for local signing.
+- `./build` compiles and packages the APK. `./verify` checks the package ID,
+  ARM64 ABI and signature, runs the Thor JVM tests and writes
+  `~/thor/Thor-local.apk` and `~/thor/Thor-local.apk.sha256`. Check the exit
+  status and `~/thor/logs/` before using the output. A failed run can leave an
+  older APK in place. Run applicable native tests separately.
+- The debug-signed `is.xyz.vcmi.thor.local` package uses separate game data.
+  Use it for development smoke tests only. Keep candidate credentials in GitHub
+  Actions. Hardware acceptance requires the checksum-verified CI artifact for
+  `is.xyz.vcmi.thor` at the exact candidate SHA.
+
+If Thor-Dev is unavailable, run the focused checks supported by the current
+environment and record any gaps. Diagnose build or test failures before handoff.
+Local success leaves the official preflight, packaging and hardware gates in place.
+
 ## Permanent Thor CI
 
 `.github/workflows/thor-ci.yml` is the one permanent Thor pipeline. Future slices must not create temporary `.github/workflows/thor-sliceN-validation.yml` files.
@@ -115,9 +171,11 @@ GitHub and owns download, install, and local validation. Coordinate changes to t
 ## Candidate and promotion flow
 
 ```text
-reviewed implementation branch from `ayn-thor-dual-screen`
+implementation branch from `ayn-thor-dual-screen`
     ↓
-local cheap checks
+focused checks and incremental Thor-Dev build and verification
+    ↓
+review and publish the implementation commit
     ↓
 update `ci/thor-candidate-validation` to the exact candidate tree
     ↓
@@ -216,7 +274,8 @@ sed -i '/^CLASSPATH=/i sed -i "/android\\.bundle\\.enableUncompressedNativeLibs/
 
 Do not remove this workaround without validating the same toolchain. Do not pass `--no-build`: Qt would then skip creating/copying the Gradle wrapper needed for packaging.
 
-On this Windows workstation, use local checks for fast feedback only. The official `dependencies-android-arm64-v8a` bundle contains Linux-host Qt tools, and Android Studio's JDK 25 can have a Gradle cache-close limitation. Linux/JDK 17 CI is the authoritative full-package and test gate.
+The official `dependencies-android-arm64-v8a` bundle contains Linux-host Qt tools.
+Use [Thor-Dev](#local-development-with-thor-dev) with Linux/JDK 17 for local builds.
 
 ### Editor evaluation
 

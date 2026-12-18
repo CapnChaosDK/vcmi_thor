@@ -326,14 +326,15 @@ public class NativeMethods
 
     @SuppressWarnings(Const.JNI_METHOD_SUPPRESS)
     public static void publishThorHeroes(final long revision, final int[] ids, final String[] names,
-                                         final int[] movement, final int[] maximum, final int[] flags)
+                                         final int[] movement, final int[] maximum, final int[] flags,
+                                         final long[] portraits, final int[] mana)
     {
         if (!BuildConfig.AYN_THOR_BUILD)
             return;
         final Context ctx = context();
         if (!(ctx instanceof VcmiSDLActivity))
             return;
-        final ThorHeroRoster roster = ThorHeroRoster.copyOf(ids, names, movement, maximum, flags);
+        final ThorHeroRoster roster = ThorHeroRoster.copyOf(ids, names, movement, maximum, flags, portraits, mana);
         ((VcmiSDLActivity) ctx).runOnUiThread(() -> ((VcmiSDLActivity) ctx).publishThorHeroes(revision, roster));
     }
 

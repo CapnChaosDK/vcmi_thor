@@ -402,6 +402,8 @@ final class ThorSecondScreenController implements DisplayManager.DisplayListener
 
     private boolean referencesVisualAsset(final long revision, final long key)
     {
+        if (revision == contextRevision && ThorContextIds.ADVENTURE_MAP.equals(contextId) && heroes.referencesPortrait(key))
+            return true;
         return visualAssetReferences.references(revision, key, heroMeetingArmies,
                 heroMeetingArtifactCache.snapshot(), recruitment, heroManagement);
     }

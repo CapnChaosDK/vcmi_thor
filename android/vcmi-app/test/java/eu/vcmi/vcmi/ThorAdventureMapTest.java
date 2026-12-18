@@ -636,4 +636,90 @@ public class ThorAdventureMapTest
         assertEquals(-1, release(gesture, map, false, 30, 40, -1, 0L).localControl);
     }
 
+    @Test
+    public void dashboardCardsAndCommandsStayOutsideMapAndRouteButtons()
+    {
+        for (boolean route : new boolean[]{false, true})
+        {
+            float bottom = route ? ThorMapControls.MAP_BOTTOM_WITH_ACTIONS : ThorMapControls.MAP_BOTTOM;
+            for (int id = 30; id <= 44; ++id)
+            {
+                if (id == 38 || id == 39)
+                {
+                    assertFalse(ThorAdventureDashboard.isControl(id));
+                    continue;
+                }
+                float[] box = ThorAdventureDashboard.bounds(id, route);
+                assertTrue(box[0] >= 0 && box[2] <= 1 && box[2] > box[0]);
+                assertTrue(box[1] >= ThorMapControls.mapTop(true) && box[3] <= bottom && box[3] > box[1]);
+                assertTrue(box[2] <= ThorAdventureDashboard.MAP_LEFT || box[0] >= ThorAdventureDashboard.MAP_RIGHT);
+                for (int other = 30; other < id; ++other)
+                    if (ThorAdventureDashboard.isControl(other))
+                    {
+                        float[] b = ThorAdventureDashboard.bounds(other, route);
+                        assertTrue(box[0] >= b[2] || box[2] <= b[0] || box[1] >= b[3] || box[3] <= b[1]);
+                    }
+            }
+        }
+    }
+
+    @Test
+    public void dashboardUsesCurrentStableIdAndDecorativeKeysOnly()
+    {
+        long[] keys = {ThorVisualAssetKey.forHeroPortrait(7), ThorVisualAssetKey.forCreature(7)};
+        int[] mana = {15, 20, 0, 0};
+        ThorHeroRoster heroes = ThorHeroRoster.copyOf(new int[]{89, 42}, new String[]{"One", "Two"},
+                new int[]{200, 0}, new int[]{300, 300}, new int[]{1, 2}, keys, mana);
+        keys[0] = 0;
+        mana[0] = 0;
+        assertTrue(heroes.referencesPortrait(ThorVisualAssetKey.forHeroPortrait(7)));
+        assertFalse(heroes.referencesPortrait(0));
+        assertEquals(0, heroes.portraits[1]);
+        assertEquals(15, heroes.mana[0]);
+        assertSame(ThorHeroRoster.EMPTY, ThorHeroRoster.copyOf(heroes.ids, heroes.names, heroes.movement,
+                heroes.maximum, heroes.flags, keys, new int[3]));
+        assertEquals(0f, ThorAdventureDashboard.fraction(20, 0), 0);
+        assertEquals(1f, ThorAdventureDashboard.fraction(50, 20), 0);
+        assertEquals(.75f, ThorAdventureDashboard.fraction(15, 20), 0);
+        long mask = ThorActionIds.maskFor(ThorActionIds.SELECT_HERO);
+        int card = ThorAdventureDashboard.HERO + 1;
+        ThorMapGesture gesture = new ThorMapGesture();
+        ThorAdventureMap map = map(36, 36, 0, new int[0]);
+        ThorMapTransform transform = new ThorMapTransform(36, 36, 100, 0, 400, 400, 1, 0, 0);
+        gesture.begin(7, 8, 3, 0, 4, card, 30, 40, transform);
+        int control = release(gesture, map, false, 30, 40, card, mask).localControl;
+        ThorMapGesture.Release request = ThorAdventureDashboard.request(control, heroes, mask);
+        assertEquals(ThorActionIds.SELECT_HERO, request.action);
+        assertEquals(42, request.target);
+        assertSame(ThorMapGesture.Release.NONE, ThorAdventureDashboard.request(control, heroes, 0));
+        assertSame(ThorMapGesture.Release.NONE, ThorAdventureDashboard.request(card + 1, heroes, mask));
+        assertSame(ThorMapGesture.Release.NONE, release(gesture, map, false, 30, 40, card, mask));
+        gesture.begin(7, 8, 3, 0, 4, card, 30, 40, transform);
+        assertSame(ThorMapGesture.Release.NONE, release(gesture, map, false, 30, 40, card - 1, mask));
+        gesture.begin(6, 8, 3, 0, 4, card, 30, 40, transform);
+        assertSame(ThorMapGesture.Release.NONE, release(gesture, map, false, 30, 40, card, mask));
+    }
+
+    @Test
+    public void dashboardCommandsRespectMasksAndFullDeckRemainsReachableWithoutTerrain()
+    {
+        int[] actions = {ThorActionIds.NEXT_HERO, ThorActionIds.TOGGLE_HERO_SLEEP, ThorActionIds.END_TURN};
+        int i = 0;
+        for (int control : new int[]{ThorAdventureDashboard.NEXT, ThorAdventureDashboard.SLEEP, ThorAdventureDashboard.END})
+        {
+            int action = actions[i++];
+            assertFalse(ThorAdventureDashboard.enabled(control, ThorHeroRoster.EMPTY, 0, true));
+            ThorMapGesture.Release request = ThorAdventureDashboard.request(control, ThorHeroRoster.EMPTY,
+                    ThorActionIds.maskFor(action));
+            assertEquals(action, request.action);
+            assertEquals(ThorActionIds.NO_TARGET, request.target);
+        }
+        assertFalse(ThorAdventureDashboard.enabled(ThorAdventureDashboard.SPELLS, ThorHeroRoster.EMPTY, -1, false));
+        assertTrue(ThorAdventureDashboard.enabled(ThorAdventureDashboard.SPELLS, ThorHeroRoster.EMPTY, 0, true));
+        assertTrue(ThorAdventureDashboard.enabled(ThorAdventureDashboard.TOWNS, ThorHeroRoster.EMPTY, 0, false));
+        ThorMapGesture gesture = new ThorMapGesture();
+        int toggle = ThorMapControls.TOGGLE_MAP_FIRST;
+        gesture.begin(7, 8, 3, ThorAdventureMap.EMPTY.level, 4, toggle, 30, 40, null);
+        assertEquals(toggle, release(gesture, ThorAdventureMap.EMPTY, false, 30, 40, toggle, 0).localControl);
+    }
 }
