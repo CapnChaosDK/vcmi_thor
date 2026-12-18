@@ -44,7 +44,7 @@ final class ThorBattleDashboard
         for (int i = 0; i < panel.turns(); ++i)
             text.append(". ").append(turnLabel(context, panel, i)).append(" ").append(panel.name(i))
                     .append(" ").append(panel.count(i));
-        return text.append(". ").append(panel.hint()).append(". ").toString();
+        return text.append(". ").append(panel.commanding() ? panel.hint() : "").append(". ").toString();
     }
 
     static void draw(Canvas canvas, Paint paint, Context context, RectF frame, RectF haptics, float bevel,
@@ -55,7 +55,7 @@ final class ThorBattleDashboard
         boolean tactics = ThorContextIds.BATTLE_TACTICS.equals(id);
         boolean present = panel != ThorBattlePanel.EMPTY;
         String heading = tactics ? context.getString(R.string.thor_context_battle_tactics)
-                : round.isEmpty() ? context.getString(R.string.thor_context_battle)
+                : round.isEmpty() || "0".equals(round) ? context.getString(R.string.thor_context_battle)
                 : context.getString(R.string.thor_battle_round_value, round);
         if (present)
         {
@@ -138,9 +138,22 @@ final class ThorBattleDashboard
                 float x = left + cell * (i + .5f);
                 RectF box = new RectF(x - cell * .48f, y + h * .398f, x + cell * .48f, y + h * .533f);
                 paint.setColor(panel.defender(i) ? Color.rgb(38, 58, 79) : Color.rgb(86, 45, 37));
-                canvas.drawRoundRect(box, bevel, bevel, paint);
+                canvas.drawRect(box, paint);
+                if (i == 0 || panel.roundOffset(i) != panel.roundOffset(i - 1))
+                {
+                    paint.setColor(GOLD);
+                    if (i == 0)
+                    {
+                        paint.setStyle(Paint.Style.STROKE);
+                        paint.setStrokeWidth(bevel * .6f);
+                        canvas.drawRect(box, paint);
+                        paint.setStyle(Paint.Style.FILL);
+                    }
+                    else
+                        canvas.drawRect(box.left, box.top, box.left + bevel, box.bottom, paint);
+                }
                 paint.setColor(TEXT);
-                drawFittedText(canvas, paint, turnLabel(context, panel, i), x, y + h * .415f, cell * .89f, h * .02f);
+                drawFittedText(canvas, paint, turnLabel(context, panel, i), x, y + h * .415f, cell * .89f, h * .024f);
                 RectF icon = new RectF(box.left + bevel, y + h * .43f, box.right - bevel, y + h * .495f);
                 if (!art.draw(canvas, panel.turnKey(i), icon))
                     drawFittedText(canvas, paint, panel.name(i), x, icon.centerY(), icon.width(), h * .025f);
@@ -149,9 +162,10 @@ final class ThorBattleDashboard
                 paint.setFakeBoldText(false);
             }
         }
-        paint.setColor(BACKGROUND);
-        String hint = panel.hint().isEmpty() && panel.turns() > 0
-                ? context.getString(R.string.thor_battle_order) + "  →" : panel.hint();
+        paint.setColor(TEXT);
+        String hint = panel.commanding() ? panel.hint() : "";
+        if (hint.isEmpty() && panel.turns() > 0)
+            hint = context.getString(R.string.thor_battle_order) + "  →";
         int split = hint.indexOf('\n');
         if (split < 0)
             drawFittedText(canvas, paint, hint, frame.centerX(), y + h * .58f, width, h * .029f);

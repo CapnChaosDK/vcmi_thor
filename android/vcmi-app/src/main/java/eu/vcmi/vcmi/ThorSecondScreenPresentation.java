@@ -323,7 +323,8 @@ final class ThorSecondScreenPresentation extends Presentation
         private final ThorHapticsToggleGesture hapticsToggleGesture = new ThorHapticsToggleGesture();
 
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint iconPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        private final ThorSkin skin;
+        private final Paint iconPaint = new Paint();
         private final ThorVisualAssetCache<Bitmap> visualAssets;
         private String title;
         private String status;
@@ -392,6 +393,7 @@ final class ThorSecondScreenPresentation extends Presentation
                            final ThorSaveNameEditor saveNameEditor)
         {
             super(context);
+            skin = new ThorSkin(visualAssets);
             deckPreferences = context.getSharedPreferences(ThorHapticPreference.FILE_NAME, Context.MODE_PRIVATE);
             mapFirst = deckPreferences.getBoolean(MAP_FIRST_PREFERENCE, false);
             this.saveNameEditor = saveNameEditor;
@@ -569,7 +571,7 @@ final class ThorSecondScreenPresentation extends Presentation
             {
                 adventureTab = 0;
                 dashboardTowns = false;
-                mapViewState = new ThorMapViewState();
+                mapViewState = mapViewState.cleared();
                 heroes = ThorHeroRoster.EMPTY;
                 towns = ThorTownRoster.EMPTY;
                 townPage = 0;
@@ -967,11 +969,18 @@ final class ThorSecondScreenPresentation extends Presentation
             paint.setColor(GOLD);
             canvas.drawLine(frame.left + bevel * 2f, dividerY, frame.right - bevel * 2f, dividerY, paint);
 
+            if (battleDashboard || ThorContextIds.SPELLBOOK.equals(contextId) || adventure)
+            {
+                RectF inner = new RectF(frame);
+                inner.inset(bevel * 2, bevel * 2);
+                if (adventure && !isMapFirst()) inner.bottom = dividerY;
+                skin.panel(canvas, inner, 0x560e0601);
+            }
             if (isMapFirst())
             {
                 drawDashboard(canvas, frame, density);
-                drawLobbyScenarioButton(canvas, mapFirstToggleBounds(), getContext().getString(R.string.thor_map_full_deck),
-                        true, false, density);
+                skin.button(canvas, mapFirstToggleBounds(), getContext().getString(R.string.thor_map_full_deck),
+                        true, false, 0, false);
                 drawAdventureMap(canvas, density);
                 return;
             }
@@ -981,7 +990,7 @@ final class ThorSecondScreenPresentation extends Presentation
             }
             else if (ThorContextIds.SPELLBOOK.equals(contextId))
             {
-                spellbookDeck.draw(canvas, paint, getContext(), layout, density);
+                spellbookDeck.draw(canvas, paint, getContext(), layout, skin);
             }
             else if (ThorContextIds.BLACKSMITH.equals(contextId) || ThorContextIds.MAGE_GUILD.equals(contextId))
             {
@@ -1104,15 +1113,15 @@ final class ThorSecondScreenPresentation extends Presentation
                     drawTowns(canvas, frame, dividerY, bevel, density);
                 else if (adventureTab == 3)
                 {
-                    drawLobbyScenarioButton(canvas, mapFirstToggleBounds(), getContext().getString(R.string.thor_map_focus),
-                            true, false, density);
+                    skin.button(canvas, mapFirstToggleBounds(), getContext().getString(R.string.thor_map_focus),
+                            true, false, 0, false);
                     drawAdventureMap(canvas, density);
                 }
                 else
                     drawAdventureActions(canvas, frame, dividerY, bevel, density);
             }
             else if (ThorContextIds.BATTLE.equals(contextId) || ThorContextIds.BATTLE_TACTICS.equals(contextId))
-                battleDeck.draw(canvas, paint, getContext(), contextId, enabledActionMask, presentationLayout(), density);
+                battleDeck.draw(canvas, getContext(), contextId, enabledActionMask, presentationLayout(), skin);
             drawHapticsToggle(canvas, density);
         }
 
@@ -1380,6 +1389,13 @@ final class ThorSecondScreenPresentation extends Presentation
         private void drawHapticsToggle(final Canvas canvas, final float density)
         {
             final RectF button = hapticsToggleBounds();
+            if (ThorBattleControls.isBattle(contextId) || ThorContextIds.ADVENTURE_MAP.equals(contextId)
+                    || ThorContextIds.SPELLBOOK.equals(contextId))
+            {
+                skin.button(canvas, button, getContext().getString(hapticsEnabled
+                        ? R.string.thor_haptics_on : R.string.thor_haptics_off), true, hapticsEnabled, 0, false);
+                return;
+            }
             final float bevel = adventureBevel();
             paint.setStyle(Paint.Style.FILL);
             paint.setColor(hapticsEnabled ? STONE_DARK : PARCHMENT_DARK);
@@ -2803,14 +2819,7 @@ final class ThorSecondScreenPresentation extends Presentation
             for (int index = 0; index < labels.length; ++index)
             {
                 final RectF tab = tabBounds(index, frame, dividerY, bevel);
-                paint.setStyle(Paint.Style.FILL);
-                paint.setColor(index == adventureTab ? STONE_DARK : PARCHMENT_DARK);
-                canvas.drawRoundRect(tab, bevel, bevel, paint);
-                paint.setColor(TEXT);
-                paint.setFakeBoldText(index == adventureTab);
-                paint.setTextAlign(Paint.Align.CENTER);
-                drawFittedText(canvas, getContext().getString(labels[index]),
-                        tab.centerX(), tab.centerY(), tab.width() * 0.85f, Math.min(26f * density, tab.height() * 0.55f));
+                skin.button(canvas, tab, getContext().getString(labels[index]), true, index == adventureTab, 0, false);
             }
             paint.setFakeBoldText(false);
         }
@@ -2899,8 +2908,12 @@ final class ThorSecondScreenPresentation extends Presentation
                         pressed == control, this::drawVisualAsset);
             }
             for (int control = ThorAdventureDashboard.NEXT; control <= ThorAdventureDashboard.END; ++control)
-                drawLobbyScenarioButton(canvas, dashboardBounds(frame, control, route), dashboardLabel(control),
-                        dashboardEnabled(control), pressed == control, density);
+            {
+                int icon = control == ThorAdventureDashboard.SLEEP && isActionActive(ThorActionIds.TOGGLE_HERO_SLEEP)
+                        ? 6 : control - ThorAdventureDashboard.NEXT + 1;
+                skin.button(canvas, dashboardBounds(frame, control, route), dashboardLabel(control),
+                        dashboardEnabled(control), pressed == control, ThorVisualAssetKey.forInterface(icon), true);
+            }
         }
 
         private boolean isMapFirst()
@@ -3031,12 +3044,8 @@ final class ThorSecondScreenPresentation extends Presentation
                 final boolean selected = control == ThorMapControls.NAVIGATE && !mapViewState.pan && !mapViewState.plan
                         || control == ThorMapControls.PAN && mapViewState.pan
                         || control == ThorMapControls.PLAN && mapViewState.plan;
-                paint.setColor(selected ? PARCHMENT_DARK : STONE_DARK);
-                canvas.drawRoundRect(box, adventureBevel(), adventureBevel(), paint);
-                paint.setColor(mapControlEnabled(control) || selected ? TEXT : MUTED_TEXT);
-                paint.setFakeBoldText(selected);
-                drawFittedText(canvas, mapControlLabel(control), box.centerX(),
-                        box.centerY(), box.width() * 0.9f, Math.min(20f * density, box.height() * 0.4f));
+                skin.button(canvas, box, mapControlLabel(control), mapControlEnabled(control) || selected,
+                        selected, control == ThorMapControls.CONTINUE ? ThorVisualAssetKey.forInterface(7) : 0, false);
             }
             paint.setFakeBoldText(false);
         }
@@ -3123,9 +3132,9 @@ final class ThorSecondScreenPresentation extends Presentation
                     : mapViewState.plan || (adventureRoute.fits(adventureMap) && adventureRoute.value(1) > 1)
                         ? routeStatusText() : getContext().getString(adventureMap.objectsLimited
                             ? R.string.thor_map_inspection_limited : R.string.thor_map_inspection_hint);
-            paint.setColor(PARCHMENT_DARK);
-            drawEllipsizedText(canvas, info, frame.centerX(), frame.top + frame.height() * 0.98f,
-                    frame.width() * 0.93f, Math.min(14f * density, frame.height() * .026f));
+            paint.setColor(isMapFirst() ? TEXT : BACKGROUND);
+            drawEllipsizedText(canvas, info, frame.centerX(), frame.top + frame.height() * 0.962f,
+                    frame.width() * 0.93f, Math.min(17f * density, frame.height() * .028f));
         }
 
         private String routeStatusText()
@@ -3318,6 +3327,7 @@ final class ThorSecondScreenPresentation extends Presentation
             else if (release.localControl == ThorMapControls.TOGGLE_MAP_FIRST)
             {
                 mapFirst = !mapFirst;
+                if (mapFirst && mapViewState.zoom == 1) mapViewState.setZoom(4);
                 adventureTab = 3;
                 deckPreferences.edit().putBoolean(MAP_FIRST_PREFERENCE, mapFirst).apply();
             }
@@ -3382,13 +3392,11 @@ final class ThorSecondScreenPresentation extends Presentation
             {
                 final RectF row = heroBounds(index, frame, dividerY, bevel);
                 final boolean selected = (heroes.flags[index] & 1) != 0;
-                paint.setStyle(Paint.Style.FILL);
-                paint.setColor(STONE_DARK);
-                canvas.drawRoundRect(row, bevel, bevel, paint);
-                paint.setStyle(Paint.Style.STROKE);
-                paint.setStrokeWidth(selected ? bevel * 0.8f : bevel * 0.3f);
-                paint.setColor(selected ? GOLD : STONE_LIGHT);
-                canvas.drawRoundRect(row, bevel, bevel, paint);
+                skin.panel(canvas, row, selected ? 0x557c4200 : 0x65120000);
+                float pad = row.height() * .08f;
+                RectF portrait = new RectF(row.left + pad, row.top + pad,
+                        row.left + row.width() * .24f, row.bottom - pad);
+                if (drawVisualAsset(canvas, heroes.portraits[index], portrait)) row.left = portrait.right;
                 paint.setStyle(Paint.Style.FILL);
                 paint.setColor(TEXT);
                 paint.setFakeBoldText(selected);
@@ -3493,13 +3501,7 @@ final class ThorSecondScreenPresentation extends Presentation
                 final int index = first + rowIndex;
                 final RectF row = townBounds(rowIndex, frame, dividerY, bevel);
                 final boolean selected = (towns.flags[index] & 1) != 0;
-                paint.setStyle(Paint.Style.FILL);
-                paint.setColor(STONE_DARK);
-                canvas.drawRoundRect(row, bevel, bevel, paint);
-                paint.setStyle(Paint.Style.STROKE);
-                paint.setStrokeWidth(selected ? bevel * 0.8f : bevel * 0.3f);
-                paint.setColor(selected ? GOLD : STONE_LIGHT);
-                canvas.drawRoundRect(row, bevel, bevel, paint);
+                skin.panel(canvas, row, selected ? 0x557c4200 : 0x65120000);
                 paint.setStyle(Paint.Style.FILL);
                 paint.setColor(TEXT);
                 paint.setFakeBoldText(selected);
@@ -3524,18 +3526,7 @@ final class ThorSecondScreenPresentation extends Presentation
         private void drawTownPageControl(final Canvas canvas, final RectF bounds, final int label, final boolean enabled,
                                          final float bevel, final float density)
         {
-            paint.setStyle(Paint.Style.FILL);
-            paint.setColor(enabled ? STONE_DARK : Color.rgb(76, 74, 67));
-            canvas.drawRoundRect(bounds, bevel, bevel, paint);
-            paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(Math.max(2f, bevel * 0.3f));
-            paint.setColor(enabled ? GOLD : PARCHMENT_DARK);
-            canvas.drawRoundRect(bounds, bevel, bevel, paint);
-            paint.setStyle(Paint.Style.FILL);
-            paint.setColor(enabled ? TEXT : MUTED_TEXT);
-            paint.setTextAlign(Paint.Align.CENTER);
-            drawFittedText(canvas, getContext().getString(label), bounds.centerX(), bounds.centerY(), bounds.width() * 0.75f,
-                    Math.min(20f * density, bounds.height() * 0.5f));
+            skin.button(canvas, bounds, getContext().getString(label), enabled, false, 0, false);
         }
 
         private void drawAdventureActions(final Canvas canvas, final RectF frame, final float dividerY,
@@ -3566,6 +3557,7 @@ final class ThorSecondScreenPresentation extends Presentation
                     getContext().getString(R.string.thor_spellbook_title)
             };
 
+            final int[] icons = {1, 7, isActionActive(ThorActionIds.TOGGLE_HERO_SLEEP) ? 6 : 2, 5, 4, 0, 0, 0, 3};
             final float actionTop = actionTop(frame, dividerY, bevel);
             final float sectionTextSize = Math.min(21f * density, (frame.bottom - dividerY) * 0.045f);
             paint.setStyle(Paint.Style.FILL);
@@ -3584,18 +3576,8 @@ final class ThorSecondScreenPresentation extends Presentation
             {
                 final RectF button = actionBounds(index, frame, dividerY, bevel);
                 final boolean enabled = actions[index] < 0 ? adventureCommands.allows(-actions[index]) : isActionEnabled(actions[index]);
-                paint.setStyle(Paint.Style.FILL);
-                paint.setColor(enabled ? STONE_DARK : Color.rgb(76, 74, 67));
-                canvas.drawRoundRect(button, bevel, bevel, paint);
-                paint.setStyle(Paint.Style.STROKE);
-                paint.setStrokeWidth(Math.max(2f, bevel * 0.4f));
-                paint.setColor(enabled ? GOLD : PARCHMENT_DARK);
-                canvas.drawRoundRect(button, bevel, bevel, paint);
-                paint.setStyle(Paint.Style.FILL);
-                paint.setFakeBoldText(enabled);
-                paint.setColor(enabled ? TEXT : MUTED_TEXT);
-                drawFittedText(canvas, labels[index], button.centerX(), button.centerY(), button.width() * 0.84f,
-                        Math.min(28f * density, button.height() * 0.28f));
+                skin.button(canvas, button, labels[index], enabled, false,
+                        icons[index] == 0 ? 0 : ThorVisualAssetKey.forInterface(icons[index]), false);
             }
             paint.setFakeBoldText(false);
         }

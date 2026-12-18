@@ -175,7 +175,7 @@ final class ThorSecondScreenController implements DisplayManager.DisplayListener
             adventureTab = 0;
             adventureMap = ThorAdventureMap.EMPTY;
             adventureMapBitmap = null;
-            mapViewState = new ThorMapViewState();
+            mapViewState = mapViewState.cleared();
         }
         heroes = ThorHeroRoster.EMPTY;
         towns = ThorTownRoster.EMPTY;
@@ -411,6 +411,8 @@ final class ThorSecondScreenController implements DisplayManager.DisplayListener
 
     private boolean referencesVisualAsset(final long revision, final long key)
     {
+        if (revision == contextRevision && revision == spellbook.revision
+                && ThorContextIds.SPELLBOOK.equals(contextId) && spellbook.referencesIcon(key)) return true;
         if (battlePanel.accepts(contextId, revision, contextRevision) && battlePanel.references(key))
             return true;
         if (revision == contextRevision && ThorContextIds.ADVENTURE_MAP.equals(contextId) && heroes.referencesPortrait(key))

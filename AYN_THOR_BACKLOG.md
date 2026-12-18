@@ -3594,4 +3594,11 @@ GitHub digest, and the APK matched receipt SHA-256
 - Wait, Defend, Cast Spell, auto-combat, retreat, surrender and tactics retain
   their native availability and confirmations. Information rows accept no input.
   [Architecture and update cost](docs/AYN_THOR_DISCOVERY.md#battle-tactical-companion-slice-70).
-- [Candidate hardware checklist](CI/thor-validation-plan.json).
+- [Candidate hardware checklist](docs/validation/thor-battle-tactics-validation-plan.json).
+
+## Slice 71 — Shared Adventure and Battle artwork
+
+- Status: local USB playtest completed on AYN Thor. Official candidate CI and hardware acceptance remain pending.
+- The [shared artwork path](docs/AYN_THOR_DISCOVERY.md#shared-companion-artwork-slice-71) covers Adventure tabs, Map first, battle and the spellbook. Text and action availability remain independent of graphics.
+- Thor-Dev tested the working changes over cb975c664 with pinned dependencies. All 209 Android and 93 focused native tests passed. Installed local APK SHA-256 was `ac6013d5d378de688039acb1d2a2cd5583d9e223b3679f0ba3e8e2d48a1029db`.
+- On the copied Reclamation save, USB input exercised hero selection, 4x zoom across a spellbook visit, Continue, battle spell icons, Wait, Defend, enemy controls and round two. Physical controls, missing graphics and display lifecycle still need [candidate hardware validation](CI/thor-validation-plan.json).

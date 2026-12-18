@@ -27,6 +27,8 @@ std::string_view thorVisualAssetAnimationName(ThorVisualAssetKind kind)
 		return "PortraitsSmall";
 	case ThorVisualAssetKind::SPELL_EFFECT:
 		return "SpellInt";
+	case ThorVisualAssetKind::INTERFACE:
+		return {}; // Individual resources are resolved by the renderer.
 	}
 	return {};
 }

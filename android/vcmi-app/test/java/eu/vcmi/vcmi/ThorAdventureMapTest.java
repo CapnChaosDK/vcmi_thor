@@ -12,6 +12,34 @@ public class ThorAdventureMapTest
     }
 
     @Test
+    public void dialogRestoresZoomOnlyAndToolbarLeavesFooterClear()
+    {
+        ThorMapViewState state = new ThorMapViewState();
+        state.setZoom(4);
+        state.pan = true;
+        state.centerX = 77;
+        ThorMapViewState restored = state.cleared();
+        assertEquals(4, restored.zoom);
+        assertFalse(restored.pan);
+        assertEquals(0, restored.centerX, 0);
+        float footerTop = .962f - .014f;
+        assertTrue(ThorMapControls.MAP_BOTTOM < footerTop);
+        assertTrue(ThorMapControls.bounds(0, 1, true, true, 1, 1)[3] < footerTop);
+    }
+
+    @Test
+    public void skinResourcesAreContextBound()
+    {
+        long next = ThorVisualAssetKey.forInterface(1);
+        long wait = ThorVisualAssetKey.forInterface(8);
+        assertTrue(ThorVisualAssetKey.interfaceAllowed(ThorContextIds.ADVENTURE_MAP, next));
+        assertFalse(ThorVisualAssetKey.interfaceAllowed(ThorContextIds.BATTLE, next));
+        assertTrue(ThorVisualAssetKey.interfaceAllowed(ThorContextIds.BATTLE, wait));
+        assertFalse(ThorVisualAssetKey.interfaceAllowed(ThorContextIds.SPELLBOOK, wait));
+        assertFalse(ThorVisualAssetKey.isValid((5L << 56) | 17L));
+    }
+
+    @Test
     public void payloadBoundsRejectInvalidDimensionsLevelsBytesViewportAndMarkers()
     {
         assertFalse(ThorAdventureMap.dimensionsValid(0, 20));

@@ -2,6 +2,13 @@
 
 #include "../../lib/thor/ThorVisualAssetCache.h"
 
+TEST(ThorVisualAssetTest, interfaceArtworkIsBounded)
+{
+	EXPECT_TRUE(isThorVisualAssetKey(thorVisualAssetKey(ThorVisualAssetKind::INTERFACE, 0)));
+	EXPECT_TRUE(isThorVisualAssetKey(thorVisualAssetKey(ThorVisualAssetKind::INTERFACE, 15)));
+	EXPECT_FALSE(isThorVisualAssetKey(thorVisualAssetKey(ThorVisualAssetKind::INTERFACE, 16)));
+}
+
 namespace
 {
 	ThorVisualAssetPayload payload(std::uint64_t key, std::size_t bytes = 24)

@@ -22,6 +22,7 @@ final class ThorVisualAssetReferences
     {
         if (revision != this.revision || !ThorVisualAssetKey.isValid(key))
             return false;
+        if (ThorVisualAssetKey.interfaceAllowed(contextId, key)) return true;
         if ((ThorContextIds.ADVENTURE_MAP.equals(contextId) || ThorContextIds.HERO_WINDOW.equals(contextId))
                 && key == heroPortraitAssetKey)
             return true;

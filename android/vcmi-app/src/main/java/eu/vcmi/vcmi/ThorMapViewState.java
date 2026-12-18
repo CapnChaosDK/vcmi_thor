@@ -9,6 +9,14 @@ final class ThorMapViewState
     float centerX, centerY;
     private int width, height, level = -1;
 
+    // Retain only the zoom preference across dialogs, never coordinates or planning state.
+    ThorMapViewState cleared()
+    {
+        ThorMapViewState next = new ThorMapViewState();
+        next.zoom = zoom;
+        return next;
+    }
+
     ThorMapViewState copy()
     {
         final ThorMapViewState copy = new ThorMapViewState();
@@ -28,7 +36,7 @@ final class ThorMapViewState
     {
         if (!map.valid())
             return;
-        if (width != map.width || height != map.height || level != map.level)
+        if ((!pan && !plan) || width != map.width || height != map.height || level != map.level)
         {
             centerX = map.viewportX + map.viewportWidth * 0.5f;
             centerY = map.viewportY + map.viewportHeight * 0.5f;

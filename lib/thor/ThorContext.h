@@ -169,7 +169,8 @@ enum class ThorVisualAssetKind : std::uint8_t
 	CREATURE = 1,
 	ARTIFACT = 2,
 	HERO = 3,
-	SPELL_EFFECT = 4
+	SPELL_EFFECT = 4,
+	INTERFACE = 5
 };
 
 /// Stable typed visual key. Artifact keys use artifact type IDs; hero keys use portrait-source HeroTypeIDs.
@@ -201,7 +202,8 @@ inline constexpr bool isThorVisualAssetKey(std::uint64_t key)
 	return (kind == static_cast<std::uint8_t>(ThorVisualAssetKind::CREATURE)
 		|| kind == static_cast<std::uint8_t>(ThorVisualAssetKind::ARTIFACT)
 		|| kind == static_cast<std::uint8_t>(ThorVisualAssetKind::HERO)
-		|| kind == static_cast<std::uint8_t>(ThorVisualAssetKind::SPELL_EFFECT))
+		|| kind == static_cast<std::uint8_t>(ThorVisualAssetKind::SPELL_EFFECT)
+		|| (kind == static_cast<std::uint8_t>(ThorVisualAssetKind::INTERFACE) && typeId <= 16))
 		&& typeId != 0 && typeId <= static_cast<std::uint64_t>(std::numeric_limits<int>::max()) + 1 && reserved == 0;
 }
 

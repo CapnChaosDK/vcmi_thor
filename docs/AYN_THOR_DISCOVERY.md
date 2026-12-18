@@ -444,3 +444,9 @@ validation status and exact-candidate checklist are maintained in the
   Activity replay restores only current-revision data. Context/child transitions
   withdraw controls, and normal native activation republishes the live book.
   See the backlog contract and current structured candidate checklist.
+
+### Shared companion artwork (Slice 71)
+
+The Thor renderer loads a tile from DIBOXBCK and fixed IAM and ICM button frames through the existing visual cache. Keep interface kind 5 and IDs 0 through 15 aligned in ThorContext, ThorVisualAssetPublisher and Android. The existing dimension, payload, revision and cache bounds apply. No images ship with the fork.
+
+ThorSpellbookSupport publishes rows before requesting SpellInt images for up to 63 matching spells, leaving one cache entry for the texture. Android checks book revision and mode before accepting icons. Additional spells keep text controls. Preserve this publication order when updating the window adapter. ThorSkin draws inside existing hit bounds. No new gameplay commands or JNI descriptors are required.
