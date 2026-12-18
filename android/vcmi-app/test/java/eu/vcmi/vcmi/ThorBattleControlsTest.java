@@ -5,6 +5,61 @@ import static org.junit.Assert.*;
 
 public class ThorBattleControlsTest
 {
+    @Test public void tacticalSnapshotBindsArtworkAndVisibleStatsToTheCurrentBattle()
+    {
+        int[] values = {8, 6, 0, 42, 1, 0, 0, 2, 2, 8, 3, 1, 12, -1, -1, 3, 29, 0, 0, -1, 1, 1, 1};
+        String[] text = {"Attack for 20–30", "Haste", "Slow", "Archer", "Tower"};
+        ThorBattlePanel panel = ThorBattlePanel.copyOf(values, text);
+        values[0] = 9;
+        text[1] = "stale";
+        assertTrue(panel.accepts(ThorContextIds.BATTLE, 12, 12));
+        assertFalse(panel.accepts(ThorContextIds.BATTLE, 11, 12));
+        assertFalse(panel.accepts(ThorContextIds.BATTLE_TACTICS, 12, 12));
+        assertFalse(panel.accepts(ThorContextIds.BATTLE_RESULT, 12, 12));
+        assertEquals(42, panel.health());
+        assertEquals(6, panel.speed());
+        assertEquals(0, panel.shots());
+        assertTrue(panel.defender());
+        assertFalse(panel.commanding());
+        assertEquals("Attack for 20–30", panel.hint());
+        assertEquals("+ Haste (3)", panel.effectLabel(0));
+        assertEquals("− Slow", panel.effectLabel(1));
+        assertEquals("Archer", panel.name(0));
+        assertEquals(29, panel.count(0));
+        assertTrue(panel.defender(1));
+        assertEquals(1, panel.roundOffset(1));
+        assertEquals(0, panel.turnKey(1));
+        assertTrue(panel.references(ThorVisualAssetKey.forCreature(8)));
+        assertTrue(panel.references(ThorVisualAssetKey.forCreature(3)));
+        assertTrue(panel.references(ThorVisualAssetKey.forSpellEffect(8)));
+        assertFalse(panel.references(ThorVisualAssetKey.forHeroPortrait(8)));
+        assertFalse(panel.references(ThorVisualAssetKey.forCreature(9)));
+        assertFalse(ThorBattlePanel.EMPTY.references(panel.portrait()));
+    }
+
+    @Test public void rejectMalformedPanelsAndKeepInformationOutsideCommandTargets()
+    {
+        int[] data = {-1, 1, -1, 100, 0, 1, 0, 0, 0};
+        String[] labels = {""};
+        assertTrue(ThorBattlePanel.copyOf(data, labels).accepts(ThorContextIds.BATTLE_TACTICS, 2, 2));
+        assertSame(ThorBattlePanel.EMPTY, ThorBattlePanel.copyOf(data, new String[]{null}));
+        assertSame(ThorBattlePanel.EMPTY, ThorBattlePanel.copyOf(data, new String[]{new String(new char[257])}));
+        for (int field : new int[]{3, 4, 5, 6, 7, 8})
+        {
+            int[] bad = data.clone();
+            bad[field] = Integer.MAX_VALUE;
+            assertSame(ThorBattlePanel.EMPTY, ThorBattlePanel.copyOf(bad, labels));
+        }
+        assertSame(ThorBattlePanel.EMPTY, ThorBattlePanel.copyOf(new int[]{3, 5, -1, 50, 0, 0, 0, 1, 0, 3, 2, 4},
+                new String[]{"", "Invalid"}));
+        for (String id : new String[]{ThorContextIds.BATTLE, ThorContextIds.BATTLE_TACTICS})
+        {
+            ThorPresentationLayout layout = new ThorPresentationLayout(1080, 1240, 2.3f);
+            for (float fraction : new float[]{.2f, .35f, .46f, .6f})
+                assertEquals(0, ThorBattleControls.controlAt(540, layout.margin + fraction * layout.contentHeight, id, layout));
+        }
+    }
+
     @Test public void versionTargetsAndBoundedAvailability()
     {
         assertArrayEquals(new int[]{1, 5, -1}, ThorExtendedCommands.encode(1, 5, -1));

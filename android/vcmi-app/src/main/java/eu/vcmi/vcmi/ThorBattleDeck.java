@@ -10,9 +10,10 @@ import android.view.MotionEvent;
 final class ThorBattleDeck
 {
     private final ThorControlGesture gesture = new ThorControlGesture(0);
+    ThorBattlePanel panel = ThorBattlePanel.EMPTY;
     private ThorExtendedCommands commands = ThorExtendedCommands.EMPTY;
     void cancel() { gesture.cancel(); }
-    void reset() { cancel(); commands = ThorExtendedCommands.EMPTY; }
+    void reset() { cancel(); panel = ThorBattlePanel.EMPTY; commands = ThorExtendedCommands.EMPTY; }
     void update(final ThorExtendedCommands state) { cancel(); commands = state; }
 
     private int label(final String context, final int control)
@@ -40,7 +41,8 @@ final class ThorBattleDeck
             if (b == null) continue;
             ThorDeckDrawing.drawChoiceButton(canvas, paint, new RectF(b[0], b[1], b[2], b[3]),
                     context.getString(label(id, control)), ThorBattleControls.enabled(id, control, mask, commands),
-                    control == 3 && commands.active(ThorExtendedCommands.AUTO_START), density);
+                    control == 3 && commands.active(ThorExtendedCommands.AUTO_START)
+                            || gesture.control() == control && ThorBattleControls.enabled(id, control, mask, commands), density);
         }
     }
 
@@ -61,6 +63,8 @@ final class ThorBattleDeck
             cancel();
             return false;
         }
+        if (action == MotionEvent.ACTION_MOVE && control != gesture.control())
+            cancel();
         if (action != MotionEvent.ACTION_UP) return false;
         final int pressed = gesture.control();
         if (!gesture.finish(id, control, event.getPointerCount(), event.getPointerId(0), revision, session,

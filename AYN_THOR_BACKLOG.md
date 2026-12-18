@@ -59,8 +59,9 @@ Status values: `planned`, `proposed`, `approved`, `in progress`, `awaiting CI`, 
 
 ## Current state
 
-- Slice 69 builds on the hardware-validated Slice 68 Map first view.
-  See the [current contract](#slice-69--graphical-adventure-companion) and
+- Slice 70 extends Battle on the Slice 69 Adventure branch. Slice 68 remains
+  the latest recorded device acceptance. See the
+  [current contract](#slice-70--graphical-battle-tactical-companion) and
   [device validation plan](CI/thor-validation-plan.json).
 
 - The candidate companion moved to
@@ -3562,7 +3563,8 @@ GitHub digest, and the APK matched receipt SHA-256
 
 ## Slice 69 — Graphical Adventure companion
 
-- Status: implemented, awaiting candidate CI and hardware validation.
+- Status: [Thor CI](https://github.com/CapnChaosDK/vcmi_thor/actions/runs/50149708886)
+  passed for `7478ab7bb10e4b222cc1f09fbdb9547a68741caa`. Awaiting hardware validation.
 - Map first keeps the centre map interactive between up to eight local hero
   portraits and Next Hero, Sleep/Wake, Spellbook, Towns and End Turn. Towns
   temporarily opens the full tabs. Map returns to the dashboard. Full deck
@@ -3574,5 +3576,22 @@ GitHub digest, and the APK matched receipt SHA-256
   bounded roster entry. Keep the JNI descriptor and Java array lengths in sync
   when updating upstream. Stable object IDs remain the only selection targets.
   Native command masks, MainGUI revalidation and route rules are unchanged.
-- [Device checklist](CI/thor-validation-plan.json) covers roster changes,
+- [Device checklist](docs/validation/thor-adventure-portraits-validation-plan.json) covers roster changes,
   command availability, route actions, interrupted gestures and display recovery.
+
+## Slice 70 — Graphical battle tactical companion
+
+- Status: implemented, awaiting official candidate CI and hardware validation.
+- The active or opponent stack shows installed creature art, count, attack,
+  defense, movement speed, remaining shots and top-creature HP with a bar.
+  Spell effects use signed names and installed icons. Durations follow the upper
+  enhancement setting. As in the upper stack panel, overflow reserves the third
+  slot for an ellipsis. Missing images retain readable names.
+- Battle shows up to six visible queue entries in native order, including side,
+  quantity and round offsets. The queue is absent during tactics or when hidden.
+  The hover area follows the upper console, including native attack estimates
+  when supplied. No Android forecast, queue calculation or targeting is added.
+- Wait, Defend, Cast Spell, auto-combat, retreat, surrender and tactics retain
+  their native availability and confirmations. Information rows accept no input.
+  [Architecture and update cost](docs/AYN_THOR_DISCOVERY.md#battle-tactical-companion-slice-70).
+- [Candidate hardware checklist](CI/thor-validation-plan.json).

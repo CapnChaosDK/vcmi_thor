@@ -103,6 +103,7 @@ class BattleWindow : public InterfaceObjectConfigurable
 
 #if defined(VCMI_ANDROID) && defined(TARGET_AYN_THOR)
 	bool thorUiBlocked = true;
+	std::string thorLastHint;
 	bool isThorCommandDeckOwner();
 #endif
 

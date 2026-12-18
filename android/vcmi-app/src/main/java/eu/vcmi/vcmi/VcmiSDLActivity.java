@@ -122,6 +122,12 @@ public class VcmiSDLActivity extends SDLActivity
             mThorSecondScreenController.publishServicePanel(revision, state);
     }
 
+    void publishThorBattlePanel(long revision, ThorBattlePanel panel)
+    {
+        if (mThorSecondScreenController != null)
+            mThorSecondScreenController.publishBattlePanel(revision, panel);
+    }
+
     void publishThorCommands(final long revision, final ThorExtendedCommands commands)
     {
         if (mThorSecondScreenController != null)

@@ -150,6 +150,17 @@ public class NativeMethods
                     ((VcmiSDLActivity) ctx).publishThorLobbyPlayers(revision, players));
     }
 
+    @SuppressWarnings(Const.JNI_METHOD_SUPPRESS)
+    public static void publishThorBattlePanel(long revision, int[] data, String[] labels)
+    {
+        if (!BuildConfig.AYN_THOR_BUILD) return;
+        ThorBattlePanel panel = ThorBattlePanel.copyOf(data, labels);
+        Context ctx = context();
+        if (ctx instanceof VcmiSDLActivity)
+            ((VcmiSDLActivity) ctx).runOnUiThread(() ->
+                    ((VcmiSDLActivity) ctx).publishThorBattlePanel(revision, panel));
+    }
+
     public static void publishThorCommands(final long revision, final int version,
                                            final int[] enabled, final int[] active)
     {

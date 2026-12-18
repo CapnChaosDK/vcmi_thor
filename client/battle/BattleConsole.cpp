@@ -57,6 +57,12 @@ void BattleConsole::showAll(Canvas & to)
 	Point line2(pos.x + pos.w / 2, pos.y + 24);
 
 	auto visibleText = getVisibleText();
+#if defined(VCMI_ANDROID) && defined(TARGET_AYN_THOR)
+	// Only the rendered hover lines, never chat input or log entries.
+	thorVisibleHover.clear();
+	if(!enteringText && consoleText.empty() && !hoverText.empty())
+		thorVisibleHover = boost::algorithm::join(visibleText, "\n");
+#endif
 
 	if(visibleText.size() > 0)
 		to.drawText(line1, FONT_SMALL, Colors::WHITE, ETextAlignment::CENTER, visibleText[0]);
@@ -158,6 +164,9 @@ BattleConsole::BattleConsole(const BattleInterface & owner, const std::shared_pt
 
 void BattleConsole::deactivate()
 {
+#if defined(VCMI_ANDROID) && defined(TARGET_AYN_THOR)
+	thorVisibleHover.clear();
+#endif
 	if(enteringText)
 		GAME->interface()->cingconsole->endEnteringText(false);
 
@@ -187,6 +196,9 @@ void BattleConsole::setEnteringMode(bool on)
 		ENGINE->input().stopTextInput();
 	}
 	enteringText = on;
+#if defined(VCMI_ANDROID) && defined(TARGET_AYN_THOR)
+	thorVisibleHover.clear();
+#endif
 	redraw();
 }
 
@@ -200,6 +212,9 @@ void BattleConsole::setEnteredText(const std::string & text)
 void BattleConsole::write(const std::string & Text)
 {
 	hoverText = Text;
+#if defined(VCMI_ANDROID) && defined(TARGET_AYN_THOR)
+	thorVisibleHover.clear();
+#endif
 	redraw();
 }
 

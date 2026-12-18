@@ -168,7 +168,8 @@ enum class ThorVisualAssetKind : std::uint8_t
 {
 	CREATURE = 1,
 	ARTIFACT = 2,
-	HERO = 3
+	HERO = 3,
+	SPELL_EFFECT = 4
 };
 
 /// Stable typed visual key. Artifact keys use artifact type IDs; hero keys use portrait-source HeroTypeIDs.
@@ -199,7 +200,8 @@ inline constexpr bool isThorVisualAssetKey(std::uint64_t key)
 	const auto reserved = (key >> 32) & 0xffffffULL;
 	return (kind == static_cast<std::uint8_t>(ThorVisualAssetKind::CREATURE)
 		|| kind == static_cast<std::uint8_t>(ThorVisualAssetKind::ARTIFACT)
-		|| kind == static_cast<std::uint8_t>(ThorVisualAssetKind::HERO))
+		|| kind == static_cast<std::uint8_t>(ThorVisualAssetKind::HERO)
+		|| kind == static_cast<std::uint8_t>(ThorVisualAssetKind::SPELL_EFFECT))
 		&& typeId != 0 && typeId <= static_cast<std::uint64_t>(std::numeric_limits<int>::max()) + 1 && reserved == 0;
 }
 
@@ -208,6 +210,55 @@ inline constexpr bool isThorHeroPortraitVisualAssetKey(std::uint64_t key)
 	return isThorVisualAssetKey(key) && static_cast<std::uint8_t>(key >> 56)
 		== static_cast<std::uint8_t>(ThorVisualAssetKind::HERO);
 }
+
+struct DLL_LINKAGE ThorBattleEffect
+{
+	int spellId;
+	int duration;
+	int polarity;
+	std::string name;
+	bool operator==(const ThorBattleEffect &) const = default;
+};
+
+struct DLL_LINKAGE ThorBattleTurn
+{
+	int creatureId;
+	int count;
+	int roundOffset;
+	bool defender;
+	std::string name;
+	bool operator==(const ThorBattleTurn &) const = default;
+};
+
+struct DLL_LINKAGE ThorBattlePanel
+{
+	static constexpr std::size_t MAX_EFFECTS = 3;
+	static constexpr std::size_t MAX_TURNS = 6;
+	int creatureId = -1;
+	int speed = 0;
+	int shots = -1;
+	int healthPercent = 0;
+	bool defender = false;
+	bool commanding = false;
+	bool moreEffects = false;
+	std::vector<ThorBattleEffect> effects;
+	std::vector<ThorBattleTurn> turns;
+
+	bool valid() const
+	{
+		if(creatureId < -1 || speed < 0 || shots < -1 || healthPercent < 0 || healthPercent > 100
+			|| effects.size() > MAX_EFFECTS || turns.size() > MAX_TURNS)
+			return false;
+		for(const auto & effect : effects)
+			if(effect.spellId < 0 || effect.duration < -1 || effect.polarity < -1 || effect.polarity > 1)
+				return false;
+		for(const auto & turn : turns)
+			if(turn.creatureId < -1 || turn.count < 0 || turn.roundOffset < 0)
+				return false;
+		return true;
+	}
+	bool operator==(const ThorBattlePanel &) const = default;
+};
 
 struct DLL_LINKAGE ThorHeroEntry
 {
@@ -386,6 +437,7 @@ struct DLL_LINKAGE ThorContextRecord
 	/// Native-only identity of the active Hero or Town window subject.
 	int windowSubjectId = -1;
 	ThorContextDetails details;
+	std::optional<ThorBattlePanel> battlePanel;
 	std::vector<ThorHeroEntry> heroes;
 	std::vector<ThorTownEntry> towns;
 	int browserPage = 0;

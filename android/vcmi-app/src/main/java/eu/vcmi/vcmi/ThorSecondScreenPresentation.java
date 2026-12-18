@@ -164,6 +164,16 @@ final class ThorSecondScreenPresentation extends Presentation
         }
     }
 
+    void updateBattlePanel(ThorBattlePanel panel)
+    {
+        if (foundationView != null && ThorBattleControls.isBattle(foundationView.contextId))
+        {
+            foundationView.battleDeck.panel = panel;
+            foundationView.setContentDescription(foundationView.commandDeckDescription());
+            foundationView.invalidate();
+        }
+    }
+
     void updateCommands(final ThorExtendedCommands commands)
     {
         if (foundationView != null)
@@ -991,7 +1001,8 @@ final class ThorSecondScreenPresentation extends Presentation
             }
             else if (battleDashboard)
             {
-                drawBattleDashboard(canvas, frame, dividerY, bevel, density);
+                ThorBattleDashboard.draw(canvas, paint, getContext(), frame, hapticsToggleBounds(), bevel,
+                        contextId, title, status, detailLines, battleDeck.panel, this::drawVisualAsset);
             }
             else if (browserContext)
             {
@@ -1238,6 +1249,7 @@ final class ThorSecondScreenPresentation extends Presentation
                 if (battleDeck.touch(event, contextId, revision, presentationSessionId, enabledActionMask,
                         presentationLayout(), sessionValidity != null && sessionValidity.isCurrent(presentationSessionId)))
                     performClick();
+                invalidate();
                 return true;
             }
             if (heroMeeting.touch(event))
@@ -1359,7 +1371,8 @@ final class ThorSecondScreenPresentation extends Presentation
             final float density = getResources().getDisplayMetrics().density;
             final float bevel = adventureBevel();
             final float width = Math.min(138f * density, frame.width() * 0.36f);
-            final float height = 36f * density;
+            final float height = ThorBattleControls.isBattle(contextId)
+                    ? Math.min(36f * density, frame.height() * .075f) : 36f * density;
             return new RectF(frame.right - bevel * 3f - width, frame.top + bevel * 2f,
                     frame.right - bevel * 3f, frame.top + bevel * 2f + height);
         }
@@ -2740,58 +2753,6 @@ final class ThorSecondScreenPresentation extends Presentation
             return true;
         }
 
-        private void drawBattleDashboard(final Canvas canvas, final RectF frame, final float dividerY,
-                                         final float bevel, final float density)
-        {
-            final boolean tactics = ThorContextIds.BATTLE_TACTICS.equals(contextId);
-            final float contentHeight = frame.height();
-            paint.setStyle(Paint.Style.FILL);
-            paint.setTextAlign(Paint.Align.CENTER);
-            paint.setFakeBoldText(true);
-            paint.setColor(TEXT);
-            drawFittedText(canvas, getContext().getString(tactics ? R.string.thor_context_battle_tactics
-                            : R.string.thor_context_battle), frame.centerX(), frame.top + contentHeight * 0.08f,
-                    frame.width() * 0.84f, Math.min(24f * density, contentHeight * 0.042f));
-
-            paint.setFakeBoldText(false);
-            final String state = tactics ? getContext().getString(R.string.thor_context_battle_tactics_status)
-                    : status.isEmpty() ? getContext().getString(R.string.thor_context_battle_status)
-                    : getContext().getString(R.string.thor_battle_round_value, status);
-            drawFittedText(canvas, state, frame.centerX(), frame.top + contentHeight * 0.15f,
-                    frame.width() * 0.84f, Math.min(27f * density, contentHeight * 0.048f));
-
-            paint.setFakeBoldText(true);
-            drawFittedText(canvas, title, frame.centerX(), frame.top + contentHeight * 0.27f,
-                    frame.width() * 0.84f, Math.min(42f * density, contentHeight * 0.07f));
-
-            final String[] labels = {
-                    getContext().getString(R.string.thor_battle_count),
-                    getContext().getString(R.string.thor_battle_attack),
-                    getContext().getString(R.string.thor_battle_defense),
-                    getContext().getString(R.string.thor_battle_hp)
-            };
-            final float gap = Math.max(bevel * 1.1f, 8f);
-            final float left = frame.left + bevel * 3f;
-            final float top = frame.top + contentHeight * 0.35f;
-            final float availableWidth = frame.width() - bevel * 6f;
-            final float availableHeight = dividerY - bevel * 2f - top;
-            final float cellWidth = (availableWidth - gap) / 2f;
-            final float cellHeight = (availableHeight - gap) / 2f;
-            paint.setColor(TEXT);
-            for (int index = 0; index < labels.length; ++index)
-            {
-                final float cellLeft = left + (index % 2) * (cellWidth + gap);
-                final float cellTop = top + (index / 2) * (cellHeight + gap);
-                final RectF cell = new RectF(cellLeft, cellTop, cellLeft + cellWidth, cellTop + cellHeight);
-                paint.setFakeBoldText(true);
-                drawFittedText(canvas, labels[index], cell.centerX(), cell.top + cell.height() * 0.31f,
-                        cell.width() * 0.9f, Math.min(22f * density, cell.height() * 0.22f));
-                paint.setFakeBoldText(false);
-                drawFittedText(canvas, battleValue(index), cell.centerX(), cell.top + cell.height() * 0.70f,
-                        cell.width() * 0.9f, Math.min(30f * density, cell.height() * 0.30f));
-            }
-        }
-
         private String battleValue(final int index)
         {
             return detailLines[index].isEmpty() ? getContext().getString(R.string.thor_battle_not_available)
@@ -4025,6 +3986,7 @@ final class ThorSecondScreenPresentation extends Presentation
                         + getContext().getString(R.string.thor_battle_attack) + " " + battleValue(1) + ". "
                         + getContext().getString(R.string.thor_battle_defense) + " " + battleValue(2) + ". "
                         + getContext().getString(R.string.thor_battle_hp) + " " + battleValue(3) + ". "
+                        + ThorBattleDashboard.description(getContext(), battleDeck.panel)
                         + battleDeck.description(getContext(), contextId);
 
             if (ThorContextIds.BATTLE_TACTICS.equals(contextId))
@@ -4033,6 +3995,7 @@ final class ThorSecondScreenPresentation extends Presentation
                         + getContext().getString(R.string.thor_battle_attack) + " " + battleValue(1) + ". "
                         + getContext().getString(R.string.thor_battle_defense) + " " + battleValue(2) + ". "
                         + getContext().getString(R.string.thor_battle_hp) + " " + battleValue(3) + ". "
+                        + ThorBattleDashboard.description(getContext(), battleDeck.panel)
                         + getContext().getString(R.string.thor_action_next_unit) + ", "
                         + getContext().getString(R.string.thor_action_start_battle);
 

@@ -25,6 +25,8 @@ std::string_view thorVisualAssetAnimationName(ThorVisualAssetKind kind)
 		return "Artifact";
 	case ThorVisualAssetKind::HERO:
 		return "PortraitsSmall";
+	case ThorVisualAssetKind::SPELL_EFFECT:
+		return "SpellInt";
 	}
 	return {};
 }
@@ -69,6 +71,23 @@ std::vector<std::uint64_t> collectThorHeroMeetingVisualAssetKeys(
 
 std::vector<std::uint64_t> collectThorContextVisualAssetKeys(const ThorContextRecord & context)
 {
+	if((context.contextId == ThorContextIds::BATTLE || context.contextId == ThorContextIds::BATTLE_TACTICS)
+		&& context.battlePanel && context.battlePanel->valid())
+	{
+		std::vector<std::uint64_t> keys;
+		const auto append = [&](std::uint64_t key)
+		{
+			if(key && std::find(keys.begin(), keys.end(), key) == keys.end())
+				keys.push_back(key);
+		};
+		append(thorCreatureVisualAssetKey(context.battlePanel->creatureId));
+		for(const auto & effect : context.battlePanel->effects)
+			append(thorVisualAssetKey(ThorVisualAssetKind::SPELL_EFFECT, effect.spellId));
+		if(context.contextId == ThorContextIds::BATTLE)
+			for(const auto & turn : context.battlePanel->turns)
+				append(thorCreatureVisualAssetKey(turn.creatureId));
+		return keys;
+	}
 	if(context.contextId == ThorContextIds::HERO_MEETING)
 	{
 		if(!context.heroMeetingArmies)

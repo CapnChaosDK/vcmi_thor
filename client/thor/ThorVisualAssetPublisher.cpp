@@ -79,6 +79,8 @@ namespace
 					return result;
 				frame = LIBRARY->heroh->objects[typeId]->getIconIndex();
 			}
+			else if(kind == ThorVisualAssetKind::SPELL_EFFECT && typeId < std::numeric_limits<int>::max())
+				frame = typeId + 1; // Same SpellInt frame convention as StackInfoBasicPanel.
 			const auto animationName = thorVisualAssetAnimationName(kind);
 			if(frame < 0 || animationName.empty())
 				return result;

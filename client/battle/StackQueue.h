@@ -11,6 +11,9 @@
 
 #include "../../lib/battle/BattleHex.h"
 #include "../gui/CIntObject.h"
+#if defined(VCMI_ANDROID) && defined(TARGET_AYN_THOR)
+#include "../../lib/thor/ThorContext.h"
+#endif
 
 namespace battle
 {
@@ -61,7 +64,13 @@ class StackQueue : public CIntObject
 
 	int32_t getSiegeShooterIconID() const;
 
+#if defined(VCMI_ANDROID) && defined(TARGET_AYN_THOR)
+	std::vector<ThorBattleTurn> thorTurns;
+#endif
 public:
+#if defined(VCMI_ANDROID) && defined(TARGET_AYN_THOR)
+	const std::vector<ThorBattleTurn> & getThorTurns() const { return thorTurns; }
+#endif
 	const bool embedded;
 
 	StackQueue(bool Embedded, BattleInterface & owner);

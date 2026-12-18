@@ -45,6 +45,9 @@ private:
 
 	/// current hover text set on mouse move, takes priority over log entries
 	std::string hoverText;
+#if defined(VCMI_ANDROID) && defined(TARGET_AYN_THOR)
+	std::string thorVisibleHover;
+#endif
 
 	/// current text entered via in-game console, takes priority over both log entries and hover text
 	std::string consoleText;
@@ -74,6 +77,9 @@ public:
 	void write(const std::string & Text) override;
 	void clearIfMatching(const std::string & Text) override;
 	void clear() override;
+#if defined(VCMI_ANDROID) && defined(TARGET_AYN_THOR)
+	const std::string & thorHoverText() const { return thorVisibleHover; }
+#endif
 	void setEnteringMode(bool on) override;
 	void setEnteredText(const std::string & text) override;
 };

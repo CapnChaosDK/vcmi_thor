@@ -51,6 +51,22 @@ Android presentation/lifecycle contract and future-family rules are maintained i
 [Thor command protocol](AYN_THOR_COMMAND_PROTOCOL.md). Both envelopes reuse the
 existing queue and MainGUI dispatch; no separate game-state engine is introduced.
 
+### Battle tactical companion (Slice 70)
+
+Under the Android Thor guard, StackQueue records the first six displayed boxes
+during its normal update. BattleConsole retains only the rendered hover lines,
+excluding log and entered text. BattleWindow reads these and the current live
+stack on MainGUI. Preserve those observation points when updating the upstream
+queue or console. No additional combat simulation or scheduler runs.
+
+The bounded ThorBattlePanel participates in semantic revision checks. The JNI
+payload contains nine header integers, effect triples and turn quadruples, plus
+the hint and row names. Keep these widths aligned with ThorBattlePanel.java.
+Hover-only changes reuse the revision so a changing preview cannot invalidate
+a command. The controller discards old revisions and restores the current
+snapshot on display recreation. Creature and SpellInt keys reference installed
+assets through the existing cache. The dashboard owns no command targets.
+
 ### Thor game-thread dispatch
 
 `GameEngine::mainLoop()` and `GameEngine::updateFrame()` provide the safe consumer location for one-shot Android requests that affect gameplay UI or issue client/server requests. The Thor bridge enqueues bounded plain data from the Android main thread and consumes it under the normal `MainGUI` frame path. Direct JNI calls from a lower-screen touch handler into gameplay code would violate thread ownership.

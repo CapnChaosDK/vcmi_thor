@@ -782,6 +782,44 @@ TEST(ThorContextStoreTest, HeroDetailsChangeRevisionExactlyOnceWithoutChurn)
 	EXPECT_EQ(changed.revision, initial.revision + 1);
 }
 
+TEST(ThorContextStoreTest, BattlePanelTracksVisibleChangesAndClearsOnLossOfSubject)
+{
+	ThorContextStore store;
+	ThorContextRecord context;
+	context.contextId = ThorContextIds::BATTLE;
+	context.actionSubjectId = 42;
+	auto & panel = context.battlePanel.emplace();
+	panel.creatureId = 7;
+	panel.shots = 2;
+	panel.effects.push_back({3, 2, 1, std::string(200, 'a')});
+	panel.turns.push_back({4, 12, 0, true, "Archer"});
+	const auto first = store.publishNext(context);
+	ASSERT_TRUE(first.battlePanel);
+	EXPECT_EQ(first.battlePanel->effects.front().name.size(), 128);
+	EXPECT_EQ(first.revision, store.publishNext(context).revision);
+	panel.shots = 1;
+	EXPECT_EQ(first.revision + 1, store.publishNext(context).revision);
+	panel.effects.front().duration = 1;
+	EXPECT_EQ(first.revision + 2, store.publishNext(context).revision);
+	panel.turns.front().count = 11;
+	EXPECT_EQ(first.revision + 3, store.publishNext(context).revision);
+	context.contextId = ThorContextIds::BATTLE_TACTICS;
+	const auto tactics = store.publishNext(context);
+	ASSERT_TRUE(tactics.battlePanel);
+	EXPECT_TRUE(tactics.battlePanel->turns.empty());
+	context.actionSubjectId = -1;
+	EXPECT_FALSE(store.publishNext(context).battlePanel);
+	context.actionSubjectId = 42;
+	context.contextId = ThorContextIds::ADVENTURE_MAP;
+	EXPECT_FALSE(store.publishNext(context).battlePanel);
+	context.contextId = ThorContextIds::BATTLE;
+	panel.effects.front().polarity = 2;
+	EXPECT_FALSE(store.publishNext(context).battlePanel);
+	panel.effects.clear();
+	panel.turns.resize(ThorBattlePanel::MAX_TURNS + 1);
+	EXPECT_FALSE(store.publishNext(context).battlePanel);
+}
+
 TEST(ThorContextStoreTest, AdventureRosterPortraitAndManaRefreshIndependently)
 {
 	ThorContextStore store;

@@ -422,6 +422,49 @@ void CAndroidVMHelper::publishThorServicePanel(std::uint64_t revision, const Tho
 		}, true);
 }
 
+void CAndroidVMHelper::publishThorBattlePanel(std::uint64_t revision, const ThorBattlePanel & panel, const std::string & hint)
+{
+	if(!panel.valid())
+		return;
+	callCustomMethod(NATIVE_METHODS_DEFAULT_CLASS, "publishThorBattlePanel", "(J[I[Ljava/lang/String;)V",
+		[revision, &panel, &hint](JNIEnv * env, jclass cls, jmethodID methodId)
+		{
+			// Nine header values, then effect triples and turn quadruples. Text starts with the visible hover hint.
+			std::vector<jint> data{panel.creatureId, panel.speed, panel.shots, panel.healthPercent,
+				panel.defender, panel.commanding, panel.moreEffects,
+				static_cast<jint>(panel.effects.size()), static_cast<jint>(panel.turns.size())};
+			std::vector<std::string> labels{hint};
+			for(const auto & effect : panel.effects)
+			{
+				data.insert(data.end(), {effect.spellId, effect.duration, effect.polarity});
+				labels.push_back(effect.name);
+			}
+			for(const auto & turn : panel.turns)
+			{
+				data.insert(data.end(), {turn.creatureId, turn.count, turn.roundOffset, turn.defender});
+				labels.push_back(turn.name);
+			}
+			if(env->PushLocalFrame(16) != JNI_OK)
+				return;
+			auto stringClass = env->FindClass("java/lang/String");
+			auto names = stringClass ? env->NewObjectArray(static_cast<jsize>(labels.size()), stringClass, nullptr) : nullptr;
+			auto values = names ? env->NewIntArray(static_cast<jsize>(data.size())) : nullptr;
+			if(values)
+			{
+				env->SetIntArrayRegion(values, 0, static_cast<jsize>(data.size()), data.data());
+				for(jsize i = 0; i < static_cast<jsize>(labels.size()) && !env->ExceptionCheck(); ++i)
+				{
+					auto label = thorJavaString(env, labels[i], i == 0 ? 256 : 128);
+					if(label)
+						env->SetObjectArrayElement(names, i, label);
+				}
+				if(!env->ExceptionCheck())
+					env->CallStaticVoidMethod(cls, methodId, static_cast<jlong>(revision), values, names);
+			}
+			env->PopLocalFrame(nullptr);
+		}, true);
+}
+
 void CAndroidVMHelper::publishThorCommands(std::uint64_t revision, const ThorExtended::State & state)
 {
 	if(!state.valid())

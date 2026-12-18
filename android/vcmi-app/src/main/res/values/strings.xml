@@ -198,6 +198,14 @@
     <string name="thor_context_battle_result">Battle result</string>
     <string name="thor_context_battle_result_status">Review the outcome</string>
     <string name="thor_battle_round_value">Round %1$s</string>
+    <string name="thor_battle_speed">Speed</string>
+    <string name="thor_battle_shots">Shots</string>
+    <string name="thor_battle_attacker">Attacker</string>
+    <string name="thor_battle_defender">Defender</string>
+    <string name="thor_battle_your_turn">Your turn</string>
+    <string name="thor_battle_effects">Effects</string>
+    <string name="thor_battle_order">Turn order</string>
+    <string name="thor_battle_next_round">+%1$d</string>
     <string name="thor_battle_count">Count</string>
     <string name="thor_battle_attack">Attack</string>
     <string name="thor_battle_defense">Defense</string>

@@ -83,6 +83,9 @@ void StackQueue::update()
 
 	owner.getBattle()->battleGetTurnOrder(queueData, stackBoxes.size(), 0);
 
+#if defined(VCMI_ANDROID) && defined(TARGET_AYN_THOR)
+	thorTurns.clear();
+#endif
 	size_t boxIndex = 0;
 	ui32 tmpTurn = -1;
 
@@ -90,6 +93,17 @@ void StackQueue::update()
 	{
 		for(size_t unitIndex = 0; unitIndex < queueData[turn].size() && boxIndex < stackBoxes.size(); boxIndex++, unitIndex++)
 		{
+#if defined(VCMI_ANDROID) && defined(TARGET_AYN_THOR)
+			// Observe the displayed order without running the scheduler again every frame.
+			if(boxIndex < ThorBattlePanel::MAX_TURNS)
+			{
+				const auto * stack = dynamic_cast<const CStack *>(queueData[turn][unitIndex]);
+				if(stack && thorTurns.size() == boxIndex)
+					thorTurns.push_back({stack->isTurret() ? -1 : stack->creatureId().getNum(),
+						static_cast<int>(stack->getCount()), static_cast<int>(turn),
+						stack->unitSide() == BattleSide::DEFENDER, stack->getName()});
+			}
+#endif
 			ui32 currentTurn = owner.round + turn;
 			stackBoxes[boxIndex]->setUnit(queueData[turn][unitIndex], turn, tmpTurn != currentTurn && owner.round != 0 && (!embedded || tmpTurn != -1) ? (std::optional<ui32>)currentTurn : std::nullopt);
 			tmpTurn = currentTurn;
