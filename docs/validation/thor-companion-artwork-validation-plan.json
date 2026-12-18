@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "feature_id": "thor-companion-artwork",
+  "title": "Unified Adventure and Battle artwork",
+  "summary": "Both dashboards use the installed Heroes III dialog texture, portraits and command artwork. Map first follows navigation, the battle queue highlights round changes and the spellbook shows icons and available mana.",
+  "preparation": "Install the checksum-verified is.xyz.vcmi.thor candidate on AYN Thor with your own Heroes III data. Use a disposable save with a spellbook, tactics, ranged and melee stacks. Enable the battle queue and UI enhancements.",
+  "limitations": "The queue shows at most six visible positions. Effect rows follow the native three-slot display. Hover information depends on the upper battle console. No damage prediction is computed on Android.",
+  "checks": [
+    {
+      "id": "adventure",
+      "title": "Adventure portraits and movement",
+      "steps": "Switch between Actions, Heroes and Map. Enter Map first from Fit, select a distant hero, pan, plan a route, open and close a dialog and use Continue on a valid route.",
+      "expected": "Labels and installed icons agree with actions. Map first opens at 4x from Fit. Navigation follows the upper view. Zoom survives the dialog without retaining a pending gesture. The movement message clears the frame."
+    },
+    {
+      "id": "artwork",
+      "title": "Command artwork and spellbook",
+      "steps": "Open both spellbooks, page through spells and compare costs and mana. Close without casting. Inspect disabled commands and a resource without artwork.",
+      "expected": "Installed icons appear beside readable labels when available. Missing images preserve labels and targets. Battle commands dim on enemy turns and player hover hints disappear."
+    },
+    {
+      "id": "stack",
+      "title": "Active creature and health",
+      "steps": "Start a manual battle with melee and ranged units. Compare the selected stack before and after damage and a shot. Watch the opponent act, then return to your turn.",
+      "expected": "Portrait, side, count, attack, defense, speed, shots and top-creature HP agree with the battle. The bar follows the top creature. No command remains armed across turns. Missing art leaves text."
+    },
+    {
+      "id": "effects",
+      "title": "Spells and expiry",
+      "steps": "Use Cast Spell to apply a positive and a negative effect. Compare the names, signs and remaining rounds against the upper stack panel. Toggle UI enhancements, advance a round and let an effect expire. Try more than three effects if possible.",
+      "expected": "Installed icons and signed names identify effects. Numeric durations follow the upper setting. Overflow shows an ellipsis. Removed effects disappear. Closing the spellbook restores the current stack."
+    },
+    {
+      "id": "queue",
+      "title": "Visible turn order",
+      "steps": "Show the upper queue. Compare the first six visible positions across Wait, Defend and a round change. Try repeated creatures on both sides. Hide the queue and enable it again.",
+      "expected": "The lower strip follows native ordering and counts. Sides are labeled, +1 marks next round. No queued portraits remain when hidden. Tapping the strip issues no command."
+    },
+    {
+      "id": "preview",
+      "title": "Attack preview and privacy",
+      "steps": "Hover an attack target using the upper controls and compare the console text. Move off the target, open chat and type without sending. Change stacks.",
+      "expected": "Only the current visible hover lines appear. Any damage estimate matches the native preview. No chat input, battle log or previous hover is shown."
+    },
+    {
+      "id": "input",
+      "title": "Actions and cancellation",
+      "steps": "Use Next Unit and Start Battle in tactics. Test Wait, Defend, auto-combat, casting and native retreat or surrender confirmations where available. Cancel dialogs. Drag out and back, tap rapidly and interrupt with a second finger.",
+      "expected": "The right controls appear for each phase. Disabled and interrupted presses do nothing. A valid tap issues one command. No tactical information row is actionable."
+    },
+    {
+      "id": "lifecycle",
+      "title": "Windows and display recovery",
+      "steps": "Open a modal, background and resume, toggle and reconnect the lower display, and finish a battle. Exercise upper touch and controller input, single-display play and Adventure Map first after the result.",
+      "expected": "One current panel returns. No old images or hit regions survive owner changes. Text stays clear of Haptics and buttons. Upper controls, battle results and Adventure portraits still work."
+    }
+  ]
+}

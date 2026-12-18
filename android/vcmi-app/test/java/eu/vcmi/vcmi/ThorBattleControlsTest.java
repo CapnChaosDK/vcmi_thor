@@ -5,6 +5,42 @@ import static org.junit.Assert.*;
 
 public class ThorBattleControlsTest
 {
+    @Test public void resultFooterSharesSpaceOnlyWhenReplayIsAvailable()
+    {
+        long ok = ThorVisualAssetKey.forInterface(ThorVisualAssetKey.RESULT_OK);
+        assertTrue(ThorVisualAssetKey.interfaceAllowed(ThorContextIds.BATTLE_RESULT, ok));
+        assertFalse(ThorVisualAssetKey.interfaceAllowed(ThorContextIds.BATTLE, ok));
+        int primary = ThorBrowserState.CONTROL_PRIMARY, back = ThorBrowserState.CONTROL_BACK;
+        float[] full = ThorBrowserState.resultBounds(primary, 1140, 980, 3, false);
+        assertTrue(full[0] < 570 && full[2] > 570 && full[3] < 960);
+        assertArrayEquals(new float[4], ThorBrowserState.resultBounds(back, 1140, 980, 3, false), 0);
+        float[] half = ThorBrowserState.resultBounds(primary, 1140, 980, 3, true);
+        float[] replay = ThorBrowserState.resultBounds(back, 1140, 980, 3, true);
+        assertTrue(half[2] < replay[0] && replay[2] == full[2]);
+    }
+
+    @Test public void resultCardsAreReadOnlyWithRepeatedCreaturesAndMissingArt()
+    {
+        String id = ThorContextIds.BATTLE_RESULT;
+        int[] keys = {0, 0, 4, 4, 0, 0, 0, 0};
+        String[] labels = {"Left", "Right", "3 Elves", "1 Elf", "", "", "", ""};
+        int[] flags = new int[8];
+        ThorBrowserState state = ThorBrowserState.copyOf(id, 0, 2, keys, labels, flags);
+        assertEquals(8, state.rowCount());
+        assertTrue(state.referencesCasualty(ThorVisualAssetKey.forCreature(3)));
+        assertFalse(state.referencesCasualty(ThorVisualAssetKey.forCreature(4)));
+        assertFalse(state.referencesCasualty(ThorVisualAssetKey.forHeroPortrait(3)));
+        assertTrue(ThorVisualAssetKey.interfaceAllowed(id, ThorVisualAssetKey.forInterface(0)));
+        assertEquals(ThorActionIds.NONE, ThorBrowserState.actionForControl(id, ThorBrowserState.CONTROL_FIRST_ROW));
+        assertEquals(ThorActionIds.WINDOW_CONFIRM, ThorBrowserState.actionForControl(id, ThorBrowserState.CONTROL_PRIMARY));
+        assertSame(ThorBrowserState.EMPTY, ThorBrowserState.copyOf(ThorContextIds.THIEVES_GUILD, 0, 1, keys, labels, flags));
+        flags[2] = 1;
+        assertSame(ThorBrowserState.EMPTY, ThorBrowserState.copyOf(id, 0, 1, keys, labels, flags));
+        flags[2] = 0;
+        labels[2] = "";
+        assertSame(ThorBrowserState.EMPTY, ThorBrowserState.copyOf(id, 0, 1, keys, labels, flags));
+    }
+
     @Test public void tacticalSnapshotBindsArtworkAndVisibleStatsToTheCurrentBattle()
     {
         int[] values = {8, 6, 0, 42, 1, 0, 0, 2, 2, 8, 3, 1, 12, -1, -1, 3, 29, 0, 0, -1, 1, 1, 1};

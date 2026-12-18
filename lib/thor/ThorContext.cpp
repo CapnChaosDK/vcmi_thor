@@ -330,7 +330,9 @@ namespace
 				+ THOR_TOWN_HALL_PAGE_SIZE - 1) / THOR_TOWN_HALL_PAGE_SIZE)
 			&& context.browserNativeKeys.size() == context.browserEntries.size();
 		const bool readOnlyBrowser = (context.contextId == ThorContextIds::THIEVES_GUILD
-			|| context.contextId == ThorContextIds::BATTLE_RESULT) && context.browserEntries.empty()
+			|| context.contextId == ThorContextIds::BATTLE_RESULT)
+			&& (context.browserEntries.empty() || (context.contextId == ThorContextIds::BATTLE_RESULT
+				&& thorResultRowsValid(context.browserEntries)))
 			&& context.browserNativeKeys.empty() && context.browserPageCount <= 2000;
 		const bool nativeBrowser = (context.contextId == ThorContextIds::SAVE_GAME
 			|| context.contextId == ThorContextIds::CAMPAIGN_BROWSER

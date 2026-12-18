@@ -450,3 +450,11 @@ validation status and exact-candidate checklist are maintained in the
 The Thor renderer loads a tile from DIBOXBCK and fixed IAM and ICM button frames through the existing visual cache. Keep interface kind 5 and IDs 0 through 15 aligned in ThorContext, ThorVisualAssetPublisher and Android. The existing dimension, payload, revision and cache bounds apply. No images ship with the fork.
 
 ThorSpellbookSupport publishes rows before requesting SpellInt images for up to 63 matching spells, leaving one cache entry for the texture. Android checks book revision and mode before accepting icons. Additional spells keep text controls. Preserve this publication order when updating the window adapter. ThorSkin draws inside existing hit bounds. No new gameplay commands or JNI descriptors are required.
+
+### Battle result and zoom (Slice 72)
+
+The Thor adapter in BattleResultWindow reads only the visible casualty list after tower filtering. Native result pages reuse the browser callback with two side headings followed by three pairs of read-only entries in attacker and defender order. Positive targets encode creature ID plus one for artwork only. Zero denotes text or padding. Keep these eight slots synchronized with ThorBrowserState and ThorResultDeck. No result row can invoke a command. Oversized labels or outcomes retain the existing paged summary.
+
+InfoWindows publishes result artwork after browser data. The existing cache supplies CPRSMALL, DIBOXBCK and interface ID 16 for IOK6432. Missing graphics leave the text and native action routes intact. On upstream updates, retain the filtered list and normal result window activation and dismissal callbacks.
+
+Android stores only the zoom preference alongside Map first. Recreating the lower display and leaving combat reuse Fit, 2x or 4x. New Adventure data determines the viewport. No coordinates or pending input are saved in preferences.

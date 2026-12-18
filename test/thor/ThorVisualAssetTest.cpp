@@ -5,8 +5,8 @@
 TEST(ThorVisualAssetTest, interfaceArtworkIsBounded)
 {
 	EXPECT_TRUE(isThorVisualAssetKey(thorVisualAssetKey(ThorVisualAssetKind::INTERFACE, 0)));
-	EXPECT_TRUE(isThorVisualAssetKey(thorVisualAssetKey(ThorVisualAssetKind::INTERFACE, 15)));
-	EXPECT_FALSE(isThorVisualAssetKey(thorVisualAssetKey(ThorVisualAssetKind::INTERFACE, 16)));
+	EXPECT_TRUE(isThorVisualAssetKey(thorVisualAssetKey(ThorVisualAssetKind::INTERFACE, 16)));
+	EXPECT_FALSE(isThorVisualAssetKey(thorVisualAssetKey(ThorVisualAssetKind::INTERFACE, 17)));
 }
 
 namespace

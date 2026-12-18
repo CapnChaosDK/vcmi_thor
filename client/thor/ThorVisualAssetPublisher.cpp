@@ -92,7 +92,7 @@ namespace
 					// Fixed IDs shared with ThorSkin. Never accept paths from Android.
 					static constexpr const char * buttons[] = {
 						"IAM000", "IAM005", "IAM007", "IAM002", "IAM001", "IAM011", "IAM006",
-						"ICM006", "ICM007", "ICM004", "ICM005", "ICM002", "ICM001", "ICM011", "ICM012"
+						"ICM006", "ICM007", "ICM004", "ICM005", "ICM002", "ICM001", "ICM011", "ICM012", "IOK6432"
 					};
 					if(typeId < 1 || typeId > std::size(buttons))
 						return result;
@@ -171,7 +171,14 @@ void publishThorVisualAssets(const ThorContextRecord & context)
 	auto keys = collectThorContextVisualAssetKeys(context);
 	const bool adventure = context.contextId == ThorContextIds::ADVENTURE_MAP;
 	const bool battle = context.contextId == ThorContextIds::BATTLE || context.contextId == ThorContextIds::BATTLE_TACTICS;
-	if(adventure || battle || context.contextId == ThorContextIds::SPELLBOOK)
+	if(context.contextId == ThorContextIds::BATTLE_RESULT)
+	{
+		keys.push_back(thorVisualAssetKey(ThorVisualAssetKind::INTERFACE, 16));
+		for(const auto & entry : context.browserEntries)
+			if(entry.target > 0)
+				keys.push_back(thorCreatureVisualAssetKey(entry.target - 1));
+	}
+	if(adventure || battle || context.contextId == ThorContextIds::SPELLBOOK || context.contextId == ThorContextIds::BATTLE_RESULT)
 		keys.push_back(thorVisualAssetKey(ThorVisualAssetKind::INTERFACE, 0));
 	if(adventure || battle)
 		for(int id = adventure ? 1 : 8; id <= (adventure ? 7 : 15); ++id)

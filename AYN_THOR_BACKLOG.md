@@ -3598,7 +3598,14 @@ GitHub digest, and the APK matched receipt SHA-256
 
 ## Slice 71 — Shared Adventure and Battle artwork
 
-- Status: local USB playtest completed on AYN Thor. Official candidate CI and hardware acceptance remain pending.
+- Status: [candidate CI](https://github.com/CapnChaosDK/vcmi_thor/actions/runs/50325302059) passed for a898f310d. The checksum-verified official APK was exercised over USB. Final hardware acceptance remains pending.
 - The [shared artwork path](docs/AYN_THOR_DISCOVERY.md#shared-companion-artwork-slice-71) covers Adventure tabs, Map first, battle and the spellbook. Text and action availability remain independent of graphics.
 - Thor-Dev tested the working changes over cb975c664 with pinned dependencies. All 209 Android and 93 focused native tests passed. Installed local APK SHA-256 was `ac6013d5d378de688039acb1d2a2cd5583d9e223b3679f0ba3e8e2d48a1029db`.
-- On the copied Reclamation save, USB input exercised hero selection, 4x zoom across a spellbook visit, Continue, battle spell icons, Wait, Defend, enemy controls and round two. Physical controls, missing graphics and display lifecycle still need [candidate hardware validation](CI/thor-validation-plan.json).
+- On the copied Reclamation save, USB input exercised hero selection, 4x zoom across a spellbook visit, Continue, battle spell icons, Wait, Defend, enemy controls and round two. Physical controls, missing graphics and display lifecycle still need [candidate hardware validation](docs/validation/thor-companion-artwork-validation-plan.json).
+
+## Slice 72 — Battle result and Adventure zoom
+
+- Status: local hardware checks complete for the defeat path. Official CI and candidate hardware validation remain pending.
+- [Result layout and transport](docs/AYN_THOR_DISCOVERY.md#battle-result-and-zoom-slice-72) use installed creature artwork and the native result controls. The map remembers the selected zoom across combat and presentation recreation.
+- Thor-Dev tested working changes over a898f310d with pinned dependencies. All 94 focused native and 211 Android tests passed. The installed final local APK SHA-256 was `84a11592424427d0f59c46ed3d62336449da029d68e37352974a787b783f44ef`.
+- On the copied Reclamation save, the initial local build returned from defeat at 4x. The final build retained 4x after the update, then returned at 2x after a second battle. Losing Gurnisson switched selection to Thant. Both displays agreed on 18 Goblins, 2 Wolf Riders and no defender losses. Background recovery, read-only casualty rows, drag cancellation and the widened Continue target were exercised. Victory, Replay and multi-page results still need [candidate device checks](CI/thor-validation-plan.json).

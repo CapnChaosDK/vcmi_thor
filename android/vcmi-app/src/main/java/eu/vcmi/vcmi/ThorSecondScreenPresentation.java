@@ -217,7 +217,10 @@ final class ThorSecondScreenPresentation extends Presentation
     void setMapViewState(final ThorMapViewState state)
     {
         if (foundationView != null)
+        {
+            state.setZoom(foundationView.deckPreferences.getInt(ThorFoundationView.MAP_ZOOM_PREFERENCE, state.zoom));
             foundationView.mapViewState = state;
+        }
     }
 
     void rejectDialogAction(final long revision)
@@ -352,6 +355,7 @@ final class ThorSecondScreenPresentation extends Presentation
         private ThorRecruitmentState recruitment = ThorRecruitmentState.EMPTY;
         private ThorTownManagement townManagement = ThorTownManagement.EMPTY;
         private int adventureTab;
+        private static final String MAP_ZOOM_PREFERENCE = "adventure_map_zoom";
         private static final String MAP_FIRST_PREFERENCE = "adventure_map_first";
         private final SharedPreferences deckPreferences;
         private boolean mapFirst;
@@ -835,6 +839,8 @@ final class ThorSecondScreenPresentation extends Presentation
                 browserGesture.cancel();
             townServices.cancel();
             browser = publishedBrowser == null ? ThorBrowserState.EMPTY : publishedBrowser;
+            if (ThorContextIds.BATTLE_RESULT.equals(contextId))
+                setContentDescription(commandDeckDescription());
             if (ThorContextIds.TOWN_HALL.equals(contextId))
                 townHall.update(contextId, revision, presentationSessionId, browser);
             invalidate();
@@ -969,7 +975,8 @@ final class ThorSecondScreenPresentation extends Presentation
             paint.setColor(GOLD);
             canvas.drawLine(frame.left + bevel * 2f, dividerY, frame.right - bevel * 2f, dividerY, paint);
 
-            if (battleDashboard || ThorContextIds.SPELLBOOK.equals(contextId) || adventure)
+            if (battleDashboard || ThorContextIds.SPELLBOOK.equals(contextId) || adventure
+                    || ThorContextIds.BATTLE_RESULT.equals(contextId))
             {
                 RectF inner = new RectF(frame);
                 inner.inset(bevel * 2, bevel * 2);
@@ -1390,7 +1397,7 @@ final class ThorSecondScreenPresentation extends Presentation
         {
             final RectF button = hapticsToggleBounds();
             if (ThorBattleControls.isBattle(contextId) || ThorContextIds.ADVENTURE_MAP.equals(contextId)
-                    || ThorContextIds.SPELLBOOK.equals(contextId))
+                    || ThorContextIds.SPELLBOOK.equals(contextId) || ThorContextIds.BATTLE_RESULT.equals(contextId))
             {
                 skin.button(canvas, button, getContext().getString(hapticsEnabled
                         ? R.string.thor_haptics_on : R.string.thor_haptics_off), true, hapticsEnabled, 0, false);
@@ -1462,7 +1469,10 @@ final class ThorSecondScreenPresentation extends Presentation
         private RectF browserControlBounds(final int control, final RectF frame)
         {
             final boolean choice = ThorBrowserState.isEncounter(contextId);
-            final float[] bounds = ThorContextIds.KINGDOM_OVERVIEW.equals(contextId)
+            final float[] bounds = ThorContextIds.BATTLE_RESULT.equals(contextId)
+                    ? ThorBrowserState.resultBounds(control, frame.width(), frame.height(),
+                            getResources().getDisplayMetrics().density, isActionEnabled(ThorActionIds.WINDOW_CLOSE))
+                    : ThorContextIds.KINGDOM_OVERVIEW.equals(contextId)
                     ? ThorBrowserState.kingdomBounds(control, frame.width(), frame.height())
                     : choice || ThorBrowserState.isDialog(contextId) ? ThorBrowserState.encounterBounds(control, frame.width(), frame.height(),
                             getResources().getDisplayMetrics().density, choice)
@@ -2000,7 +2010,7 @@ final class ThorSecondScreenPresentation extends Presentation
             if (height <= 0f) return;
             final String message = dialogText(String.join("", detailLines));
             final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-            textPaint.setColor(PARCHMENT_DARK);
+            textPaint.setColor(ThorContextIds.BATTLE_RESULT.equals(contextId) ? TEXT : PARCHMENT_DARK);
             final int width = Math.max(1, (int) (frame.width() * .86f));
             StaticLayout textLayout;
             float size = Math.min(28f * density, frame.height() * .047f);
@@ -2039,10 +2049,18 @@ final class ThorSecondScreenPresentation extends Presentation
                         frame.centerX(), frame.centerY(), frame.width() * .85f, 20f * density);
                 return;
             }
-            drawDialogText(canvas, frame, density, frame.height() * .235f,
-                    paging.top - frame.top - frame.height() * .255f);
             final boolean confirmation = ThorContextIds.DIALOG_CONFIRMATION.equals(contextId);
             final boolean battleResult = ThorContextIds.BATTLE_RESULT.equals(contextId);
+            if (battleResult && browser.rowCount() == 8)
+            {
+                float bottom = browser.pageCount > 1 ? paging.top
+                        : browserControlBounds(ThorBrowserState.CONTROL_PRIMARY, frame).top;
+                ThorResultDeck.draw(canvas, paint, skin, frame, bottom, browser,
+                        dialogText(String.join("", detailLines)), this::drawVisualAsset);
+            }
+            else
+                drawDialogText(canvas, frame, density, frame.height() * .235f,
+                        paging.top - frame.top - frame.height() * .255f);
             final int[] controls = {ThorBrowserState.CONTROL_PREVIOUS, ThorBrowserState.CONTROL_NEXT,
                     ThorBrowserState.CONTROL_PRIMARY, ThorBrowserState.CONTROL_BACK};
             final int[] labels = {R.string.thor_browser_previous_page, R.string.thor_browser_next_page,
@@ -2052,8 +2070,14 @@ final class ThorSecondScreenPresentation extends Presentation
             for (int index = 0; index < controls.length; ++index)
             {
                 if (!isActionEnabled(ThorBrowserState.actionForControl(contextId, controls[index]))) continue;
-                drawLobbyScenarioButton(canvas, browserControlBounds(controls[index], frame),
-                        getContext().getString(labels[index]), browserControlEnabled(controls[index]), false, density);
+                RectF bounds = browserControlBounds(controls[index], frame);
+                String label = getContext().getString(labels[index]);
+                if (battleResult)
+                    skin.button(canvas, bounds, label, browserControlEnabled(controls[index]), false,
+                            controls[index] == ThorBrowserState.CONTROL_PRIMARY
+                                    ? ThorVisualAssetKey.forInterface(ThorVisualAssetKey.RESULT_OK) : 0, false);
+                else
+                    drawLobbyScenarioButton(canvas, bounds, label, browserControlEnabled(controls[index]), false, density);
             }
         }
 
@@ -3329,10 +3353,14 @@ final class ThorSecondScreenPresentation extends Presentation
                 mapFirst = !mapFirst;
                 if (mapFirst && mapViewState.zoom == 1) mapViewState.setZoom(4);
                 adventureTab = 3;
-                deckPreferences.edit().putBoolean(MAP_FIRST_PREFERENCE, mapFirst).apply();
+                deckPreferences.edit().putBoolean(MAP_FIRST_PREFERENCE, mapFirst)
+                        .putInt(MAP_ZOOM_PREFERENCE, mapViewState.zoom).apply();
             }
             else if (release.localControl == ThorMapControls.ZOOM)
+            {
                 mapViewState.setZoom(mapViewState.zoom == 4 ? 1 : mapViewState.zoom * 2);
+                deckPreferences.edit().putInt(MAP_ZOOM_PREFERENCE, mapViewState.zoom).apply();
+            }
             else if (release.localControl == 3 || release.localControl == 4 || release.localControl == 8)
             {
                 mapViewState.pan = release.localControl == 4;
@@ -3637,6 +3665,12 @@ final class ThorSecondScreenPresentation extends Presentation
                     return ThorBrowserState.CONTROL_FIRST_ROW;
                 return ThorBrowserState.kingdomControlAt(x - frame.left, y - frame.top,
                         frame.width(), frame.height(), browser.rowCount());
+            }
+            if (ThorContextIds.BATTLE_RESULT.equals(contextId))
+            {
+                for (int control = ThorBrowserState.CONTROL_PREVIOUS; control <= ThorBrowserState.CONTROL_BACK; ++control)
+                    if (browserControlBounds(control, frame).contains(x, y)) return control;
+                return ThorBrowserState.CONTROL_NONE;
             }
             if (choice || ThorBrowserState.isDialog(contextId))
                 return ThorBrowserState.encounterControlAt(x - frame.left, y - frame.top,
@@ -3984,6 +4018,8 @@ final class ThorSecondScreenPresentation extends Presentation
             if (ThorContextIds.HERO_MEETING.equals(contextId))
                 return heroMeeting.description(title, status);
 
+            if (ThorContextIds.BATTLE_RESULT.equals(contextId) && browser.rowCount() == 8)
+                return title + ". " + dialogText(String.join("", detailLines)) + ". " + String.join(". ", browser.labels);
             if (ThorBrowserState.isDialog(contextId) || ThorBrowserState.isEncounter(contextId))
                 return title + ". " + dialogText(String.join("", detailLines)) + ". " + dialogText(status);
             if (ThorContextIds.SAVE_GAME.equals(contextId))

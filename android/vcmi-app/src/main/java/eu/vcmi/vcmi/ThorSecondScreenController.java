@@ -411,6 +411,8 @@ final class ThorSecondScreenController implements DisplayManager.DisplayListener
 
     private boolean referencesVisualAsset(final long revision, final long key)
     {
+        if (revision == contextRevision && ThorContextIds.BATTLE_RESULT.equals(contextId)
+                && browser.referencesCasualty(key)) return true;
         if (revision == contextRevision && revision == spellbook.revision
                 && ThorContextIds.SPELLBOOK.equals(contextId) && spellbook.referencesIcon(key)) return true;
         if (battlePanel.accepts(contextId, revision, contextRevision) && battlePanel.references(key))
@@ -567,7 +569,7 @@ final class ThorSecondScreenController implements DisplayManager.DisplayListener
         final ThorSecondScreenPresentation oldPresentation = presentation;
         adventureTab = ThorContextIds.ADVENTURE_MAP.equals(contextId) ? oldPresentation.getAdventureTab() : 0;
         mapViewState = ThorContextIds.ADVENTURE_MAP.equals(contextId)
-                ? oldPresentation.getMapViewState() : new ThorMapViewState();
+                ? oldPresentation.getMapViewState() : oldPresentation.getMapViewState().cleared();
         presentation = null;
         ++presentationSessionId;
         hapticState.resetTransientState();

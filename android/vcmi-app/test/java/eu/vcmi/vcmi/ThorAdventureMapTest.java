@@ -36,7 +36,7 @@ public class ThorAdventureMapTest
         assertFalse(ThorVisualAssetKey.interfaceAllowed(ThorContextIds.BATTLE, next));
         assertTrue(ThorVisualAssetKey.interfaceAllowed(ThorContextIds.BATTLE, wait));
         assertFalse(ThorVisualAssetKey.interfaceAllowed(ThorContextIds.SPELLBOOK, wait));
-        assertFalse(ThorVisualAssetKey.isValid((5L << 56) | 17L));
+        assertFalse(ThorVisualAssetKey.isValid((5L << 56) | 18L));
     }
 
     @Test

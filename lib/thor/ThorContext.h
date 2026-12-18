@@ -203,7 +203,7 @@ inline constexpr bool isThorVisualAssetKey(std::uint64_t key)
 		|| kind == static_cast<std::uint8_t>(ThorVisualAssetKind::ARTIFACT)
 		|| kind == static_cast<std::uint8_t>(ThorVisualAssetKind::HERO)
 		|| kind == static_cast<std::uint8_t>(ThorVisualAssetKind::SPELL_EFFECT)
-		|| (kind == static_cast<std::uint8_t>(ThorVisualAssetKind::INTERFACE) && typeId <= 16))
+		|| (kind == static_cast<std::uint8_t>(ThorVisualAssetKind::INTERFACE) && typeId <= 17))
 		&& typeId != 0 && typeId <= static_cast<std::uint64_t>(std::numeric_limits<int>::max()) + 1 && reserved == 0;
 }
 

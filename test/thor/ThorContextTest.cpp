@@ -4,6 +4,38 @@
 #include "../../lib/thor/ThorContext.h"
 #include "../../lib/thor/ThorDialog.h"
 
+TEST(ThorContextStoreTest, ResultCardsPageBothSidesWithoutPublishingRowActions)
+{
+	ThorResultCards cards;
+	cards.outcome = "Victory";
+	cards.names = {"Attacker", "Defender"};
+	cards.losses[0] = {{4, "3 Elves"}, {5, "1 Archer"}, {6, "1 Pikeman"}, {7, "2 Goblins"}};
+	cards.losses[1] = {{4, "1 Elf"}};
+	int page = 0;
+	ThorContextStore store;
+	ThorContextRecord first;
+	first.contextId = ThorContextIds::BATTLE_RESULT;
+	ASSERT_TRUE(cards.publish(first, page));
+	auto context = store.publishNext(first);
+	ASSERT_EQ(context.browserEntries.size(), 8);
+	EXPECT_EQ(context.browserPageCount, 2);
+	EXPECT_EQ(context.browserEntries[2].target, context.browserEntries[3].target);
+	EXPECT_EQ(context.enabledActionMask, thorActionMask(ThorAction::WINDOW_NEXT));
+	ThorContextRecord second;
+	second.contextId = first.contextId;
+	page = 1;
+	ASSERT_TRUE(cards.publish(second, page));
+	context = store.publishNext(second);
+	ASSERT_EQ(context.browserEntries.size(), 8);
+	EXPECT_EQ(context.browserEntries[2].label, "2 Goblins");
+	EXPECT_TRUE(context.browserEntries[3].label.empty());
+	EXPECT_EQ(context.enabledActionMask, thorActionMask(ThorAction::WINDOW_PREVIOUS));
+	second.browserEntries[2].enabled = true;
+	EXPECT_TRUE(store.publishNext(second).browserEntries.empty());
+	cards.names[0] = std::string(129, 'x');
+	EXPECT_FALSE(cards.publish(first, page));
+}
+
 TEST(ThorContextStoreTest, CompanionActionsRetainTheirWindowAndRejectReplacedRevisions)
 {
 	ThorContextStore store;
