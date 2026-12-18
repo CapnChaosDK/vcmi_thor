@@ -59,10 +59,9 @@ Status values: `planned`, `proposed`, `approved`, `in progress`, `awaiting CI`, 
 
 ## Current state
 
-- Slice 70 extends Battle on the Slice 69 Adventure branch. Slice 68 remains
-  the latest recorded device acceptance. See the
-  [current contract](#slice-70--graphical-battle-tactical-companion) and
-  [device validation plan](CI/thor-validation-plan.json).
+- The user accepted [Slice 72 — Battle result and Adventure zoom](#slice-72--battle-result-and-adventure-zoom)
+  after focused AYN Thor testing. The feature round is closed. The candidate
+  has not been promoted.
 
 - The candidate companion moved to
   [CapnChaosDK/vcmi-builds](https://github.com/CapnChaosDK/vcmi-builds). Thor CI
@@ -3605,7 +3604,10 @@ GitHub digest, and the APK matched receipt SHA-256
 
 ## Slice 72 — Battle result and Adventure zoom
 
-- Status: local hardware checks complete for the defeat path. Official CI and candidate hardware validation remain pending.
+- **Closed with user acceptance** after focused hardware testing of official candidate `6e27c435e9afe412726204c1cacbcf0f43c79792`. [Thor CI run 50333765135](https://github.com/CapnChaosDK/vcmi_thor/actions/runs/50333765135) passed preflight and ARM64. Artifact ZIP SHA-256 `046d9ff25ba5651ec66c94aef2515a78dd85066c381d254c40ef1c1551c042e2`. The installed `is.xyz.vcmi.thor` APK matched SHA-256 `df9ebecbd91694e287bbdb7dd4061b8ae615459eec57ff448049e0ef43a20342`.
+- Three defeats on the Thor preserved 4×, 2× and Fit across automatic hero changes. Casualties matched both displays. The result survived background and resume, ignored casualty taps and cancelled a drag off Continue.
+- **Open follow-up** — Show “1 Skeleton” instead of “1 Skeletons” for a single casualty. Keep plural labels for larger counts.
+- **Coverage gap** — Victory, Replay and multi-page results were outside the observed [device checks](CI/thor-validation-plan.json).
 - [Result layout and transport](docs/AYN_THOR_DISCOVERY.md#battle-result-and-zoom-slice-72) use installed creature artwork and the native result controls. The map remembers the selected zoom across combat and presentation recreation.
 - Thor-Dev tested working changes over a898f310d with pinned dependencies. All 94 focused native and 211 Android tests passed. The installed final local APK SHA-256 was `84a11592424427d0f59c46ed3d62336449da029d68e37352974a787b783f44ef`.
 - On the copied Reclamation save, the initial local build returned from defeat at 4x. The final build retained 4x after the update, then returned at 2x after a second battle. Losing Gurnisson switched selection to Thant. Both displays agreed on 18 Goblins, 2 Wolf Riders and no defender losses. Background recovery, read-only casualty rows, drag cancellation and the widened Continue target were exercised. Victory, Replay and multi-page results still need [candidate device checks](CI/thor-validation-plan.json).
