@@ -59,6 +59,8 @@ Status values: `planned`, `proposed`, `approved`, `in progress`, `awaiting CI`, 
 
 ## Current state
 
+- [Slice 73](#slice-73--graphical-town-selector-and-dashboard) adds graphical Town selection and direct service access. Official CI and physical acceptance are pending.
+
 - The user accepted [Slice 72 — Battle result and Adventure zoom](#slice-72--battle-result-and-adventure-zoom)
   after focused AYN Thor testing. The feature round is closed. The candidate
   has not been promoted.
@@ -3606,8 +3608,16 @@ GitHub digest, and the APK matched receipt SHA-256
 
 - **Closed with user acceptance** after focused hardware testing of official candidate `6e27c435e9afe412726204c1cacbcf0f43c79792`. [Thor CI run 50333765135](https://github.com/CapnChaosDK/vcmi_thor/actions/runs/50333765135) passed preflight and ARM64. Artifact ZIP SHA-256 `046d9ff25ba5651ec66c94aef2515a78dd85066c381d254c40ef1c1551c042e2`. The installed `is.xyz.vcmi.thor` APK matched SHA-256 `df9ebecbd91694e287bbdb7dd4061b8ae615459eec57ff448049e0ef43a20342`.
 - Three defeats on the Thor preserved 4×, 2× and Fit across automatic hero changes. Casualties matched both displays. The result survived background and resume, ignored casualty taps and cancelled a drag off Continue.
-- **Open follow-up** — Show “1 Skeleton” instead of “1 Skeletons” for a single casualty. Keep plural labels for larger counts.
-- **Coverage gap** — Victory, Replay and multi-page results were outside the observed [device checks](CI/thor-validation-plan.json).
+- **Addressed in Slice 73** — Show “1 Skeleton” instead of “1 Skeletons” for a single casualty. Keep plural labels for larger counts.
+- **Coverage gap** — Victory, Replay and multi-page results were outside the observed [device checks](docs/validation/thor-battle-results-validation-plan.json).
 - [Result layout and transport](docs/AYN_THOR_DISCOVERY.md#battle-result-and-zoom-slice-72) use installed creature artwork and the native result controls. The map remembers the selected zoom across combat and presentation recreation.
 - Thor-Dev tested working changes over a898f310d with pinned dependencies. All 94 focused native and 211 Android tests passed. The installed final local APK SHA-256 was `84a11592424427d0f59c46ed3d62336449da029d68e37352974a787b783f44ef`.
-- On the copied Reclamation save, the initial local build returned from defeat at 4x. The final build retained 4x after the update, then returned at 2x after a second battle. Losing Gurnisson switched selection to Thant. Both displays agreed on 18 Goblins, 2 Wolf Riders and no defender losses. Background recovery, read-only casualty rows, drag cancellation and the widened Continue target were exercised. Victory, Replay and multi-page results still need [candidate device checks](CI/thor-validation-plan.json).
+- On the copied Reclamation save, the initial local build returned from defeat at 4x. The final build retained 4x after the update, then returned at 2x after a second battle. Losing Gurnisson switched selection to Thant. Both displays agreed on 18 Goblins, 2 Wolf Riders and no defender losses. Background recovery, read-only casualty rows, drag cancellation and the widened Continue target were exercised. Victory, Replay and multi-page results still need [candidate device checks](docs/validation/thor-battle-results-validation-plan.json).
+
+## Slice 73 — Graphical Town selector and dashboard
+
+- Map first opens a five-card Town selector with a direct Map return. Full deck keeps its tabs. Cards show faction, construction count, town art and local hero portraits. Selecting centres a town. Only the selected card enables the separate Enter Town target.
+- Town opens on Services, saving a tab change. Income, construction, seven player resources and both army previews accompany the seven service tiles. Army retains validated transfers. Previous, Next and Back follow the native window stack.
+- Battle results use the singular translated creature name for one casualty in illustrated and text results. Larger counts retain the plural.
+- [Architecture and graphical principles](docs/AYN_THOR_DISCOVERY.md#graphical-companion-principles) cover the native owner, asset budget and fallback. The [candidate checklist](CI/thor-validation-plan.json) covers the complete journey and remaining result checks.
+- Review caught and corrected a stale hero portrait reference in Town and reserved the Enter target across selection changes. Thor-Dev passed 201 native and 213 Android tests. The verified local ARM64 debug-signed APK SHA-256 was `4387bd4abad4f45149848757fc50f65653450907e25df5c49322f1af17e2dc3c`. Official CI and hardware validation remain pending.

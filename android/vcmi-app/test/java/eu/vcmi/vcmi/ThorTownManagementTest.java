@@ -15,37 +15,74 @@ public class ThorTownManagementTest
     private static final String[] EMPTY_NAMES = {"", "", "", "", "", "", ""};
 
     @Test
+    public void townEntryUsesOnlyTheSelectedCardAndItsStableId()
+    {
+        int[] cards = {2, 5, -1, 0, 7, -1, 9, 1};
+        int[] ids = {101, 305};
+        String[] names = {"A", "B"};
+        String[] factions = {"Castle", "Rampart"};
+        ThorTownRoster towns = ThorTownRoster.copyOf(ids, names, new int[]{0, 1}, factions, cards);
+        ThorExtendedCommands commands = ThorExtendedCommands.copyOf(1, new int[]{40}, new int[0]);
+        cards[7] = 0;
+        ids[1] = 7;
+        assertEquals(1, towns.built(1));
+        assertTrue(towns.references(ThorVisualAssetKey.forTown(7)));
+        assertTrue(towns.references(ThorVisualAssetKey.forHeroPortrait(9)));
+        assertFalse(towns.references(ThorVisualAssetKey.forCreature(7)));
+        assertFalse(towns.canEnter(0, commands));
+        assertFalse(towns.canEnter(1, ThorExtendedCommands.EMPTY));
+        assertTrue(towns.canEnter(1, commands));
+        assertEquals(0, towns.controlAtRow(0, false, true, commands));
+        assertEquals(-1, towns.controlAtRow(0, true, true, commands));
+        assertEquals(-1, towns.controlAtRow(1, false, false, commands));
+        assertEquals(ThorTownRoster.ENTER, towns.controlAtRow(1, true, false, commands));
+        assertEquals(-1, towns.controlAtRow(ThorTownRoster.NEXT, false, true, commands));
+        assertEquals(-1, towns.controlAtRow(1, true, true, ThorExtendedCommands.EMPTY));
+        assertArrayEquals(new int[]{1, 40, 305},
+                ThorExtendedCommands.encode(1, ThorExtendedCommands.ENTER_TOWN, towns.ids[1]));
+        assertSame(null, ThorExtendedCommands.encode(1, ThorExtendedCommands.ENTER_TOWN, -1));
+        assertSame(ThorTownRoster.EMPTY, ThorTownRoster.copyOf(ids, names, new int[]{1, 1}, factions, cards));
+        assertSame(ThorTownRoster.EMPTY, ThorTownRoster.copyOf(ids, names, new int[]{0, 1}, factions, new int[7]));
+        assertSame(ThorTownRoster.EMPTY, ThorTownRoster.copyOf(new int[]{7, 7}, names, new int[]{0, 1}, factions, cards));
+    }
+
+    @Test
     public void copiesTwoBoundedArmiesAndRejectsMalformedLayouts()
     {
         final int[] ids = {1, -1, -1, -1, -1, -1, -1};
         final int[] counts = {12, 0, 0, 0, 0, 0, 0};
         final String[] names = {"Pikemen", "", "", "", "", "", ""};
         final ThorTownManagement town = ThorTownManagement.copyOf(8, 9, 10, "Hero", true,
-                ids, counts, names, EMPTY_IDS, EMPTY_COUNTS, EMPTY_NAMES);
+                ids, counts, names, EMPTY_IDS, EMPTY_COUNTS, EMPTY_NAMES, 3, 0, new int[7]);
         assertTrue(town.complete());
         assertTrue(town.locallyControllable);
+        assertTrue(town.references(ThorVisualAssetKey.forCreature(1)));
+        assertTrue(town.references(ThorVisualAssetKey.forService(0, ThorTownServices.SHIPYARD)));
+        assertFalse(town.references(ThorVisualAssetKey.forService(1, ThorTownServices.HALL)));
+        assertEquals(0, ThorVisualAssetKey.forService(0, ThorTownServices.SERVICE_COUNT));
+        assertEquals(0, ThorVisualAssetKey.forService(Integer.MAX_VALUE, 0));
         ids[0] = 3;
         assertEquals(1, town.garrisonCreatureIds[0]);
         assertEquals(12, town.garrisonCounts[0]);
         assertEquals("Pikemen", town.garrisonNames[0]);
 
         assertSame(ThorTownManagement.EMPTY, ThorTownManagement.copyOf(8, 9, 10, "Hero", true,
-                new int[6], new int[7], new String[7], EMPTY_IDS, EMPTY_COUNTS, EMPTY_NAMES));
+                new int[6], new int[7], new String[7], EMPTY_IDS, EMPTY_COUNTS, EMPTY_NAMES, 3, 0, new int[7]));
         assertSame(ThorTownManagement.EMPTY, ThorTownManagement.copyOf(8, 9, 10, "Hero", true,
                 new int[]{1, -1, -1, -1, -1, -1, -1}, new int[7], names,
-                EMPTY_IDS, EMPTY_COUNTS, EMPTY_NAMES));
+                EMPTY_IDS, EMPTY_COUNTS, EMPTY_NAMES, 3, 0, new int[7]));
         assertSame(ThorTownManagement.EMPTY, ThorTownManagement.copyOf(8, 9, 10, "Hero", true,
                 new int[]{-2, -1, -1, -1, -1, -1, -1}, EMPTY_COUNTS, EMPTY_NAMES,
-                EMPTY_IDS, EMPTY_COUNTS, EMPTY_NAMES));
+                EMPTY_IDS, EMPTY_COUNTS, EMPTY_NAMES, 3, 0, new int[7]));
         assertSame(ThorTownManagement.EMPTY, ThorTownManagement.copyOf(8, 9, -1, "", false,
-                new int[7], new int[7], new String[7], ids, counts, names));
+                new int[7], new int[7], new String[7], ids, counts, names, 3, 0, new int[7]));
     }
 
     @Test
     public void absentVisitorProducesEmptyArmyAndDisablesTransferOwnership()
     {
         final ThorTownManagement town = ThorTownManagement.copyOf(8, 9, -1, "", true,
-                EMPTY_IDS, EMPTY_COUNTS, EMPTY_NAMES, EMPTY_IDS, EMPTY_COUNTS, EMPTY_NAMES);
+                EMPTY_IDS, EMPTY_COUNTS, EMPTY_NAMES, EMPTY_IDS, EMPTY_COUNTS, EMPTY_NAMES, 3, 0, new int[7]);
         assertTrue(town.complete());
         assertFalse(town.locallyControllable);
         assertArrayEquals(EMPTY_IDS, town.visitingCreatureIds);

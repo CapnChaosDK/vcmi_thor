@@ -2287,3 +2287,37 @@ TEST(ThorActionSpellbook, AdventureEntryIsContextQualifiedAndRevisionBound)
 	request.revision = battle.revision;
 	EXPECT_EQ(validateThorActionRequest(request, battle), ThorActionValidation::WRONG_CONTEXT);
 }
+
+TEST(ThorActionTown, EnterRequiresSelectedOwnedRosterIdentityAndCurrentAdventureRevision)
+{
+	ThorContextStore store;
+	ThorContextRecord context;
+	context.contextId = ThorContextIds::ADVENTURE_MAP;
+	context.towns = {{5, "A", true}, {7, "B", false}};
+	context.extendedCommands.enabled = {ThorExtended::ENTER_TOWN};
+	const auto published = store.publishNext(context);
+	ThorActionRequest request;
+	request.revision = published.revision;
+	request.commandVersion = ThorExtended::VERSION;
+	request.commandId = ThorExtended::ENTER_TOWN;
+	request.targetId = 5;
+	EXPECT_EQ(validateThorActionRequest(request, published), ThorActionValidation::VALID);
+	request.targetId = 7;
+	EXPECT_EQ(validateThorActionRequest(request, published), ThorActionValidation::INVALID_TARGET);
+	request.targetId = -1;
+	EXPECT_EQ(validateThorActionRequest(request, published), ThorActionValidation::UNKNOWN_ACTION);
+	request.targetId = 5;
+	context.towns[0].built = 1;
+	auto changed = store.publishNext(context);
+	EXPECT_EQ(validateThorActionRequest(request, changed), ThorActionValidation::STALE_REVISION);
+	context.extendedCommands = {};
+	changed = store.publishNext(context);
+	request.revision = changed.revision;
+	EXPECT_EQ(validateThorActionRequest(request, changed), ThorActionValidation::UNAVAILABLE);
+	context.contextId = ThorContextIds::BATTLE;
+	context.extendedCommands.enabled = {ThorExtended::ENTER_TOWN};
+	changed = store.publishNext(context);
+	EXPECT_FALSE(changed.extendedCommands.allows(ThorExtended::ENTER_TOWN));
+	request.revision = changed.revision;
+	EXPECT_EQ(validateThorActionRequest(request, changed), ThorActionValidation::WRONG_CONTEXT);
+}

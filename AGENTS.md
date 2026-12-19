@@ -33,6 +33,8 @@ is insufficient grounds for a feature. When comparing slices, favor complete
 play sequences where the lower screen measurably reduces taps, navigation, or
 missed inputs across the sequence.
 
+For lower-screen UI work, follow the [graphical companion principles](docs/AYN_THOR_DISCOVERY.md#graphical-companion-principles) and check the complete interaction on the candidate device.
+
 Keep fork additions in the Android presentation, bounded JNI/plain-data transport,
 MainGUI owner adapters and necessary Thor packaging/lifecycle support. Reuse upstream
 callbacks and rules. Any shared-code change must be directly necessary for an

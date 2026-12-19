@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "feature_id": "thor-battle-results",
+  "title": "Battle casualties and Adventure zoom",
+  "summary": "Compare both sides on the lower result screen and resume Adventure at the selected zoom.",
+  "preparation": "Install the checksum-verified official candidate with player-installed Heroes III data. Use a disposable save before a battle. Enable Map first and set zoom to 4x.",
+  "limitations": "Only losses visible in the native result are published. At most three entries per side appear per page. Long unsupported layouts use the paged text view.",
+  "checks": [
+    {
+      "id": "losses",
+      "title": "Battle results",
+      "steps": "Finish a victory and a defeat. Compare the outcome and losses to the upper screen. Try a side with no losses and a creature present on both sides.",
+      "expected": "Side headings, counts, creature icons and names match. Text stays readable if an icon is unavailable. Tapping a casualty does nothing."
+    },
+    {
+      "id": "paging",
+      "title": "Large armies",
+      "steps": "Finish a battle with more than three different losses on one side. Page forward and back and try a long translated result.",
+      "expected": "Both sides page together. No creature repeats from the prior page. Full text remains available for oversized results."
+    },
+    {
+      "id": "footer",
+      "title": "Continue and Replay",
+      "steps": "Check a manual result without replay and a result offering replay. Drag off a control before releasing. Use Replay when offered and then Continue.",
+      "expected": "Continue fills the footer when alone. Replay has a distinct target when available. Cancelled or stale gestures issue no command."
+    },
+    {
+      "id": "zoom",
+      "title": "Return to Adventure",
+      "steps": "Select 4x, finish combat, then repeat at 2x and Fit. Include a defeat that removes the selected hero.",
+      "expected": "The selected zoom survives each battle. Navigation follows the current viewport without restoring an old route, pan or planning gesture."
+    },
+    {
+      "id": "lifecycle",
+      "title": "Recovery and input",
+      "steps": "Background and resume on the result, reconnect the lower display and test upper touch, controller and single-screen play.",
+      "expected": "Only the current result is actionable. Images and controls recover without changing upper gameplay."
+    }
+  ]
+}
