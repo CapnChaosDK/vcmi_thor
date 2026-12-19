@@ -69,6 +69,16 @@ TEST(ThorRecruitmentTest, TypedEditsAndBuyAreBoundToTheExactModeRevisionAndNativ
 	edit.targetId = 3;
 	edit.recruitmentOperation = ThorRecruitmentOperation::SELECT_ROW;
 	EXPECT_EQ(validateThorActionRequest(edit, context), ThorActionValidation::VALID);
+	edit.recruitmentOperation = ThorRecruitmentOperation::SET_AMOUNT;
+	edit.amount = 8;
+	EXPECT_EQ(validateThorActionRequest(edit, context), ThorActionValidation::VALID);
+	edit.amount = 9;
+	EXPECT_EQ(validateThorActionRequest(edit, context), ThorActionValidation::INVALID_TARGET);
+	edit.amount = -1;
+	EXPECT_EQ(validateThorActionRequest(edit, context), ThorActionValidation::INVALID_TARGET);
+	edit.recruitmentOperation = ThorRecruitmentOperation::CLEAR_PLAN;
+	EXPECT_EQ(validateThorActionRequest(edit, context), ThorActionValidation::VALID);
+	edit.recruitmentOperation = ThorRecruitmentOperation::SELECT_ROW;
 	auto consumed = context;
 	consumed.revision = 82;
 	EXPECT_EQ(validateThorActionRequest(edit, consumed), ThorActionValidation::STALE_REVISION);
@@ -85,6 +95,12 @@ TEST(ThorRecruitmentTest, TypedEditsAndBuyAreBoundToTheExactModeRevisionAndNativ
 	context.recruitment->rows[0].variantCount = 2;
 	context.recruitment->rows[0].enabled = false;
 	EXPECT_EQ(validateThorActionRequest(edit, context), ThorActionValidation::INVALID_TARGET);
+	context.recruitment->rows[0].armyAvailable = false;
+	EXPECT_EQ(validateThorActionRequest(edit, context), ThorActionValidation::VALID);
+	edit.recruitmentOperation = ThorRecruitmentOperation::INCREASE_1;
+	EXPECT_EQ(validateThorActionRequest(edit, context), ThorActionValidation::INVALID_TARGET);
+	edit.recruitmentOperation = ThorRecruitmentOperation::CYCLE_VARIANT;
+	context.recruitment->rows[0].armyAvailable = true;
 	context.recruitment->rows[0].enabled = true;
 	ThorContextStore acceptedEditStore;
 	auto acceptedEditContext = acceptedEditStore.publishNext(context);
@@ -122,7 +138,9 @@ TEST(ThorRecruitmentTest, TypedEditsAndBuyAreBoundToTheExactModeRevisionAndNativ
 	EXPECT_EQ(thorRecruitmentOperationFromId(0), std::nullopt);
 	EXPECT_EQ(thorRecruitmentOperationFromId(1), ThorRecruitmentOperation::SELECT_ROW);
 	EXPECT_EQ(thorRecruitmentOperationFromId(8), ThorRecruitmentOperation::CYCLE_VARIANT);
-	EXPECT_EQ(thorRecruitmentOperationFromId(9), std::nullopt);
+	EXPECT_EQ(thorRecruitmentOperationFromId(9), ThorRecruitmentOperation::SET_AMOUNT);
+	EXPECT_EQ(thorRecruitmentOperationFromId(10), ThorRecruitmentOperation::CLEAR_PLAN);
+	EXPECT_EQ(thorRecruitmentOperationFromId(11), std::nullopt);
 	EXPECT_EQ(thorRecruitmentAmountAfter(ThorRecruitmentOperation::DECREASE_10, 4, 12), 0);
 	EXPECT_EQ(thorRecruitmentAmountAfter(ThorRecruitmentOperation::INCREASE_1, 9, 10), 10);
 	EXPECT_EQ(thorRecruitmentAmountAfter(ThorRecruitmentOperation::INCREASE_10, 0, 7), 7);
@@ -131,6 +149,26 @@ TEST(ThorRecruitmentTest, TypedEditsAndBuyAreBoundToTheExactModeRevisionAndNativ
 	EXPECT_EQ(thorRecruitmentAmountAfter(ThorRecruitmentOperation::INCREASE_10,
 		std::numeric_limits<int>::max() - 1, std::numeric_limits<int>::max()), std::numeric_limits<int>::max());
 	EXPECT_FALSE(thorRecruitmentAmountAfter(ThorRecruitmentOperation::CYCLE_VARIANT, 0, 1));
+}
+
+TEST(ThorRecruitmentTest, ReviewIsBoundToArmyAndResourceChanges)
+{
+	ThorContextStore store;
+	auto context = makeQuickRecruitmentContext();
+	auto & plan = *context.recruitment;
+	plan.preview = {7, 3, 8, 2, -1, 0, -1, 0, -1, 0, -1, 0, -1, 0, 6, 500, 300, 300};
+	plan.previewNames = {"Pikemen", "Archers", "", "", "", "", "", "Gold"};
+	plan.rows.front().destination = 0;
+	auto first = store.publishNext(context);
+	ASSERT_TRUE(first.recruitment);
+	++plan.preview[1];
+	EXPECT_EQ(store.publishNext(context).revision, first.revision + 1);
+	++plan.preview[15];
+	EXPECT_EQ(store.publishNext(context).revision, first.revision + 2);
+	plan.preview.back() = 301;
+	EXPECT_FALSE(store.publishNext(context).recruitment);
+	plan.preview.pop_back();
+	EXPECT_FALSE(store.publishNext(context).recruitment);
 }
 
 TEST(ThorRecruitmentTest, SharedSnapshotCoversQuickAndDwellingModesAndChangesRevisionForLiveState)

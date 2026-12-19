@@ -393,7 +393,9 @@ void QuickRecruitmentWindow::publishThorContext()
 	recruitment.townName = context.title;
 	recruitment.locallyControllable = GAME->interface()->playerID == town->tempOwner && GAME->interface()->makingTurn;
 	const auto army = town->getUpperArmy();
-	int freeSlotsLeft = recruitment.destinationArmyFreeSlots;
+	const auto freeSlots = army->getFreeSlots();
+	std::size_t nextFree = 0;
+	std::vector<int> destinations(cards.size(), -1);
 	std::vector<bool> armyAvailable(cards.size(), false);
 	bool canBuyCurrentPlan = false;
 	for(std::size_t reverseIndex = cards.size(); reverseIndex > 0; --reverseIndex)
@@ -404,18 +406,23 @@ void QuickRecruitmentWindow::publishThorContext()
 		if(!destinationSlot.validSlot())
 			continue;
 		if(!army->slotEmpty(destinationSlot))
-			armyAvailable[index] = true;
-		else if(freeSlotsLeft > 0)
 		{
 			armyAvailable[index] = true;
 			if(card->slider->getValue() > 0)
-				--freeSlotsLeft;
+				destinations[index] = destinationSlot.getNum();
+		}
+		else if(nextFree < freeSlots.size())
+		{
+			armyAvailable[index] = true;
+			if(card->slider->getValue() > 0)
+				destinations[index] = freeSlots[nextFree++].getNum();
 		}
 		if(card->slider->getValue() <= 0)
 			continue;
 		canBuyCurrentPlan |= armyAvailable[index];
 	}
 	ResourceSet totalCost;
+	ResourceSet fittingCost;
 	for(std::size_t cardIndex = 0; cardIndex < cards.size(); ++cardIndex)
 	{
 		const auto & card = cards[cardIndex];
@@ -430,17 +437,21 @@ void QuickRecruitmentWindow::publishThorContext()
 		row.variantCount = card->variantCount();
 		row.selected = row.target == selectedThorTarget;
 		row.armyAvailable = armyAvailable[cardIndex];
+		row.destination = destinations[cardIndex];
 		row.enabled = recruitment.locallyControllable && row.availableCount > 0 && row.armyAvailable;
 		row.unitCost = formatThorRecruitmentCost(card->creatureOnTheCard->getFullRecruitCost());
 		const auto selectionCost = card->creatureOnTheCard->getFullRecruitCost() * row.selectedAmount;
 		row.selectedCost = formatThorRecruitmentCost(selectionCost);
 		row.visualAssetKey = thorCreatureVisualAssetKey(row.creatureId);
 		totalCost += selectionCost;
+		if(row.armyAvailable)
+			fittingCost += selectionCost;
 		recruitment.rows.push_back(std::move(row));
 	}
 	recruitment.canBuy = recruitment.locallyControllable && canBuyCurrentPlan
 		&& GAME->interface()->cb->getResourceAmount().canAfford(totalCost);
 	recruitment.totalCost = formatThorRecruitmentCost(totalCost);
+	fillThorRecruitmentPreview(recruitment, *army, GAME->interface()->cb->getResourceAmount(), totalCost, fittingCost);
 	context.recruitment = std::move(recruitment);
 	if(context.recruitment->locallyControllable)
 	{
@@ -491,7 +502,12 @@ bool QuickRecruitmentWindow::executeThorAction(const ThorActionRequest & request
 	});
 	if(card == cards.end() || !current.recruitment->locallyControllable)
 		return false;
-	if(request.recruitmentOperation == ThorRecruitmentOperation::CYCLE_VARIANT)
+	if(request.recruitmentOperation == ThorRecruitmentOperation::CLEAR_PLAN)
+	{
+		for(const auto & entry : cards)
+			entry->slider->scrollTo(0);
+	}
+	else if(request.recruitmentOperation == ThorRecruitmentOperation::CYCLE_VARIANT)
 	{
 		if((*card)->variantCount() <= 1 || (*card)->currentVariantIndex() < 0
 			|| (*card)->currentVariantIndex() >= (*card)->variantCount())
@@ -500,8 +516,10 @@ bool QuickRecruitmentWindow::executeThorAction(const ThorActionRequest & request
 	}
 	else if(request.recruitmentOperation != ThorRecruitmentOperation::SELECT_ROW)
 	{
-		const auto amount = thorRecruitmentAmountAfter(request.recruitmentOperation,
-			(*card)->slider->getValue(), (*card)->slider->getAmount());
+		const auto amount = request.recruitmentOperation == ThorRecruitmentOperation::SET_AMOUNT
+			? std::optional<int>(request.amount)
+			: thorRecruitmentAmountAfter(request.recruitmentOperation,
+				(*card)->slider->getValue(), (*card)->slider->getAmount());
 		if(!amount)
 			return false;
 		(*card)->slider->scrollTo(*amount);

@@ -138,7 +138,7 @@ extern "C" JNIEXPORT jboolean JNICALL Java_eu_vcmi_vcmi_NativeMethods_submitThor
 }
 
 extern "C" JNIEXPORT jboolean JNICALL Java_eu_vcmi_vcmi_NativeMethods_submitThorRecruitmentEditNative(
-	JNIEnv *, jclass, jlong revision, jint targetId, jint operationId)
+	JNIEnv *, jclass, jlong revision, jint targetId, jint operationId, jint amount)
 {
 	const auto operation = thorRecruitmentOperationFromId(operationId);
 	if(revision <= 0 || targetId < 0 || !operation)
@@ -151,6 +151,7 @@ extern "C" JNIEXPORT jboolean JNICALL Java_eu_vcmi_vcmi_NativeMethods_submitThor
 	request.action = ThorAction::RECRUITMENT_EDIT;
 	request.targetId = targetId;
 	request.recruitmentOperation = *operation;
+	request.amount = amount;
 	if(!thorActionQueue().submit(request))
 	{
 		logGlobal->debug("Thor recruitment edit rejected: action queue full");

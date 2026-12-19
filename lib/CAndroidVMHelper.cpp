@@ -616,7 +616,7 @@ void CAndroidVMHelper::publishThorRecruitment(std::uint64_t revision,
 	if(recruitment.rows.size() > THOR_MAX_RECRUITMENT_ROWS)
 		return;
 	callCustomMethod(NATIVE_METHODS_DEFAULT_CLASS, "publishThorRecruitment",
-		"(JII[I[I[I[I[I[I[I[I[J[Ljava/lang/String;[Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+		"(JII[I[I[I[I[I[I[I[I[J[Ljava/lang/String;[Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;[I[Ljava/lang/String;)V",
 		[revision, &recruitment](JNIEnv * env, jclass cls, jmethodID methodId)
 		{
 			const auto size = static_cast<jsize>(recruitment.rows.size());
@@ -641,7 +641,7 @@ void CAndroidVMHelper::publishThorRecruitment(std::uint64_t revision,
 				const jint maximumAmount = row.maximumAmount, variantIndex = row.variantIndex;
 				const jint variantCount = row.variantCount;
 				const jint state = (row.enabled ? 1 : 0) | (row.selected ? 2 : 0)
-					| (row.armyAvailable ? 4 : 0);
+					| (row.armyAvailable ? 4 : 0) | ((row.destination + 1) << 3);
 				const jlong visualKey = static_cast<jlong>(row.visualAssetKey);
 				env->SetIntArrayRegion(targets, index, 1, &target);
 				env->SetIntArrayRegion(creatureIds, index, 1, &creatureId);
@@ -662,12 +662,26 @@ void CAndroidVMHelper::publishThorRecruitment(std::uint64_t revision,
 				env->DeleteLocalRef(unitCost);
 				env->DeleteLocalRef(selectedCost);
 			}
+			const auto length = static_cast<jsize>(recruitment.preview.size());
+			jintArray preview = env->NewIntArray(length);
+			if(length)
+				env->SetIntArrayRegion(preview, 0, length, recruitment.preview.data());
+			const auto count = static_cast<jsize>(recruitment.previewNames.size());
+			jobjectArray previewNames = env->NewObjectArray(count, stringClass, nullptr);
+			for(jsize index = 0; index < count; ++index)
+			{
+				jstring label = env->NewStringUTF(recruitment.previewNames[index].c_str());
+				env->SetObjectArrayElement(previewNames, index, label);
+				env->DeleteLocalRef(label);
+			}
 			jstring townName = env->NewStringUTF(recruitment.townName.c_str());
 			jstring totalCost = env->NewStringUTF(recruitment.totalCost.c_str());
 			env->CallStaticVoidMethod(cls, methodId, static_cast<jlong>(revision),
 				static_cast<jint>(recruitment.mode), static_cast<jint>(recruitment.selectedTarget),
 				targets, creatureIds, available, selected, maximum, variantIndexes, variantCounts, flags,
-				visualKeys, names, unitCosts, selectedCosts, townName, totalCost);
+				visualKeys, names, unitCosts, selectedCosts, townName, totalCost, preview, previewNames);
+			env->DeleteLocalRef(preview);
+			env->DeleteLocalRef(previewNames);
 			env->DeleteLocalRef(targets);
 			env->DeleteLocalRef(creatureIds);
 			env->DeleteLocalRef(available);

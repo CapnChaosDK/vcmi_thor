@@ -31,7 +31,7 @@ public class ThorRecruitmentTest
             maximum[index] = index == 1 ? 10 : 15;
             variantCounts[index] = index == 1 && mode == ThorRecruitmentState.QUICK_TOWN ? 2 : 1;
             variantIndexes[index] = variantCounts[index] > 1 ? 1 : 0;
-            flags[index] = 1 | 4 | (index == 1 ? 2 : 0);
+            flags[index] = 1 | 4 | (index == 1 ? 2 | (3 << 3) : 0);
             visualKeys[index] = ThorVisualAssetKey.forCreature(creatureIds[index]);
             names[index] = "Creature " + index;
             unitCosts[index] = "100 Gold";
@@ -43,15 +43,51 @@ public class ThorRecruitmentTest
     }
 
     @Test
+    public void reviewReservesItsTargetAndCompactPagesPreserveIdentity()
+    {
+        ThorRecruitmentState plan = state(ThorContextIds.TOWN_RECRUITMENT_QUICK, ThorRecruitmentState.QUICK_TOWN, 7);
+        assertEquals(1, plan.pages(ThorRecruitmentState.pageSize(1080, 1240), false));
+        int compact = ThorRecruitmentState.pageSize(640, 800);
+        assertEquals(2, plan.pages(compact, true));
+        assertEquals(106, plan.rows[plan.rowIndexOnPage(1, 2, compact)].target);
+        assertEquals(-1, plan.rowIndexOnPage(0, 4, compact));
+        assertEquals(ThorRecruitmentState.REVIEW, ThorRecruitmentState.control(9, false));
+        assertEquals(0, ThorRecruitmentState.control(9, true));
+        assertEquals(ThorRecruitmentState.BUY_CONTROL, ThorRecruitmentState.control(7, true));
+        assertEquals(0, ThorRecruitmentState.control(11, true));
+        assertTrue(plan.canClear());
+        assertFalse(state(ThorContextIds.TOWN_RECRUITMENT_DWELLING, ThorRecruitmentState.TOWN_DWELLING, 2).canClear());
+        assertFalse(plan.rows[0].canEdit(ThorRecruitmentState.DECREASE_1));
+        assertTrue(plan.rows[1].canEdit(ThorRecruitmentState.SET_AMOUNT));
+    }
+
+    @Test
+    public void validatesArmyAndFittingCostBeforeReview()
+    {
+        int[] data = {21, 12, -1, 0, -1, 0, -1, 0, -1, 0, -1, 0, -1, 0, 6, 500, 400, 200};
+        String[] names = {"Archer", "", "", "", "", "", "", "Gold"};
+        assertTrue(ThorRecruitmentState.validPreview(data, names));
+        data[17] = 401;
+        assertFalse(ThorRecruitmentState.validPreview(data, names));
+        data[17] = 200;
+        data[3] = 1;
+        assertFalse(ThorRecruitmentState.validPreview(data, names));
+        assertFalse(ThorRecruitmentState.validPreview(new int[14], names));
+    }
+
+    @Test
     public void validatesBoundedRowsAndPagesWithoutChangingNativeTargets()
     {
         final ThorRecruitmentState state = state(ThorContextIds.TOWN_RECRUITMENT_QUICK,
-                ThorRecruitmentState.QUICK_TOWN, 12);
+                ThorRecruitmentState.QUICK_TOWN, 18);
         assertEquals(71L, state.revision);
         assertEquals(3, state.pageCount());
+        assertEquals(state.rows[1], state.incoming(2));
+        assertEquals(null, state.incoming(7));
+        assertEquals(null, state.incoming(0));
         assertEquals(104, state.rows[state.rowIndexOnPage(0, 4)].target);
-        assertEquals(105, state.rows[state.rowIndexOnPage(1, 0)].target);
-        assertEquals(111, state.rows[state.rowIndexOnPage(2, 1)].target);
+        assertEquals(108, state.rows[state.rowIndexOnPage(1, 0)].target);
+        assertEquals(117, state.rows[state.rowIndexOnPage(2, 1)].target);
         assertEquals(-1, state.rowIndexOnPage(2, 2));
         assertEquals(ThorVisualAssetKey.forCreature(21), state.rows[1].visualAssetKey);
         assertEquals(2, state.rows[1].variantCount);
@@ -153,6 +189,8 @@ public class ThorRecruitmentTest
                 new long[]{ThorVisualAssetKey.forCreature(20), ThorVisualAssetKey.forCreature(21)},
                 new String[]{"One", "Two"}, new String[]{"", ""}, new String[]{"", ""}, "Town", "");
         assertFalse(noSpace.rows[1].armyAvailable);
+        assertTrue(noSpace.rows[1].canEdit(ThorRecruitmentState.CYCLE_VARIANT));
+        assertFalse(noSpace.rows[1].canEdit(ThorRecruitmentState.SET_AMOUNT));
         assertFalse(noSpace.rows[1].enabled);
     }
 

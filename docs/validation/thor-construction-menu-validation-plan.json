@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "feature_id": "thor-construction-menu",
+  "title": "Town Hall construction and game menu",
+  "summary": "Compare buildings and requirements, review spending and build. Open the game menu directly from Adventure or a local battle turn.",
+  "preparation": "Install the checksum-verified official APK on an AYN Thor with player-installed data. Load a disposable save with a town that can build, several pages of buildings and a nearby battle. Note resources and zoom. Save progress before confirming any session exit.",
+  "limitations": "Up to 64 buildings and 16 resources. Missing artwork falls back to labels. Native rules determine which controls are enabled. Battle Menu requires an unblocked local manual turn outside tactics and targeting.",
+  "checks": [
+    {
+      "id": "menu",
+      "title": "Find session controls",
+      "steps": "Compare the root menu with the upper screen. Load a save. Try Menu in both Adventure layouts. Open Settings and each visible category. Return with Back.",
+      "expected": "The five root choices match. The first game menu page offers Load, Save, Restart, Main Menu and Quit, with Back to the game. Preferences remain reachable. Zoom and layout survive."
+    },
+    {
+      "id": "session",
+      "title": "Protect unsaved progress",
+      "steps": "Open Restart, Main Menu and Quit in turn and decline each warning. Try Load and Save, cancelling before replacing progress. Check guest restrictions where possible.",
+      "expected": "Each enabled action opens its native window. Declining preserves play. Guest restrictions and disabled rows agree with the upper controls."
+    },
+    {
+      "id": "hall",
+      "title": "Compare and select",
+      "steps": "Enter Town Hall from Services. Page through the list. Select built, available and blocked buildings. Compare icons, resource totals, costs and prerequisites with the upper screen. Try a short list, long translations and missing artwork where available.",
+      "expected": "The town appears once. Rows remain legible and selectable without artwork. Selection and paging spend nothing. Only a buildable selection enables Review build."
+    },
+    {
+      "id": "review",
+      "title": "Check cost and cancel",
+      "steps": "Review a multi-resource building on a later page. Compare its description and each Have, Cost and Left value. Cancel. Repeat with a drag off the button, two fingers and rapid Review taps.",
+      "expected": "The exact building is shown. Cancel restores its page and selection without spending. A repeated Review tap cannot construct. Interrupted gestures do nothing."
+    },
+    {
+      "id": "build",
+      "title": "Construct exactly once",
+      "steps": "Review again and press Build. Compare both displays, then revisit the Hall. Try a resource shortage, a missing prerequisite and the daily limit. Change the upper window during a lower press.",
+      "expected": "The native purchase occurs once. Services shows new balances and progress. Blocked rows explain the restriction. Stale input cannot spend resources."
+    },
+    {
+      "id": "battle",
+      "title": "Open battle options",
+      "steps": "On a manual battle turn open Menu, check Save and return. Try during targeting and automated combat. Check normal commands and upper touch and controller input.",
+      "expected": "Save is blocked in battle. Menu cannot interrupt targeting or auto combat. Commands and upper controls continue to work."
+    },
+    {
+      "id": "lifecycle",
+      "title": "Recover and exit",
+      "steps": "Toggle or reconnect the lower display and resume from Recents during review. Use matching launcher intents. Return to play. On a disposable session confirm Quit.",
+      "expected": "No stale purchase, duplicated launcher or lost upper focus. The current native window is restored. Quit follows the ordinary exit route."
+    }
+  ]
+}

@@ -332,6 +332,9 @@ struct DLL_LINKAGE ThorRecruitmentRow
 	bool selected = false;
 	std::uint64_t visualAssetKey = 0;
 	bool armyAvailable = true;
+	static constexpr int WAR_MACHINE = 7;
+	static constexpr int AUTO_MERGE = 8;
+	int destination = -1; // Slot index, special destination above, or no incoming troops.
 	bool operator==(const ThorRecruitmentRow &) const = default;
 };
 
@@ -349,6 +352,9 @@ struct DLL_LINKAGE ThorRecruitmentSnapshot
 	bool locallyControllable = false;
 	bool canBuy = false;
 	std::vector<ThorRecruitmentRow> rows;
+	// Seven (creature, count) pairs followed by (resource, balance, planned, fitting) records.
+	std::vector<int> preview;
+	std::vector<std::string> previewNames;
 	bool operator==(const ThorRecruitmentSnapshot &) const = default;
 };
 

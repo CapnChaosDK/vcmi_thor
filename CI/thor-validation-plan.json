@@ -1,52 +1,52 @@
 {
   "schema_version": 1,
-  "feature_id": "thor-construction-menu",
-  "title": "Town Hall construction and game menu",
-  "summary": "Compare buildings and requirements, review spending and build. Open the game menu directly from Adventure or a local battle turn.",
-  "preparation": "Install the checksum-verified official APK on an AYN Thor with player-installed data. Load a disposable save with a town that can build, several pages of buildings and a nearby battle. Note resources and zoom. Save progress before confirming any session exit.",
-  "limitations": "Up to 64 buildings and 16 resources. Missing artwork falls back to labels. Native rules determine which controls are enabled. Battle Menu requires an unblocked local manual turn outside tactics and targeting.",
+  "feature_id": "thor-recruitment-plan",
+  "title": "Recruitment and army preparation",
+  "summary": "Plan troops on portrait cards, check the receiving army, then review what fits and how much it will cost before buying.",
+  "preparation": "Install the checksum-verified candidate on AYN Thor with player-installed data. Use disposable saves with a stocked town, upgrades, a resource-costing creature, a visiting hero and an Adventure dwelling. Record starting stacks and balances.",
+  "limitations": "Native availability and purchase order apply. Up to 64 rows and 16 resources. Larger economies use the native cost summary. Missing art keeps labels. Use an appropriate save or mod for additional pages and special destinations.",
   "checks": [
     {
-      "id": "menu",
-      "title": "Find session controls",
-      "steps": "Compare the root menu with the upper screen. Load a save. Try Menu in both Adventure layouts. Open Settings and each visible category. Return with Back.",
-      "expected": "The five root choices match. The first game menu page offers Load, Save, Restart, Main Menu and Quit, with Back to the game. Preferences remain reachable. Zoom and layout survive."
+      "id": "cards",
+      "title": "Compare the roster",
+      "steps": "Open Town Services and quick recruitment. Compare seven tiers, long names, a shorter list and missing art. Try additional pages if available.",
+      "expected": "Cards identify creatures, stock, quantities and prices. Selection has two cues. Header, haptics, pages and footer stay separate."
     },
     {
-      "id": "session",
-      "title": "Protect unsaved progress",
-      "steps": "Open Restart, Main Menu and Quit in turn and decline each warning. Try Load and Save, cancelling before replacing progress. Check guest restrictions where possible.",
-      "expected": "Each enabled action opens its native window. Declining preserves play. Guest restrictions and disabled rows agree with the upper controls."
+      "id": "edit",
+      "title": "Prepare troops",
+      "steps": "Clear the quick plan. Select an upgraded tier, cycle variants and use Min, Max, step buttons and slider. Change another stack. Drag off the slider and try a second finger.",
+      "expected": "Upper sliders and lower portraits, unit prices, stack costs and maximums agree. Cancelled gestures change nothing. Editing one stack preserves the others within native limits."
     },
     {
-      "id": "hall",
-      "title": "Compare and select",
-      "steps": "Enter Town Hall from Services. Page through the list. Select built, available and blocked buildings. Compare icons, resource totals, costs and prerequisites with the upper screen. Try a short list, long translations and missing artwork where available.",
-      "expected": "The town appears once. Rows remain legible and selectable without artwork. Selection and paging spend nothing. Only a buildable selection enables Review build."
+      "id": "army",
+      "title": "Check capacity",
+      "steps": "Compare the seven slots against Town Army. Plan a matching stack and a new one. Repeat with one free slot and several choices, then a full army.",
+      "expected": "Existing and incoming counts are distinct. No-space choices explain the restriction. Review identifies skipped stacks and excludes their price from Spend. No fitting troops means no purchase."
     },
     {
-      "id": "review",
-      "title": "Check cost and cancel",
-      "steps": "Review a multi-resource building on a later page. Compare its description and each Have, Cost and Left value. Cancel. Repeat with a drag off the button, two fingers and rapid Review taps.",
-      "expected": "The exact building is shown. Cancel restores its page and selection without spending. A repeated Review tap cannot construct. Interrupted gestures do nothing."
+      "id": "ledger",
+      "title": "Review resources",
+      "steps": "Inspect a multi-resource plan and an unaffordable choice. Compare Have, Plan, Spend and Left. Try extra pages. Tap Review twice, drag off Buy, then tap Edit.",
+      "expected": "The second Review tap and drag spend nothing. Native limits hold. The same plan and editing page return. Each balance subtracts only fitting troops."
     },
     {
-      "id": "build",
-      "title": "Construct exactly once",
-      "steps": "Review again and press Build. Compare both displays, then revisit the Hall. Try a resource shortage, a missing prerequisite and the daily limit. Change the upper window during a lower press.",
-      "expected": "The native purchase occurs once. Services shows new balances and progress. Blocked rows explain the restriction. Stale input cannot spend resources."
+      "id": "purchase",
+      "title": "Complete one purchase",
+      "steps": "Review a multi-stack plan and rapidly tap Buy. Compare all balances and stacks with the preview. Return to Town Army, transfer a stack and return it.",
+      "expected": "One purchase occurs. Actual charges and troops match Spend and incoming counts. Town services and transfers remain usable."
     },
     {
-      "id": "battle",
-      "title": "Open battle options",
-      "steps": "On a manual battle turn open Menu, check Save and return. Try during targeting and automated combat. Check normal commands and upper touch and controller input.",
-      "expected": "Save is blocked in battle. Menu cannot interrupt targeting or auto combat. Commands and upper controls continue to work."
+      "id": "dwellings",
+      "title": "Recruit individually",
+      "steps": "Open a Town dwelling and an Adventure dwelling. Change choices and amounts, cancel review and reopen. Buy in each. Check a war machine or automatic merge where offered.",
+      "expected": "Only the current selection is purchased. Clear is reserved for quick recruitment. Special destinations are identified. The normal owner resumes."
     },
     {
       "id": "lifecycle",
-      "title": "Recover and exit",
-      "steps": "Toggle or reconnect the lower display and resume from Recents during review. Use matching launcher intents. Return to play. On a disposable session confirm Quit.",
-      "expected": "No stale purchase, duplicated launcher or lost upper focus. The current native window is restored. Quit follows the ordinary exit route."
+      "title": "Interrupt and resume",
+      "steps": "While touching a control, change the upper selection or open a modal. Toggle or reconnect the display, background and resume. Try upper touch and physical controls, then construction and both Adventure layouts.",
+      "expected": "No stale edit or buy fires. The live owner and army return. Upper input, construction, zoom, layout and single-display play still work."
     }
   ]
 }

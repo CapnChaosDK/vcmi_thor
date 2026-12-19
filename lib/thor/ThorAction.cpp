@@ -272,7 +272,7 @@ std::optional<ThorAction> thorActionFromId(int actionId)
 std::optional<ThorRecruitmentOperation> thorRecruitmentOperationFromId(int operationId)
 {
 	if(operationId < static_cast<int>(ThorRecruitmentOperation::SELECT_ROW)
-		|| operationId > static_cast<int>(ThorRecruitmentOperation::CYCLE_VARIANT))
+		|| operationId > static_cast<int>(ThorRecruitmentOperation::CLEAR_PLAN))
 		return std::nullopt;
 	return static_cast<ThorRecruitmentOperation>(operationId);
 }
@@ -298,6 +298,8 @@ std::optional<int> thorRecruitmentAmountAfter(ThorRecruitmentOperation operation
 		return maximumAmount;
 	case ThorRecruitmentOperation::NONE:
 	case ThorRecruitmentOperation::SELECT_ROW:
+	case ThorRecruitmentOperation::SET_AMOUNT:
+	case ThorRecruitmentOperation::CLEAR_PLAN:
 	case ThorRecruitmentOperation::CYCLE_VARIANT:
 		return std::nullopt;
 	}
@@ -841,13 +843,24 @@ ThorActionValidation validateThorActionRequest(const ThorActionRequest & request
 	{
 		if(!context.recruitment || !context.recruitment->locallyControllable || request.targetId < 0 || request.sourceArmyId != -1
 			|| request.sourceSlot != -1 || request.destinationArmyId != -1 || request.destinationSlot != -1
-			|| request.amount != -1 || request.recruitmentOperation == ThorRecruitmentOperation::NONE
+			|| (request.recruitmentOperation != ThorRecruitmentOperation::SET_AMOUNT && request.amount != -1)
+			|| request.recruitmentOperation == ThorRecruitmentOperation::NONE
 			|| static_cast<unsigned int>(request.recruitmentOperation)
-			> static_cast<unsigned int>(ThorRecruitmentOperation::CYCLE_VARIANT))
+			> static_cast<unsigned int>(ThorRecruitmentOperation::CLEAR_PLAN))
 			return ThorActionValidation::INVALID_TARGET;
 		const auto row = std::find_if(context.recruitment->rows.begin(), context.recruitment->rows.end(),
 			[&](const auto & entry) { return entry.target == request.targetId; });
-		if(row == context.recruitment->rows.end() || !row->enabled
+		if(row == context.recruitment->rows.end())
+			return ThorActionValidation::INVALID_TARGET;
+		// A full army may still accept another variant into a matching stack.
+		const bool changeVariant = context.recruitment->mode == ThorRecruitmentMode::QUICK_TOWN
+			&& !row->armyAvailable && row->availableCount > 0 && row->variantCount > 1
+			&& (request.recruitmentOperation == ThorRecruitmentOperation::SELECT_ROW
+				|| request.recruitmentOperation == ThorRecruitmentOperation::CYCLE_VARIANT);
+		if((request.recruitmentOperation == ThorRecruitmentOperation::CLEAR_PLAN
+				? context.recruitment->mode != ThorRecruitmentMode::QUICK_TOWN : !row->enabled && !changeVariant)
+			|| (request.recruitmentOperation == ThorRecruitmentOperation::SET_AMOUNT
+				&& (!row->selected || request.amount < 0 || request.amount > row->maximumAmount))
 			|| (request.recruitmentOperation == ThorRecruitmentOperation::CYCLE_VARIANT && row->variantCount <= 1))
 			return ThorActionValidation::INVALID_TARGET;
 	}

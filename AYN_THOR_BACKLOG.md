@@ -59,6 +59,8 @@ Status values: `planned`, `proposed`, `approved`, `in progress`, `awaiting CI`, 
 
 ## Current state
 
+- [Slice 75](#slice-75--recruitment-and-army-preparation) implements graphical recruitment. Official CI and physical acceptance are pending.
+
 - The user accepted [Slice 74](#slice-74-acceptance) on the official AYN Thor build. [PR #75](https://github.com/CapnChaosDK/vcmi_thor/pull/75) delivers graphical construction and direct game menu access.
 - The user accepted [Slice 73](#slice-73-acceptance) on the official AYN Thor build. [PR #74](https://github.com/CapnChaosDK/vcmi_thor/pull/74) carries the accepted tree, including the Adventure and Battle work from PRs #72 and #73. Slice 72 was accepted separately and is included in this candidate.
 
@@ -3639,7 +3641,7 @@ GitHub digest, and the APK matched receipt SHA-256
 
 - Select a building to inspect artwork, costs, native requirements and shortages. Review compares balances before and after purchase. Cancel restores the reviewed building on its page. Only the native Build callback spends resources.
 - Menu opens session controls from both Adventure layouts and eligible manual battle turns. Load, Save, Restart, Main Menu and Quit use the upper widgets and warning dialogs. Settings leads to categories and preferences.
-- [Graphical principles and integration](docs/AYN_THOR_DISCOVERY.md#graphical-companion-principles) describe the boundaries. The [candidate checklist](CI/thor-validation-plan.json) covers the complete journey.
+- [Graphical principles and integration](docs/AYN_THOR_DISCOVERY.md#graphical-companion-principles) describe the boundaries. The [Slice 74 checklist](docs/validation/thor-construction-menu-validation-plan.json) covers the complete journey.
 - Local validation on the Slice 73 product plus the Slice 74 changes passed 203 focused native and 217 Android tests. The final USB-installed ARM64 debug APK matched SHA-256 `13003b91684aedd8491c599a5b5865ba9c5ab09f9bf74a4f3aa0498303a57f16` in `is.xyz.vcmi.thor.local`. Thor-Dev used the pinned submodules and its local Gradle workaround.
 - On the copied Reclamation save, Richmond's Mage Guild Level 3 review survived drag cancellation and restored page two on Cancel. Build left 21,400 gold, 26 wood, 15 ore, 5 mercury, 5 sulfur, 5 crystal and 13 gems as previewed. Returning to the Hall showed the construction limit and disabled Review. Earlier iterations exposed a duplicated town header and an unclear limit message. Both were corrected and rechecked.
 - The device walkthrough covered Menu in both layouts, settings navigation, declining Restart, Main Menu and Quit, and confirming Quit in the disposable local session. The local process exited and the copied save checksum was unchanged. Battle Menu, physical controls, guest restrictions, missing art, large modded resource sets and display interruption still need candidate checks.
@@ -3652,3 +3654,11 @@ GitHub digest, and the APK matched receipt SHA-256
 - On Reclamation, Richmond's Hall showed the Marketplace prerequisite and kept Review disabled for the Freelancers' Guild. Dragging off Build and cancelling restored Mage Guild Level 3 on page two. Rapid Build taps spent the previewed amounts once. All seven balances matched, including 21,400 gold. The Hall displayed the daily limit and blocked another purchase.
 - Both Adventure layouts opened the game menu. Settings navigation and declining Restart, Main Menu and Quit preserved the session. Confirming Quit exited to Android. The pre-update backup and test save retained their checksums.
 - Acceptance covers the observed journey. Battle Menu, physical controls, guest restrictions, missing artwork, large modded resource sets and display interruption were not verified on this APK.
+
+## Slice 75 — Recruitment and army preparation
+
+- Town quick recruitment, Town dwellings and Adventure dwellings share portrait cards, stock and price labels, a quantity slider and a receiving-army preview. Quick plans can be cleared. Variant changes use the existing native switcher.
+- Review preserves the editing page and separates planned costs from charges for stacks that fit. Edit returns without spending. Only the native Buy route commits. Capacity, stock, balances, army contents and variant changes invalidate old input.
+- [Integration notes](docs/AYN_THOR_DISCOVERY.md#recruitment-and-army-preparation-slice-75) and [one candidate checklist](CI/thor-validation-plan.json) cover the three routes and regressions. Awaiting official CI and hardware validation.
+- Completeness and release review covered both native owners, revision and session changes, separate hit targets, cancellation, fallback art, partial purchases and return to Town Army. Review added compact four-card pages and allowed changing a blocked variant to one that can join an existing stack.
+- Thor-Dev verified the matching sources with pinned submodules. All 204 focused native and 219 Android tests passed. The local debug-signed ARM64 package `is.xyz.vcmi.thor.local` matched SHA-256 `8bff9a491eba3e5e0e86ebfa70d92f0eff64a173ddd2efef201e059df26f4935`. Physical layout and gameplay remain unverified.

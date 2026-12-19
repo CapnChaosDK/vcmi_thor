@@ -116,7 +116,9 @@ enum class ThorRecruitmentOperation : std::uint8_t
 	INCREASE_10 = 5,
 	SET_MINIMUM = 6,
 	SET_MAXIMUM = 7,
-	CYCLE_VARIANT = 8
+	CYCLE_VARIANT = 8,
+	SET_AMOUNT = 9,
+	CLEAR_PLAN = 10
 };
 
 DLL_LINKAGE std::optional<ThorRecruitmentOperation> thorRecruitmentOperationFromId(int operationId);

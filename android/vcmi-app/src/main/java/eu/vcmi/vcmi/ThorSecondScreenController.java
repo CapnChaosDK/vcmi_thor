@@ -336,7 +336,7 @@ final class ThorSecondScreenController implements DisplayManager.DisplayListener
             final int[] targets, final int[] creatureIds, final int[] available, final int[] selectedAmounts,
             final int[] maximum, final int[] variantIndexes, final int[] variantCounts, final int[] flags,
             final long[] visualKeys, final String[] names, final String[] unitCosts, final String[] selectedCosts,
-            final String townName, final String totalCost)
+            final String townName, final String totalCost, final int[] preview, final String[] previewNames)
     {
         if (revision != contextRevision || !(ThorContextIds.TOWN_RECRUITMENT_QUICK.equals(contextId)
                 || ThorContextIds.TOWN_RECRUITMENT_DWELLING.equals(contextId)
@@ -344,7 +344,7 @@ final class ThorSecondScreenController implements DisplayManager.DisplayListener
             return;
         final ThorRecruitmentState published = ThorRecruitmentState.copyOf(contextId, revision, mode, selectedTarget, targets, creatureIds,
                 available, selectedAmounts, maximum, variantIndexes, variantCounts, flags, visualKeys,
-                names, unitCosts, selectedCosts, townName, totalCost);
+                names, unitCosts, selectedCosts, townName, totalCost, preview, previewNames);
         recruitment = published.revision == revision ? published : ThorRecruitmentState.EMPTY;
         if (presentation != null)
             presentation.updateRecruitment(recruitment);
