@@ -59,7 +59,7 @@ Status values: `planned`, `proposed`, `approved`, `in progress`, `awaiting CI`, 
 
 ## Current state
 
-- [Slice 74](#slice-74--town-hall-construction-and-game-menu) adds graphical construction and direct session controls. Official candidate validation is pending.
+- The user accepted [Slice 74](#slice-74-acceptance) on the official AYN Thor build. [PR #75](https://github.com/CapnChaosDK/vcmi_thor/pull/75) delivers graphical construction and direct game menu access.
 - The user accepted [Slice 73](#slice-73-acceptance) on the official AYN Thor build. [PR #74](https://github.com/CapnChaosDK/vcmi_thor/pull/74) carries the accepted tree, including the Adventure and Battle work from PRs #72 and #73. Slice 72 was accepted separately and is included in this candidate.
 
 - The candidate companion moved to
@@ -3643,4 +3643,12 @@ GitHub digest, and the APK matched receipt SHA-256
 - Local validation on the Slice 73 product plus the Slice 74 changes passed 203 focused native and 217 Android tests. The final USB-installed ARM64 debug APK matched SHA-256 `13003b91684aedd8491c599a5b5865ba9c5ab09f9bf74a4f3aa0498303a57f16` in `is.xyz.vcmi.thor.local`. Thor-Dev used the pinned submodules and its local Gradle workaround.
 - On the copied Reclamation save, Richmond's Mage Guild Level 3 review survived drag cancellation and restored page two on Cancel. Build left 21,400 gold, 26 wood, 15 ore, 5 mercury, 5 sulfur, 5 crystal and 13 gems as previewed. Returning to the Hall showed the construction limit and disabled Review. Earlier iterations exposed a duplicated town header and an unclear limit message. Both were corrected and rechecked.
 - The device walkthrough covered Menu in both layouts, settings navigation, declining Restart, Main Menu and Quit, and confirming Quit in the disposable local session. The local process exited and the copied save checksum was unchanged. Battle Menu, physical controls, guest restrictions, missing art, large modded resource sets and display interruption still need candidate checks.
-- Completeness and release review covered the owner and revision checks, matching browser rows, bounded artwork and fallback, separate review and purchase targets, cancellation, navigation, settings callbacks and tests. Official CI and user acceptance remain pending.
+- Completeness and release review covered the owner and revision checks, matching browser rows, bounded artwork and fallback, separate review and purchase targets, cancellation, navigation, settings callbacks and tests.
+
+### Slice 74 acceptance
+
+- **Closed with user acceptance** on official candidate `1bea253ec2440d623ee7bfd80a257604f4a05b97`. [Thor CI run 50502065465](https://github.com/CapnChaosDK/vcmi_thor/actions/runs/50502065465) passed preflight, native regressions, Android tests and ARM64 packaging.
+- The artifact ZIP matched GitHub SHA-256 `acc4468f0841baa42455589cb4255eedde7785e9f7f5c13a2a710f772c15a44e`. The downloaded and USB-installed `is.xyz.vcmi.thor` APK matched the checksum file, receipt and validation plan at SHA-256 `eb1e8af1c76c60b0d27ed710af84ef6f42d71129625054071dc8b0374b66b1fd`.
+- On Reclamation, Richmond's Hall showed the Marketplace prerequisite and kept Review disabled for the Freelancers' Guild. Dragging off Build and cancelling restored Mage Guild Level 3 on page two. Rapid Build taps spent the previewed amounts once. All seven balances matched, including 21,400 gold. The Hall displayed the daily limit and blocked another purchase.
+- Both Adventure layouts opened the game menu. Settings navigation and declining Restart, Main Menu and Quit preserved the session. Confirming Quit exited to Android. The pre-update backup and test save retained their checksums.
+- Acceptance covers the observed journey. Battle Menu, physical controls, guest restrictions, missing artwork, large modded resource sets and display interruption were not verified on this APK.

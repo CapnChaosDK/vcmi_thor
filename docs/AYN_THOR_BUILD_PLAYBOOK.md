@@ -285,6 +285,8 @@ The permanent same-branch compiler cache is the principal optimization. Keep the
 
 ## AYN Thor installation and smoke check
 
+Before updating a running game, preserve unsaved progress in a separate slot and verify the new filename. For construction and Quit checks, load a disposable save and compare its checksum before and after the walkthrough. Check both Adventure layouts, decline the native warning first, then confirm Quit and verify the game process exits. See the [Slice 74 receipt](../AYN_THOR_BACKLOG.md#slice-74-acceptance).
+
 Use the Android SDK platform tools at `C:\Users\steen\AppData\Local\Android\Sdk\platform-tools\adb.exe`. Wireless-debugging addresses and ports are transient: obtain the current value from the Thor before every session and confirm the model before installing.
 
 ```powershell
