@@ -219,10 +219,11 @@ bool AdventureMapInterface::executeThorAdventureEntry(const ThorActionRequest & 
 	if(!isActive() || ENGINE->windows().topWindow<AdventureMapInterface>().get() != this) return false;
 	updateThorActionState();
 	const bool enterTown = request.commandId == ThorExtended::ENTER_TOWN;
-	if((!enterTown && request.commandId != ThorExtended::ADVENTURE_SPELLBOOK)
+	const bool gameMenu = request.commandId == ThorExtended::GAME_MENU;
+	if((!enterTown && !gameMenu && request.commandId != ThorExtended::ADVENTURE_SPELLBOOK)
 		|| validateThorActionRequest(request, thorContextStore().snapshot()) != ThorActionValidation::VALID) return false;
 	for(const auto & entry : shortcuts->getShortcuts())
-		if(entry.shortcut == (enterTown ? EShortcut::ADVENTURE_VIEW_SELECTED : EShortcut::ADVENTURE_CAST_SPELL) && entry.isEnabled)
+		if(entry.shortcut == (gameMenu ? EShortcut::GLOBAL_OPTIONS : enterTown ? EShortcut::ADVENTURE_VIEW_SELECTED : EShortcut::ADVENTURE_CAST_SPELL) && entry.isEnabled)
 		{
 			updateThorActionState(true);
 			entry.callback();
@@ -274,6 +275,8 @@ void AdventureMapInterface::updateThorActionState(bool invalidateActions)
 	if(!moving && !blocked && !GAME->map().hasOngoingAnimations() && thorMovementAuthority()
 		&& shortcuts->optionHeroCanCastSpells())
 		context.extendedCommands.enabled = {ThorExtended::ADVENTURE_SPELLBOOK};
+	if(!moving && !blocked && !GAME->map().hasOngoingAnimations() && thorMovementAuthority() && shortcuts->optionInMapView())
+		context.extendedCommands.enabled.push_back(ThorExtended::GAME_MENU);
 	if(!hero && (context.enabledActionMask & thorActionMask(ThorAction::SELECT_TOWN))
 		&& std::any_of(context.towns.begin(), context.towns.end(), [](const auto & town) { return town.selected; }))
 		context.extendedCommands.enabled.push_back(ThorExtended::ENTER_TOWN);

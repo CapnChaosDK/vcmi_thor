@@ -118,7 +118,7 @@ void SettingsMainWindow::openTab(size_t index)
 	Settings lastUsedTab = settings.write["general"]["lastSettingsTab"];
 	lastUsedTab->Integer() = index;
 #if defined(VCMI_ANDROID) && defined(TARGET_AYN_THOR)
-	thorPage = 1;
+	thorPage = 2;
 	publishThorContext();
 #endif
 }
@@ -359,7 +359,7 @@ void SettingsMainWindow::collectThorControls(InterfaceObjectConfigurable & sourc
 						if(!settingsControlEnabled(*group) || !settingsControlEnabled(*button) || button->isBlocked())
 							return false;
 						if(category && group->getSelected() == value)
-							thorPage = 1;
+							thorPage = 2;
 						else
 							group->setSelected(value);
 						return true;
@@ -475,11 +475,14 @@ void SettingsMainWindow::publishThorContext()
 	thorPage = std::clamp(thorPage, 0, context.browserPageCount - 1);
 	context.browserPage = thorPage;
 	const auto page = static_cast<std::size_t>(thorPage);
-	const auto begin = page == 0 ? 0 : page > preferencePages ? preferencesEnd
-		: categoryCount + (page - 1) * thorSettingsPageSize;
-	const auto end = page == 0 ? categoryCount : page > preferencePages ? thorControls.size()
+	// Session actions come first. Keep native target indices stable across pages.
+	const bool session = page == 0 && !sessionControls.empty();
+	const auto categories = sessionControls.empty() ? 0u : 1u;
+	const auto begin = session ? preferencesEnd : page == categories ? 0
+		: categoryCount + (page - categories - 1) * thorSettingsPageSize;
+	const auto end = session ? thorControls.size() : page == categories ? categoryCount
 		: std::min(preferencesEnd, begin + thorSettingsPageSize);
-	context.status = page == 0 ? "categories" : page > preferencePages ? "session" : "preferences";
+	context.status = session ? "session" : page == categories ? "categories" : "preferences";
 	const auto back = widget<CButton>("closeSettingsButton");
 	if(back && settingsControlEnabled(*back) && !back->isBlocked())
 		context.enabledActionMask = thorActionMask(ThorAction::WINDOW_CLOSE);

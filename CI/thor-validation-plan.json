@@ -1,58 +1,52 @@
 {
   "schema_version": 1,
-  "feature_id": "thor-town-dashboard",
-  "title": "Graphical Town selector and dashboard",
-  "summary": "Check the larger town cards, hero and troop labels, dialog headers, service actions and return to the running game. Verify singular battle losses.",
-  "preparation": "Install the checksum-verified official APK on an AYN Thor with player-installed data. Use a disposable save with multiple towns, a visiting hero, troops, resources and a nearby battle. Start in Map first at 4x.",
-  "limitations": "The selector lists up to 64 owned towns, five per page. Artwork depends on installed data and cache limits. Service icons identify services and do not indicate building level. The native window determines availability.",
+  "feature_id": "thor-construction-menu",
+  "title": "Town Hall construction and game menu",
+  "summary": "Compare buildings and requirements, review spending and build. Open the game menu directly from Adventure or a local battle turn.",
+  "preparation": "Install the checksum-verified official APK on an AYN Thor with player-installed data. Load a disposable save with a town that can build, several pages of buildings and a nearby battle. Note resources and zoom. Save progress before confirming any session exit.",
+  "limitations": "Up to 64 buildings and 16 resources. Missing artwork falls back to labels. Native rules determine which controls are enabled. Battle Menu requires an unblocked local manual turn outside tactics and targeting.",
   "checks": [
     {
-      "id": "select",
-      "title": "Select without entering",
-      "steps": "Open Towns in Map first. Compare names, factions, portraits and buildings today with the upper display. Tap a different card twice outside Enter. Return via Map and repeat from Full deck.",
-      "expected": "With one or two towns the cards expand. Each faction appears once. Selection centres the correct town. Only the selected card enables Enter Town. Map returns at 4x without changing the saved layout."
+      "id": "menu",
+      "title": "Find session controls",
+      "steps": "Compare the root menu with the upper screen. Load a save. Try Menu in both Adventure layouts. Open Settings and each visible category. Return with Back.",
+      "expected": "The five root choices match. The first game menu page offers Load, Save, Restart, Main Menu and Quit, with Back to the game. Preferences remain reachable. Zoom and layout survive."
     },
     {
-      "id": "paging",
-      "title": "Roster and artwork",
-      "steps": "Try six or more towns and long names. Page both ways and change selection from above. Check an empty roster and missing optional art where available.",
-      "expected": "Five cards fit without overlap on a full page. The final partial page keeps the same target positions. Paging never selects. Upper selection brings the corresponding page into view. Missing art leaves readable labels."
+      "id": "session",
+      "title": "Protect unsaved progress",
+      "steps": "Open Restart, Main Menu and Quit in turn and decline each warning. Try Load and Save, cancelling before replacing progress. Check guest restrictions where possible.",
+      "expected": "Each enabled action opens its native window. Declining preserves play. Guest restrictions and disabled rows agree with the upper controls."
     },
     {
-      "id": "dashboard",
-      "title": "Enter and switch towns",
-      "steps": "Tap Enter Town. Compare income, seven resource amounts, construction count, heroes and army previews. Use Previous, Next and Back.",
-      "expected": "The selected town opens once with Services visible. Each town has its own current information and artwork. Back restores Adventure."
+      "id": "hall",
+      "title": "Compare and select",
+      "steps": "Enter Town Hall from Services. Page through the list. Select built, available and blocked buildings. Compare icons, resource totals, costs and prerequisites with the upper screen. Try a short list, long translations and missing artwork where available.",
+      "expected": "The town appears once. Rows remain legible and selectable without artwork. Selection and paging spend nothing. Only a buildable selection enables Review build."
     },
     {
-      "id": "services",
-      "title": "Use Town services",
-      "steps": "Build through Town Hall and recruit troops. Visit Tavern, Mage Guild, Marketplace, Blacksmith and Shipyard where available. Cancel a confirmation and try disabled buttons.",
-      "expected": "Town and building names fit above the divider. Recruitment shows the town below its heading and the total below the divider. No text overlaps Haptics. Enabled tiles open the corresponding service. Disabled tiles do nothing. Cancelling leaves state intact and successful actions refresh resources, construction and troops."
+      "id": "review",
+      "title": "Check cost and cancel",
+      "steps": "Review a multi-resource building on a later page. Compare its description and each Have, Cost and Left value. Cancel. Repeat with a drag off the button, two fingers and rapid Review taps.",
+      "expected": "The exact building is shown. Cancel restores its page and selection without spending. A repeated Review tap cannot construct. Interrupted gestures do nothing."
     },
     {
-      "id": "army",
-      "title": "Army transfers",
-      "steps": "Open Army, transfer a legal stack, attempt a prohibited transfer, then return to Services. Try a town without a visitor. Compare a single creature and a larger stack. Check a garrison with troops and no hero.",
-      "expected": "Icons, counts and names agree with the upper display. Transfers follow native rules, pending input cannot repeat and unavailable transfers stay disabled. A single creature uses its singular name. Garrison hero indicates whether a hero is present independently of troops."
+      "id": "build",
+      "title": "Construct exactly once",
+      "steps": "Review again and press Build. Compare both displays, then revisit the Hall. Try a resource shortage, a missing prerequisite and the daily limit. Change the upper window during a lower press.",
+      "expected": "The native purchase occurs once. Services shows new balances and progress. Blocked rows explain the restriction. Stale input cannot spend resources."
     },
     {
-      "id": "interrupt",
-      "title": "Stale input and recovery",
-      "steps": "Drag off Enter, a service and Back. Add a second finger, tap rapidly, change town above while holding a card, open a modal, toggle or reconnect the display and background/resume. Test upper touch, controller and single-screen play.",
-      "expected": "Only the current enabled target acts once. No old press survives a change. One current presentation recovers without stealing focus."
+      "id": "battle",
+      "title": "Open battle options",
+      "steps": "On a manual battle turn open Menu, check Save and return. Try during targeting and automated combat. Check normal commands and upper touch and controller input.",
+      "expected": "Save is blocked in battle. Menu cannot interrupt targeting or auto combat. Commands and upper controls continue to work."
     },
     {
-      "id": "resume",
-      "title": "Resume the existing game",
-      "steps": "Cold start from the app icon. Open Town, press Home, then tap the same app icon. Repeat using Recents. Try a service and return to Adventure.",
-      "expected": "The same town resumes without a second launcher, freeze or duplicate panel. Controls respond and the map retains zoom. The temporary Army tab may return to Services."
-    },
-    {
-      "id": "result",
-      "title": "Casualties and return to Adventure",
-      "steps": "Play victory and defeat with one and multiple losses. Page a long result. Use Replay when offered and Continue. Check Fit, 2x and 4x after combat.",
-      "expected": "One casualty uses the translated singular and larger counts use the plural. Both sides page correctly, casualty taps are inert and the chosen zoom survives."
+      "id": "lifecycle",
+      "title": "Recover and exit",
+      "steps": "Toggle or reconnect the lower display and resume from Recents during review. Use matching launcher intents. Return to play. On a disposable session confirm Quit.",
+      "expected": "No stale purchase, duplicated launcher or lost upper focus. The current native window is restored. Quit follows the ordinary exit route."
     }
   ]
 }

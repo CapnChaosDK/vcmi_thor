@@ -305,6 +305,16 @@ public class NativeMethods
     }
 
     @SuppressWarnings(Const.JNI_METHOD_SUPPRESS)
+    public static void publishThorConstruction(long revision, int[] data, String[] labels)
+    {
+        if (!BuildConfig.AYN_THOR_BUILD) return;
+        ThorConstruction panel = ThorConstruction.copyOf(revision, data, labels);
+        Context ctx = context();
+        if (panel != null && ctx instanceof VcmiSDLActivity)
+            ((VcmiSDLActivity) ctx).runOnUiThread(() -> ((VcmiSDLActivity) ctx).publishThorConstruction(panel));
+    }
+
+    @SuppressWarnings(Const.JNI_METHOD_SUPPRESS)
     public static void publishThorBrowser(final long revision, final int page, final int pageCount,
                                           final int[] targets, final String[] labels, final int[] flags)
     {

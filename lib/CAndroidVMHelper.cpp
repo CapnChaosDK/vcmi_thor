@@ -531,6 +531,51 @@ void CAndroidVMHelper::publishThorReference(std::uint64_t revision, const ThorRe
 		}, true);
 }
 
+void CAndroidVMHelper::publishThorConstruction(std::uint64_t revision, const ThorConstruction & panel)
+{
+	if(!panel.valid())
+		return;
+	std::vector<jint> data{1, panel.faction, static_cast<int>(panel.resources.size()), static_cast<int>(panel.rows.size())};
+	std::vector<std::string> labels;
+	for(const auto & resource : panel.resources)
+	{
+		data.insert(data.end(), {resource.id, resource.have});
+		labels.push_back(resource.name);
+	}
+	for(const auto & row : panel.rows)
+	{
+		data.push_back(row.building);
+		data.insert(data.end(), row.costs.begin(), row.costs.end());
+		labels.push_back(row.reason);
+		labels.push_back(row.description);
+	}
+	callCustomMethod(NATIVE_METHODS_DEFAULT_CLASS, "publishThorConstruction", "(J[I[Ljava/lang/String;)V",
+		[&](JNIEnv * env, jclass cls, jmethodID method)
+		{
+			if(env->PushLocalFrame(4) < 0)
+				return;
+			auto values = env->NewIntArray(static_cast<jsize>(data.size()));
+			auto strings = env->FindClass("java/lang/String");
+			auto names = strings ? env->NewObjectArray(static_cast<jsize>(labels.size()), strings, nullptr) : nullptr;
+			if(values && names)
+			{
+				env->SetIntArrayRegion(values, 0, static_cast<jsize>(data.size()), data.data());
+				for(jsize i = 0; i < static_cast<jsize>(labels.size()) && !env->ExceptionCheck(); ++i)
+				{
+					auto text = thorJavaString(env, labels[i], 384);
+					if(text)
+					{
+						env->SetObjectArrayElement(names, i, text);
+						env->DeleteLocalRef(text);
+					}
+				}
+				if(!env->ExceptionCheck())
+					env->CallStaticVoidMethod(cls, method, static_cast<jlong>(revision), values, names);
+			}
+			env->PopLocalFrame(nullptr);
+		}, true);
+}
+
 void CAndroidVMHelper::publishThorBrowser(std::uint64_t revision, int page, int pageCount,
 	const std::vector<ThorBrowserEntry> & entries)
 {

@@ -61,7 +61,9 @@ namespace
 			const auto typeId = static_cast<int>((key & 0xffffffffULL) - 1);
 			AnimationPath path;
 			int frame = -1;
-			if(kind == ThorVisualAssetKind::CREATURE)
+			if(kind == ThorVisualAssetKind::RESOURCE)
+				frame = typeId;
+			else if(kind == ThorVisualAssetKind::CREATURE)
 			{
 				if(!LIBRARY->creh || typeId >= static_cast<int>(LIBRARY->creh->objects.size())
 					|| !LIBRARY->creh->objects[typeId])
@@ -92,17 +94,18 @@ namespace
 				image = ENGINE->renderHandler().loadImage(ImagePath::builtin("DIBOXBCK"), EImageBlitMode::OPAQUE);
 			else
 			{
-				if(kind == ThorVisualAssetKind::TOWN_SERVICE)
+				if((kind == ThorVisualAssetKind::TOWN_SERVICE || kind == ThorVisualAssetKind::BUILDING))
 				{
 					// Same order as ThorTownService. Resolve only installed faction artwork.
 					static const BuildingID buildings[] = {BuildingID::TOWN_HALL, BuildingID::FORT, BuildingID::TAVERN,
 						BuildingID::MAGES_GUILD_1, BuildingID::MARKETPLACE, BuildingID::BLACKSMITH, BuildingID::SHIPYARD};
-					const auto faction = typeId / std::size(buildings);
+					const bool exact = kind == ThorVisualAssetKind::BUILDING;
+					const auto faction = typeId / (exact ? 65536u : std::size(buildings));
 					if(!LIBRARY->townh || faction >= LIBRARY->townh->objects.size()
 						|| !LIBRARY->townh->objects[faction] || !LIBRARY->townh->objects[faction]->town)
 						return result;
 					path = LIBRARY->townh->objects[faction]->town->clientInfo.buildingsIcons;
-					frame = buildings[typeId % std::size(buildings)].getNum();
+					frame = exact ? typeId % 65536 : buildings[typeId % std::size(buildings)].getNum();
 				}
 				else if(kind == ThorVisualAssetKind::INTERFACE)
 				{
@@ -129,7 +132,7 @@ namespace
 				image = animation->getImage(static_cast<std::size_t>(frame), 0, false);
 			}
 			if(!image || image->width() <= 0 || image->height() <= 0
-				|| (kind == ThorVisualAssetKind::TOWN_SERVICE ? (image->width() > 256 || image->height() > 256)
+				|| ((kind == ThorVisualAssetKind::TOWN_SERVICE || kind == ThorVisualAssetKind::BUILDING) ? (image->width() > 256 || image->height() > 256)
 				: !texture && (image->width() > static_cast<int>(THOR_VISUAL_ASSET_MAX_DIMENSION)
 				|| image->height() > static_cast<int>(THOR_VISUAL_ASSET_MAX_DIMENSION))))
 				return result;
@@ -154,7 +157,7 @@ namespace
 
 			const int limit = static_cast<int>(THOR_VISUAL_ASSET_MAX_DIMENSION);
 			Point dimensions(std::min<int>(limit, image->width()), std::min<int>(limit, image->height()));
-			const bool scale = kind == ThorVisualAssetKind::TOWN_SERVICE && (image->width() > limit || image->height() > limit);
+			const bool scale = (kind == ThorVisualAssetKind::TOWN_SERVICE || kind == ThorVisualAssetKind::BUILDING) && (image->width() > limit || image->height() > limit);
 			if(scale)
 			{
 				const int longest = std::max(image->width(), image->height());
@@ -202,6 +205,15 @@ namespace
 void publishThorVisualAssets(const ThorContextRecord & context)
 {
 	auto keys = collectThorContextVisualAssetKeys(context);
+	if(context.construction)
+	{
+		const auto & panel = *context.construction;
+		for(const auto & resource : panel.resources)
+			keys.push_back(thorVisualAssetKey(ThorVisualAssetKind::RESOURCE, resource.id));
+		for(const auto & row : panel.rows)
+			if(panel.faction < 32768 && row.building < 65536 && keys.size() < THOR_VISUAL_ASSET_CACHE_MAX_ENTRIES)
+				keys.push_back(thorVisualAssetKey(ThorVisualAssetKind::BUILDING, panel.faction * 65536 + row.building));
+	}
 	const bool adventure = context.contextId == ThorContextIds::ADVENTURE_MAP;
 	const bool battle = context.contextId == ThorContextIds::BATTLE || context.contextId == ThorContextIds::BATTLE_TACTICS;
 	if(context.contextId == ThorContextIds::BATTLE_RESULT)

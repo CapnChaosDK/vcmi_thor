@@ -172,7 +172,9 @@ enum class ThorVisualAssetKind : std::uint8_t
 	SPELL_EFFECT = 4,
 	INTERFACE = 5,
 	TOWN = 6,
-	TOWN_SERVICE = 7
+	TOWN_SERVICE = 7,
+	BUILDING = 8,
+	RESOURCE = 9
 };
 
 /// Stable typed visual key. Artifact keys use artifact type IDs; hero keys use portrait-source HeroTypeIDs.
@@ -206,6 +208,8 @@ inline constexpr bool isThorVisualAssetKey(std::uint64_t key)
 		|| kind == static_cast<std::uint8_t>(ThorVisualAssetKind::HERO)
 		|| kind == static_cast<std::uint8_t>(ThorVisualAssetKind::SPELL_EFFECT)
 		|| kind == static_cast<std::uint8_t>(ThorVisualAssetKind::TOWN)
+		|| kind == static_cast<std::uint8_t>(ThorVisualAssetKind::BUILDING)
+		|| kind == static_cast<std::uint8_t>(ThorVisualAssetKind::RESOURCE)
 		|| kind == static_cast<std::uint8_t>(ThorVisualAssetKind::TOWN_SERVICE)
 		|| (kind == static_cast<std::uint8_t>(ThorVisualAssetKind::INTERFACE) && typeId <= 17))
 		&& typeId != 0 && typeId <= static_cast<std::uint64_t>(std::numeric_limits<int>::max()) + 1 && reserved == 0;
@@ -429,6 +433,28 @@ struct DLL_LINKAGE ThorTownManagement
 	bool operator==(const ThorTownManagement &) const = default;
 };
 
+struct DLL_LINKAGE ThorConstruction
+{
+	struct Resource
+	{
+		int id, have;
+		std::string name;
+		bool operator==(const Resource &) const = default;
+	};
+	struct Row
+	{
+		int building;
+		std::string reason, description;
+		std::vector<int> costs;
+		bool operator==(const Row &) const = default;
+	};
+	int faction = -1;
+	std::vector<Resource> resources;
+	std::vector<Row> rows;
+	bool operator==(const ThorConstruction &) const = default;
+	bool valid() const;
+};
+
 /// Immutable, read-only context payload reserved for the Thor command deck.
 struct DLL_LINKAGE ThorContextRecord
 {
@@ -456,6 +482,7 @@ struct DLL_LINKAGE ThorContextRecord
 	std::vector<ThorTownEntry> towns;
 	int browserPage = 0;
 	int browserPageCount = 0;
+	std::optional<ThorConstruction> construction;
 	std::vector<ThorBrowserEntry> browserEntries;
 	int encounterSelection = -1; // Native only, including selections outside the current page.
 	/// Native-only identity of the exact ordered list; never sent through JNI.

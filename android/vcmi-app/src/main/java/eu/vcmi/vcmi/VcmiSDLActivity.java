@@ -156,6 +156,12 @@ public class VcmiSDLActivity extends SDLActivity
                     level, levels, vx, vy, vw, vh, rgb, markers, objects, labels, limited);
     }
 
+    void publishThorConstruction(ThorConstruction panel)
+    {
+        if (mThorSecondScreenController != null)
+            mThorSecondScreenController.publishConstruction(panel);
+    }
+
     void publishThorBrowser(final long revision, final int page, final int pageCount,
                             final int[] targets, final String[] labels, final int[] flags)
     {

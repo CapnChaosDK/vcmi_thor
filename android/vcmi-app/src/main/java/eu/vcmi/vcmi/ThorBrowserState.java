@@ -217,6 +217,8 @@ final class ThorBrowserState
         final boolean dialog = isDialog(contextId);
         if ((!campaign && !load && !town && !hall && !settings && !dialog) || width <= 0f || height <= 0f)
             return new float[]{0f, 0f, 0f, 0f};
+        if (hall && control >= CONTROL_FIRST_ROW && control < CONTROL_FIRST_ROW + TOWN_HALL_PAGE_SIZE)
+            return rowBounds(contextId, control, width, height, TOWN_HALL_PAGE_SIZE);
         final float side = width * 0.055f;
         final float gap = width * 0.018f;
         if (control >= CONTROL_FIRST_ROW && control < CONTROL_FIRST_ROW + (campaign ? CAMPAIGN_MAX_ROWS : SAVE_ROWS))
@@ -336,6 +338,16 @@ final class ThorBrowserState
         return CONTROL_NONE;
     }
 
+    static float[] rowBounds(String context, int control, float width, float height, int count)
+    {
+        if (!ThorContextIds.TOWN_HALL.equals(context) || control < CONTROL_FIRST_ROW
+                || control >= CONTROL_FIRST_ROW + TOWN_HALL_PAGE_SIZE || count <= 0)
+            return boundsForControl(context, control, width, height);
+        float step = height * Math.min(.155f, .485f / Math.min(count, TOWN_HALL_PAGE_SIZE));
+        float top = height * .21f + (control - CONTROL_FIRST_ROW) * step;
+        return new float[]{width * .055f, top, width * .945f, top + .94f * step};
+    }
+
     static int controlAt(final String contextId, final float x, final float y,
                          final float width, final float height, final int rowCount)
     {
@@ -343,7 +355,7 @@ final class ThorBrowserState
                 : ThorContextIds.CAMPAIGN_BROWSER.equals(contextId) ? CAMPAIGN_MAX_ROWS : SAVE_ROWS;
         for (int row = 0; row < Math.min(rowCount, visibleRows); ++row)
         {
-            final float[] bounds = boundsForControl(contextId, CONTROL_FIRST_ROW + row, width, height);
+            final float[] bounds = rowBounds(contextId, CONTROL_FIRST_ROW + row, width, height, rowCount);
             if (x >= bounds[0] && x <= bounds[2] && y >= bounds[1] && y <= bounds[3])
                 return CONTROL_FIRST_ROW + row;
         }

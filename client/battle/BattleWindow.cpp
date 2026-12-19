@@ -1170,6 +1170,7 @@ bool BattleWindow::executeThorCommand(int command)
 	case ThorExtended::AUTO_STOP: bAutofightf(); break;
 	case ThorExtended::CAST_SPELL: bSpellf(); break;
 	case ThorExtended::RETREAT: bFleef(); break;
+	case ThorExtended::GAME_MENU: bOptionsf(); break;
 	case ThorExtended::SURRENDER: bSurrenderf(); break;
 	default: return false;
 	}
