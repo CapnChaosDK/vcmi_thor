@@ -536,6 +536,7 @@ void CRecruitmentWindow::publishThorContext()
 	}
 	bool canBuyCurrentSelection = false;
 	ResourceSet totalCost;
+	ResourceSet fittingCost;
 	for(std::size_t index = 0; index < cards.size(); ++index)
 	{
 		const auto & card = cards[index];
@@ -558,6 +559,13 @@ void CRecruitmentWindow::publishThorContext()
 				.getBoolean(EGameSettings::DWELLINGS_ACCUMULATE_WHEN_OWNED);
 			row.armyAvailable = allowMerge && dst->mergeableStacks(toMerge);
 		}
+		if(row.selectedAmount > 0 && row.armyAvailable)
+		{
+			if(card->creature->warMachine.hasValue())
+				row.destination = ThorRecruitmentRow::WAR_MACHINE;
+			else
+				row.destination = destinationSlot.validSlot() ? destinationSlot.getNum() : ThorRecruitmentRow::AUTO_MERGE;
+		}
 		row.enabled = recruitment.locallyControllable && nativeMaximum > 0 && row.armyAvailable;
 		canBuyCurrentSelection |= row.selected && row.selectedAmount > 0 && row.armyAvailable;
 		row.unitCost = formatThorRecruitmentCost(card->creature->getFullRecruitCost());
@@ -565,11 +573,14 @@ void CRecruitmentWindow::publishThorContext()
 		row.selectedCost = formatThorRecruitmentCost(selectionCost);
 		row.visualAssetKey = thorCreatureVisualAssetKey(row.creatureId);
 		totalCost += selectionCost;
+		if(row.armyAvailable)
+			fittingCost += selectionCost;
 		recruitment.rows.push_back(std::move(row));
 	}
 	recruitment.canBuy = recruitment.locallyControllable && canBuyCurrentSelection
 		&& resources.canAfford(totalCost);
 	recruitment.totalCost = formatThorRecruitmentCost(totalCost);
+	fillThorRecruitmentPreview(recruitment, *dst, resources, totalCost, fittingCost);
 	context.recruitment = std::move(recruitment);
 	if(context.recruitment->locallyControllable)
 	{
@@ -635,8 +646,10 @@ bool CRecruitmentWindow::executeThorAction(const ThorActionRequest & request)
 	select(cards[targetIndex]);
 	if(request.recruitmentOperation != ThorRecruitmentOperation::SELECT_ROW)
 	{
-		const auto amount = thorRecruitmentAmountAfter(request.recruitmentOperation,
-			slider->getValue(), slider->getAmount());
+		const auto amount = request.recruitmentOperation == ThorRecruitmentOperation::SET_AMOUNT
+			? std::optional<int>(request.amount)
+			: thorRecruitmentAmountAfter(request.recruitmentOperation,
+				slider->getValue(), slider->getAmount());
 		if(!amount)
 			return false;
 		slider->scrollTo(*amount);

@@ -172,12 +172,12 @@ public class NativeMethods
                     ((VcmiSDLActivity) ctx).publishThorCommands(revision, commands));
     }
 
-    static boolean submitThorRecruitmentEdit(final long revision, final int targetId, final int operationId)
+    static boolean submitThorRecruitmentEdit(final long revision, final int targetId, final int operationId, final int amount)
     {
-        return BuildConfig.AYN_THOR_BUILD && submitThorRecruitmentEditNative(revision, targetId, operationId);
+        return BuildConfig.AYN_THOR_BUILD && submitThorRecruitmentEditNative(revision, targetId, operationId, amount);
     }
 
-    private static native boolean submitThorRecruitmentEditNative(long revision, int targetId, int operationId);
+    private static native boolean submitThorRecruitmentEditNative(long revision, int targetId, int operationId, int amount);
     public static boolean submitThorHeroMeetingSplit(final long revision, final int sourceArmyId,
             final int sourceSlot, final int destinationArmyId, final int destinationSlot, final int amount)
     {
@@ -332,7 +332,7 @@ public class NativeMethods
             final int[] targets, final int[] creatureIds, final int[] available, final int[] selectedAmounts,
             final int[] maximum, final int[] variantIndexes, final int[] variantCounts, final int[] flags,
             final long[] visualKeys, final String[] names, final String[] unitCosts, final String[] selectedCosts,
-            final String townName, final String totalCost)
+            final String townName, final String totalCost, final int[] preview, final String[] previewNames)
     {
         if (!BuildConfig.AYN_THOR_BUILD)
             return;
@@ -342,7 +342,7 @@ public class NativeMethods
         ((VcmiSDLActivity) ctx).runOnUiThread(() ->
                 ((VcmiSDLActivity) ctx).publishThorRecruitment(revision, mode, selectedTarget, targets, creatureIds,
                         available, selectedAmounts, maximum, variantIndexes, variantCounts, flags, visualKeys,
-                        names, unitCosts, selectedCosts, townName, totalCost));
+                        names, unitCosts, selectedCosts, townName, totalCost, preview, previewNames));
     }
 
     @SuppressWarnings(Const.JNI_METHOD_SUPPRESS)

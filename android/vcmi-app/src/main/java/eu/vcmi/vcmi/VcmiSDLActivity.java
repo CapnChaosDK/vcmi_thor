@@ -173,12 +173,12 @@ public class VcmiSDLActivity extends SDLActivity
             final int[] targets, final int[] creatureIds, final int[] available, final int[] selectedAmounts,
             final int[] maximum, final int[] variantIndexes, final int[] variantCounts, final int[] flags,
             final long[] visualKeys, final String[] names, final String[] unitCosts, final String[] selectedCosts,
-            final String townName, final String totalCost)
+            final String townName, final String totalCost, final int[] preview, final String[] previewNames)
     {
         if (mThorSecondScreenController != null)
             mThorSecondScreenController.publishRecruitment(revision, mode, selectedTarget, targets, creatureIds,
                     available, selectedAmounts, maximum, variantIndexes, variantCounts, flags, visualKeys,
-                    names, unitCosts, selectedCosts, townName, totalCost);
+                    names, unitCosts, selectedCosts, townName, totalCost, preview, previewNames);
     }
 
     void registerThorActionSubmission(final long revision, final int actionId)

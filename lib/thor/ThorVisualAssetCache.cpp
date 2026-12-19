@@ -117,6 +117,15 @@ std::vector<std::uint64_t> collectThorContextVisualAssetKeys(const ThorContextRe
 			seen.insert(row.visualAssetKey);
 			result.push_back(row.visualAssetKey);
 		}
+		const auto & data = context.recruitment->preview;
+		for(std::size_t i = 0; i < data.size() && result.size() < THOR_MAX_RECRUITMENT_ROWS; i += i < 14 ? 2 : 4)
+		{
+			if(data[i] < 0)
+				continue;
+			const auto key = thorVisualAssetKey(i < 14 ? ThorVisualAssetKind::CREATURE : ThorVisualAssetKind::RESOURCE, data[i]);
+			if(isThorVisualAssetKey(key) && seen.insert(key).second)
+				result.push_back(key);
+		}
 		return result.size() <= THOR_MAX_RECRUITMENT_ROWS ? result : std::vector<std::uint64_t>{};
 	}
 

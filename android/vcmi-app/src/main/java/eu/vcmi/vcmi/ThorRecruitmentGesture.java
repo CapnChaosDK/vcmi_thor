@@ -42,6 +42,11 @@ final class ThorRecruitmentGesture
         return result;
     }
 
+    boolean matches(int target, int operation)
+    {
+        return active && this.target == target && this.operation == operation;
+    }
+
     boolean isActive()
     {
         return active;

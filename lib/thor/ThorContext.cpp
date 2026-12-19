@@ -232,6 +232,21 @@ namespace
 						: recruitment.mode == ThorRecruitmentMode::TOWN_DWELLING && recruitment.dwellingLevel >= 0)
 				&& recruitment.townName.size() <= 128 && recruitment.totalCost.size() <= 128;
 			std::size_t selectedRows = 0;
+			if(!recruitment.preview.empty() || !recruitment.previewNames.empty())
+			{
+				const auto count = recruitment.previewNames.size();
+				valid = valid && count >= 7 && count <= 23 && recruitment.preview.size() == 14 + (count - 7) * 4;
+				for(std::size_t i = 0; valid && i < count; ++i)
+				{
+					const auto offset = i < 7 ? 2 * i : 14 + 4 * (i - 7);
+					const auto & data = recruitment.preview;
+					valid = recruitment.previewNames[i].size() <= 128 && data[offset + 1] >= 0;
+					if(i < 7)
+						valid = valid && data[offset] >= -1 && (data[offset] == -1) == (data[offset + 1] == 0);
+					else
+						valid = valid && data[offset] >= 0 && data[offset + 2] >= data[offset + 3] && data[offset + 3] >= 0;
+				}
+			}
 			bool selectedTargetFound = recruitment.selectedTarget == -1;
 			for(std::size_t index = 0; valid && index < recruitment.rows.size(); ++index)
 			{
@@ -243,6 +258,8 @@ namespace
 					&& row.variantCount >= 1 && row.variantCount <= static_cast<int>(THOR_MAX_RECRUITMENT_VARIANTS)
 					&& row.variantIndex >= 0 && row.variantIndex < row.variantCount
 					&& (!row.enabled || row.armyAvailable)
+					&& (row.destination == -1 || (row.selectedAmount > 0 && row.armyAvailable
+						&& row.destination >= 0 && row.destination <= (quick ? 6 : ThorRecruitmentRow::AUTO_MERGE)))
 					&& (quick
 						|| row.selected || row.selectedAmount == 0)
 					&& (row.visualAssetKey == 0 || row.visualAssetKey == thorCreatureVisualAssetKey(row.creatureId));
