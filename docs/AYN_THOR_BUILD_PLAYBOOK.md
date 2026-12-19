@@ -302,7 +302,7 @@ adb -s $device shell pidof is.xyz.vcmi.thor
 
 For USB use the serial from `adb devices -l` and skip the wireless connection steps. For a development APK substitute `is.xyz.vcmi.thor.local` in the package portion of the component and package queries. Use the same MAIN/LAUNCHER intent for cold start and resume. If the task was started with a bare component or its origin is unknown, return through Recents.
 
-Mixing a bare `am start -n` cold start with a MAIN/LAUNCHER resume created a second Qt launcher above the game on the Thor. The UI thread blocked in `QtNative.startApplication`. During a resume check, compare `adb -s $device shell dumpsys activity activities` before and after. The same SDL activity should remain above a single launcher in the same task.
+Mixing a bare `am start -n` cold start with a MAIN/LAUNCHER resume created a second Qt launcher above the game on the Thor. The UI thread blocked in `QtNative.startApplication`. During a resume check, compare `adb -s $device shell dumpsys activity activities` before and after. The same SDL activity should remain above a single launcher in the same task. The [Slice 73 acceptance receipt](../AYN_THOR_BACKLOG.md#slice-73-acceptance) records this check on the official package. After resume, verify the town identity and try a control even if the lower panel returns from Army to Services.
 
 Keep automated device work limited to connection, installation, launch, process/display/log checks, and state checks. The user performs the behavioral hardware validation.
 
