@@ -27,10 +27,10 @@ enum Command : int
 	REFERENCE_SELECT = 30, REFERENCE_PREVIOUS = 31, REFERENCE_NEXT = 32,
 	REFERENCE_TEXT_PREVIOUS = 33, REFERENCE_TEXT_NEXT = 34, REFERENCE_QUESTS = 35,
 	REFERENCE_EVENTS = 36, REFERENCE_CENTER = 37, REFERENCE_CLOSE = 38,
-	MARKET_MODES = 39
+	MARKET_MODES = 39, ENTER_TOWN = 40
 };
 
-inline bool known(int command) { return command >= AUTO_START && command <= MARKET_MODES; }
+inline bool known(int command) { return command >= AUTO_START && command <= ENTER_TOWN; }
 inline bool referenceCommand(int command) { return command >= REFERENCE_SELECT && command <= REFERENCE_CLOSE; }
 inline bool marketCommand(int command) { return (command >= MARKET_SELL && command <= MARKET_RESET) || command == MARKET_MODES; }
 inline bool tavernCommand(int command) { return command >= TAVERN_SELECT && command <= TAVERN_CLOSE; }
@@ -42,6 +42,7 @@ inline bool serviceCommand(int command) { return command >= BLACKSMITH_BUY && co
 inline bool playerCommand(int command) { return command >= PLAYER_SELECT && command <= BONUS_NEXT; }
 inline bool validTarget(int command, int target)
 {
+	if(command == ENTER_TOWN) return target >= 0;
 	if(command == REFERENCE_SELECT) return target >= 0 && target < 10000;
 	if(command == SPELLBOOK_CAST) return target >= 0;
 	if(command == BLACKSMITH_BUY || command == GUILD_RESEARCH) return target >= 0;

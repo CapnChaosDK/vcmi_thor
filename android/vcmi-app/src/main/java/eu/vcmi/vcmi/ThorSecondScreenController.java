@@ -417,7 +417,9 @@ final class ThorSecondScreenController implements DisplayManager.DisplayListener
                 && ThorContextIds.SPELLBOOK.equals(contextId) && spellbook.referencesIcon(key)) return true;
         if (battlePanel.accepts(contextId, revision, contextRevision) && battlePanel.references(key))
             return true;
-        if (revision == contextRevision && ThorContextIds.ADVENTURE_MAP.equals(contextId) && heroes.referencesPortrait(key))
+        if (revision == contextRevision && ThorContextIds.ADVENTURE_MAP.equals(contextId) && (heroes.referencesPortrait(key) || towns.references(key)))
+            return true;
+        if (revision == contextRevision && ThorContextIds.TOWN_WINDOW.equals(contextId) && townManagement.references(key))
             return true;
         return visualAssetReferences.references(revision, key, heroMeetingArmies,
                 heroMeetingArtifactCache.snapshot(), recruitment, heroManagement);

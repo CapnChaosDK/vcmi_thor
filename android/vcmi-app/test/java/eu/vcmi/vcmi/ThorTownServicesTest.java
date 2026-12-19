@@ -9,6 +9,20 @@ import static org.junit.Assert.assertTrue;
 public class ThorTownServicesTest
 {
     @Test
+    public void shipyardSpansBothColumnsWithoutCapturingNavigation()
+    {
+        for (float height : new float[]{720f, 1240f})
+        {
+            float[] box = ThorTownServices.bounds(ThorTownServices.SHIPYARD, 1080f, height);
+            float y = (box[1] + box[3]) / 2;
+            assertEquals(ThorTownServices.SHIPYARD, ThorTownServices.serviceAt(90, y, 1080, height));
+            assertEquals(ThorTownServices.SHIPYARD, ThorTownServices.serviceAt(990, y, 1080, height));
+            assertEquals(ThorTownServices.NONE, ThorTownServices.serviceAt(990, height * .92f, 1080, height));
+            assertEquals(ThorWindowNavigation.CLOSE, ThorWindowNavigation.controlAt(990, height * .92f, 1080, height));
+        }
+    }
+
+    @Test
     public void servicesUseFixedNonOverlappingTargetsAboveWindowNavigation()
     {
         for (int service = 0; service < ThorTownServices.SERVICE_COUNT; ++service)

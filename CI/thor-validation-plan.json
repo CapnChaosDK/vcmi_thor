@@ -1,40 +1,52 @@
 {
   "schema_version": 1,
-  "feature_id": "thor-battle-results",
-  "title": "Battle casualties and Adventure zoom",
-  "summary": "Compare both sides on the lower result screen and resume Adventure at the selected zoom.",
-  "preparation": "Install the checksum-verified official candidate with player-installed Heroes III data. Use a disposable save before a battle. Enable Map first and set zoom to 4x.",
-  "limitations": "Only losses visible in the native result are published. At most three entries per side appear per page. Long unsupported layouts use the paged text view.",
+  "feature_id": "thor-town-dashboard",
+  "title": "Graphical Town selector and dashboard",
+  "summary": "Select and enter a town from Adventure, use services and manage armies on the lower display. Check singular battle losses.",
+  "preparation": "Install the checksum-verified official APK on an AYN Thor with player-installed data. Use a disposable save with multiple towns, a visiting hero, troops, resources and a nearby battle. Start in Map first at 4x.",
+  "limitations": "The selector lists up to 64 owned towns, five per page. Artwork depends on installed data and cache limits. Service icons identify services and do not indicate building level. The native window determines availability.",
   "checks": [
     {
-      "id": "losses",
-      "title": "Battle results",
-      "steps": "Finish a victory and a defeat. Compare the outcome and losses to the upper screen. Try a side with no losses and a creature present on both sides.",
-      "expected": "Side headings, counts, creature icons and names match. Text stays readable if an icon is unavailable. Tapping a casualty does nothing."
+      "id": "select",
+      "title": "Select without entering",
+      "steps": "Open Towns in Map first. Compare names, factions, portraits and buildings today with the upper display. Tap a different card twice outside Enter. Return via Map and repeat from Full deck.",
+      "expected": "Map first opens a dedicated list. Selection centres the correct town. Only the selected card enables Enter Town. Map returns at 4x and the saved layout remains unchanged."
     },
     {
       "id": "paging",
-      "title": "Large armies",
-      "steps": "Finish a battle with more than three different losses on one side. Page forward and back and try a long translated result.",
-      "expected": "Both sides page together. No creature repeats from the prior page. Full text remains available for oversized results."
+      "title": "Roster and artwork",
+      "steps": "Try six or more towns and long names. Page both ways and change selection from above. Check an empty roster and missing optional art where available.",
+      "expected": "Five cards fit without overlap. Paging never selects. Upper selection brings the corresponding page into view. Empty or missing artwork leaves readable labels and no stale controls."
     },
     {
-      "id": "footer",
-      "title": "Continue and Replay",
-      "steps": "Check a manual result without replay and a result offering replay. Drag off a control before releasing. Use Replay when offered and then Continue.",
-      "expected": "Continue fills the footer when alone. Replay has a distinct target when available. Cancelled or stale gestures issue no command."
+      "id": "dashboard",
+      "title": "Enter and switch towns",
+      "steps": "Tap Enter Town. Compare income, seven resource amounts, construction count, heroes and army previews. Use Previous, Next and Back.",
+      "expected": "The selected town opens once with Services visible. Each town has its own current information and artwork. Back restores Adventure."
     },
     {
-      "id": "zoom",
-      "title": "Return to Adventure",
-      "steps": "Select 4x, finish combat, then repeat at 2x and Fit. Include a defeat that removes the selected hero.",
-      "expected": "The selected zoom survives each battle. Navigation follows the current viewport without restoring an old route, pan or planning gesture."
+      "id": "services",
+      "title": "Use Town services",
+      "steps": "Build through Town Hall and recruit troops. Visit Tavern, Mage Guild, Marketplace, Blacksmith and Shipyard where available. Cancel a confirmation and try disabled buttons.",
+      "expected": "Each enabled tile opens its own native service. Disabled tiles do nothing. Cancelling leaves state intact and successful actions refresh resources, building counts and troops."
     },
     {
-      "id": "lifecycle",
-      "title": "Recovery and input",
-      "steps": "Background and resume on the result, reconnect the lower display and test upper touch, controller and single-screen play.",
-      "expected": "Only the current result is actionable. Images and controls recover without changing upper gameplay."
+      "id": "army",
+      "title": "Army transfers",
+      "steps": "Open Army, transfer a legal stack, attempt a prohibited transfer, then return to Services. Try a town without a visitor.",
+      "expected": "Icons, counts and names agree with the upper display. Transfers follow native rules, pending input cannot repeat and unavailable transfers stay disabled."
+    },
+    {
+      "id": "interrupt",
+      "title": "Stale input and recovery",
+      "steps": "Drag off Enter, a service and Back. Add a second finger, tap rapidly, change town above while holding a card, open a modal, toggle or reconnect the display and background/resume. Test upper touch, controller and single-screen play.",
+      "expected": "Only the current enabled target acts once. No old press survives a change. One current presentation recovers without stealing focus."
+    },
+    {
+      "id": "result",
+      "title": "Casualties and return to Adventure",
+      "steps": "Play victory and defeat with one and multiple losses. Page a long result. Use Replay when offered and Continue. Check Fit, 2x and 4x after combat.",
+      "expected": "One casualty uses the translated singular and larger counts use the plural. Both sides page correctly, casualty taps are inert and the chosen zoom survives."
     }
   ]
 }

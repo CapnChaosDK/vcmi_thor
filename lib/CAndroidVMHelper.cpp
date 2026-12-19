@@ -699,7 +699,7 @@ void CAndroidVMHelper::publishThorHeroes(std::uint64_t revision, const std::vect
 
 void CAndroidVMHelper::publishThorTowns(std::uint64_t revision, const std::vector<ThorTownEntry> & towns)
 {
-	callCustomMethod(NATIVE_METHODS_DEFAULT_CLASS, "publishThorTowns", "(J[I[Ljava/lang/String;[I)V",
+	callCustomMethod(NATIVE_METHODS_DEFAULT_CLASS, "publishThorTowns", "(J[I[Ljava/lang/String;[I[Ljava/lang/String;[I)V",
 		[revision, &towns](JNIEnv * env, jclass cls, jmethodID methodId)
 		{
 			const auto size = static_cast<jsize>(towns.size());
@@ -707,6 +707,8 @@ void CAndroidVMHelper::publishThorTowns(std::uint64_t revision, const std::vecto
 			jintArray flags = env->NewIntArray(size);
 			jclass stringClass = env->FindClass("java/lang/String");
 			jobjectArray names = env->NewObjectArray(size, stringClass, nullptr);
+			jobjectArray factions = env->NewObjectArray(size, stringClass, nullptr);
+			jintArray cards = env->NewIntArray(size * 4);
 			for(jsize index = 0; index < size; ++index)
 			{
 				const auto & town = towns[index];
@@ -717,8 +719,15 @@ void CAndroidVMHelper::publishThorTowns(std::uint64_t revision, const std::vecto
 				jstring name = env->NewStringUTF(town.name.c_str());
 				env->SetObjectArrayElement(names, index, name);
 				env->DeleteLocalRef(name);
+				jstring faction = env->NewStringUTF(town.faction.c_str());
+				env->SetObjectArrayElement(factions, index, faction);
+				env->DeleteLocalRef(faction);
+				const jint card[] = {town.icon, town.visitingPortrait, town.garrisonPortrait, town.built};
+				env->SetIntArrayRegion(cards, index * 4, 4, card);
 			}
-			env->CallStaticVoidMethod(cls, methodId, static_cast<jlong>(revision), ids, names, flags);
+			env->CallStaticVoidMethod(cls, methodId, static_cast<jlong>(revision), ids, names, flags, factions, cards);
+			env->DeleteLocalRef(factions);
+			env->DeleteLocalRef(cards);
 			env->DeleteLocalRef(ids);
 			env->DeleteLocalRef(names);
 			env->DeleteLocalRef(flags);
@@ -1016,7 +1025,7 @@ void CAndroidVMHelper::publishThorHeroManagement(std::uint64_t revision, const T
 void CAndroidVMHelper::publishThorTownManagement(std::uint64_t revision, const ThorTownManagement & management)
 {
 	callCustomMethod(NATIVE_METHODS_DEFAULT_CLASS, "publishThorTownManagement",
-		"(JIIILjava/lang/String;Z[I[I[Ljava/lang/String;[I[I[Ljava/lang/String;)V",
+		"(JIIILjava/lang/String;Z[I[I[Ljava/lang/String;[I[I[Ljava/lang/String;II[I)V",
 		[revision, &management](JNIEnv * env, jclass cls, jmethodID methodId)
 		{
 			const auto fill = [env](const auto & slots, jintArray & ids, jintArray & counts, jobjectArray & names)
@@ -1044,11 +1053,14 @@ void CAndroidVMHelper::publishThorTownManagement(std::uint64_t revision, const T
 			jobjectArray garrisonNames, visitingNames;
 			fill(management.garrisonSlots, garrisonIds, garrisonCounts, garrisonNames);
 			fill(management.visitingSlots, visitingIds, visitingCounts, visitingNames);
+			jintArray resources = env->NewIntArray(management.resources.size());
+			env->SetIntArrayRegion(resources, 0, management.resources.size(), management.resources.data());
 			jstring heroName = env->NewStringUTF(management.visitingHeroName.c_str());
 			env->CallStaticVoidMethod(cls, methodId, static_cast<jlong>(revision), management.townId,
 				management.garrisonArmyId, management.visitingHeroId, heroName,
 				static_cast<jboolean>(management.locallyControllable), garrisonIds, garrisonCounts, garrisonNames,
-				visitingIds, visitingCounts, visitingNames);
+				visitingIds, visitingCounts, visitingNames, management.icon, management.faction, resources);
+			env->DeleteLocalRef(resources);
 			env->DeleteLocalRef(heroName);
 			env->DeleteLocalRef(garrisonIds);
 			env->DeleteLocalRef(garrisonCounts);

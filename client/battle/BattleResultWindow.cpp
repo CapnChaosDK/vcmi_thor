@@ -152,7 +152,8 @@ BattleResultWindow::BattleResultWindow(const BattleResult & br, CPlayerInterface
 		}
 		for(const auto & [creature, count] : shownCasualties)
 		{
-			const auto label = std::to_string(count) + " " + creature.toEntity(LIBRARY)->getNamePluralTranslated();
+			const auto * type = creature.toEntity(LIBRARY);
+			const auto label = std::to_string(count) + " " + (count == 1 ? type->getNameSingularTranslated() : type->getNamePluralTranslated());
 			const int id = creature.getNum();
 			thorCards.losses[side].push_back({id >= 0 && id < std::numeric_limits<int>::max() ? id + 1 : 0, label});
 			thorSummary += label + "\n";

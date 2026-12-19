@@ -26,7 +26,7 @@ final class ThorTownServices
         final int column = service % 2;
         final float top = height * (0.50f + row * 0.095f);
         final float left = side + column * (cell + gap);
-        return new float[]{left, top, left + cell, top + height * 0.082f};
+        return new float[]{left, top, service == SHIPYARD ? width - side : left + cell, top + height * 0.082f};
     }
 
     static int serviceAt(final float x, final float y, final float width, final float height)

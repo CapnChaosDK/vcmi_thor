@@ -116,6 +116,12 @@ namespace
 	{
 		ThorTownManagement result;
 		result.townId = town->id.getNum();
+		const bool atLimit = town->built >= GAME->interface()->cb->getSettings().getInteger(EGameSettings::TOWNS_BUILDINGS_PER_TURN_CAP);
+		result.faction = town->getFactionID().getNum();
+		result.icon = static_cast<int>(town->getTown()->clientInfo.icons[town->hasFort()][atLimit]) + 2;
+		const auto resources = GAME->interface()->cb->getResourceAmount();
+		result.resources = {resources[EGameResID::GOLD], resources[EGameResID::WOOD], resources[EGameResID::ORE],
+			resources[EGameResID::MERCURY], resources[EGameResID::SULFUR], resources[EGameResID::CRYSTAL], resources[EGameResID::GEMS]};
 		const auto * garrison = town->getUpperArmy();
 		const auto * visiting = town->getVisitingHero();
 		if(visiting && visiting->tempOwner != GAME->interface()->playerID)

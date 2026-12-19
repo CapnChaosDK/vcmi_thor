@@ -170,7 +170,9 @@ enum class ThorVisualAssetKind : std::uint8_t
 	ARTIFACT = 2,
 	HERO = 3,
 	SPELL_EFFECT = 4,
-	INTERFACE = 5
+	INTERFACE = 5,
+	TOWN = 6,
+	TOWN_SERVICE = 7
 };
 
 /// Stable typed visual key. Artifact keys use artifact type IDs; hero keys use portrait-source HeroTypeIDs.
@@ -203,6 +205,8 @@ inline constexpr bool isThorVisualAssetKey(std::uint64_t key)
 		|| kind == static_cast<std::uint8_t>(ThorVisualAssetKind::ARTIFACT)
 		|| kind == static_cast<std::uint8_t>(ThorVisualAssetKind::HERO)
 		|| kind == static_cast<std::uint8_t>(ThorVisualAssetKind::SPELL_EFFECT)
+		|| kind == static_cast<std::uint8_t>(ThorVisualAssetKind::TOWN)
+		|| kind == static_cast<std::uint8_t>(ThorVisualAssetKind::TOWN_SERVICE)
 		|| (kind == static_cast<std::uint8_t>(ThorVisualAssetKind::INTERFACE) && typeId <= 17))
 		&& typeId != 0 && typeId <= static_cast<std::uint64_t>(std::numeric_limits<int>::max()) + 1 && reserved == 0;
 }
@@ -281,6 +285,11 @@ struct DLL_LINKAGE ThorTownEntry
 	int id = -1;
 	std::string name;
 	bool selected = false;
+	std::string faction;
+	int icon = -1;
+	int visitingPortrait = -1;
+	int garrisonPortrait = -1;
+	int built = 0;
 	bool operator==(const ThorTownEntry &) const = default;
 };
 
@@ -414,6 +423,9 @@ struct DLL_LINKAGE ThorTownManagement
 	bool locallyControllable = false;
 	std::array<ThorHeroMeetingSlot, THOR_HERO_MEETING_ARMY_SIZE> garrisonSlots;
 	std::array<ThorHeroMeetingSlot, THOR_HERO_MEETING_ARMY_SIZE> visitingSlots;
+	int icon = -1;
+	int faction = -1;
+	std::array<int, 7> resources{};
 	bool operator==(const ThorTownManagement &) const = default;
 };
 

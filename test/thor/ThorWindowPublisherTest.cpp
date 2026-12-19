@@ -251,7 +251,7 @@ TEST_F(ThorContextWindowPublisherTest, InvalidRecruitmentClearsPayloadAndDoesNot
 	EXPECT_EQ(bridge.calls, (std::vector<std::string>{"context", "actions"}));
 }
 
-TEST_F(ThorContextWindowPublisherTest, TownManagementIsOptionalAndFollowsTheBrowserWithoutVisualPublication)
+TEST_F(ThorContextWindowPublisherTest, TownVisualsFollowOwnedTownManagement)
 {
 	auto context = windowContext(ThorContextIds::TOWN_WINDOW);
 	context.townManagement.emplace();
@@ -264,7 +264,7 @@ TEST_F(ThorContextWindowPublisherTest, TownManagementIsOptionalAndFollowsTheBrow
 		town.garrisonSlots[i].slot = town.visitingSlots[i].slot = static_cast<int>(i);
 	}
 	publish(context);
-	EXPECT_EQ(bridge.calls, (std::vector<std::string>{"context", "actions", "browser", "town"}));
+	EXPECT_EQ(bridge.calls, (std::vector<std::string>{"context", "actions", "browser", "town", "visuals"}));
 	ASSERT_TRUE(store.snapshot().townManagement);
 	EXPECT_EQ(bridge.sent.townManagement, store.snapshot().townManagement);
 	bridge = {};

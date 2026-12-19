@@ -89,11 +89,13 @@ namespace
 			context.extendedCommands = {};
 		if(context.contextId == ThorContextIds::ADVENTURE_MAP)
 		{
-			std::erase_if(context.extendedCommands.enabled, [](int command) { return command != ThorExtended::ADVENTURE_SPELLBOOK; });
+			std::erase_if(context.extendedCommands.enabled, [](int command) { return command != ThorExtended::ADVENTURE_SPELLBOOK && command != ThorExtended::ENTER_TOWN; });
 			context.extendedCommands.active.clear();
 		}
 		else
 		{
+			std::erase(context.extendedCommands.enabled, ThorExtended::ENTER_TOWN);
+			std::erase(context.extendedCommands.active, ThorExtended::ENTER_TOWN);
 			std::erase(context.extendedCommands.enabled, ThorExtended::ADVENTURE_SPELLBOOK);
 			std::erase(context.extendedCommands.active, ThorExtended::ADVENTURE_SPELLBOOK);
 		}
@@ -272,7 +274,10 @@ namespace
 				hero.portraitKey = 0;
 		}
 		for(auto & town : context.towns)
+		{
 			town.name = thorBoundedText(std::move(town.name));
+			town.faction = thorBoundedText(std::move(town.faction));
+		}
 		if(context.contextId == ThorContextIds::SAVE_GAME)
 		{
 			bool invalid = !context.nativeOwnerToken || !context.nativeParentToken
