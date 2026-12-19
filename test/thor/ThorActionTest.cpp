@@ -1677,12 +1677,14 @@ TEST(ThorActionExtended, NativeBattleEligibilityAndAutoTransitions)
 	a.owner = a.local = a.makingTurn = a.canCast = a.canFlee = a.canSurrender = true;
 	a.opening = a.blocked = a.criticalHero = false;
 	const auto ready = ThorExtended::battleState(a);
+	EXPECT_TRUE(ready.allows(ThorExtended::GAME_MENU));
 	EXPECT_TRUE(ready.allows(ThorExtended::AUTO_START));
 	EXPECT_TRUE(ready.allows(ThorExtended::CAST_SPELL));
 	EXPECT_TRUE(ready.allows(ThorExtended::RETREAT));
 	EXPECT_TRUE(ready.allows(ThorExtended::SURRENDER));
 	a.autoOn = a.aiExists = a.blocked = true; a.makingTurn = false;
 	auto running = ThorExtended::battleState(a);
+	EXPECT_FALSE(running.allows(ThorExtended::GAME_MENU));
 	EXPECT_TRUE(running.allows(ThorExtended::AUTO_STOP));
 	EXPECT_FALSE(running.allows(ThorExtended::AUTO_START));
 	EXPECT_FALSE(running.allows(ThorExtended::CAST_SPELL));
@@ -1694,7 +1696,7 @@ TEST(ThorActionExtended, NativeBattleEligibilityAndAutoTransitions)
 	EXPECT_FALSE(ThorExtended::battleState(a).allows(ThorExtended::RETREAT));
 	EXPECT_FALSE(ThorExtended::battleState(a).allows(ThorExtended::SURRENDER));
 	a.criticalHero = false; a.canCast = a.canFlee = a.canSurrender = false;
-	EXPECT_EQ(ThorExtended::battleState(a).enabled, std::vector<int>{ThorExtended::AUTO_START});
+	EXPECT_EQ(ThorExtended::battleState(a).enabled, (std::vector<int>{ThorExtended::GAME_MENU, ThorExtended::AUTO_START}));
 	for(int mode = 0; mode < 5; ++mode)
 	{
 		auto blocked = a;
@@ -2320,4 +2322,48 @@ TEST(ThorActionTown, EnterRequiresSelectedOwnedRosterIdentityAndCurrentAdventure
 	EXPECT_FALSE(changed.extendedCommands.allows(ThorExtended::ENTER_TOWN));
 	request.revision = changed.revision;
 	EXPECT_EQ(validateThorActionRequest(request, changed), ThorActionValidation::WRONG_CONTEXT);
+}
+
+TEST(ThorActionTown, GameMenuRequiresLiveAdventureOrBattleOwner)
+{
+	ThorContextStore store;
+	ThorContextRecord context;
+	context.contextId = ThorContextIds::ADVENTURE_MAP;
+	context.extendedCommands.enabled = {ThorExtended::GAME_MENU};
+	const auto current = store.publishNext(context);
+	ThorActionRequest request;
+	request.revision = current.revision;
+	request.commandVersion = ThorExtended::VERSION;
+	request.commandId = ThorExtended::GAME_MENU;
+	request.targetId = -1;
+	EXPECT_EQ(validateThorActionRequest(request, current), ThorActionValidation::VALID);
+	request.targetId = 3;
+	EXPECT_EQ(validateThorActionRequest(request, current), ThorActionValidation::UNKNOWN_ACTION);
+	request.targetId = -1;
+	context.contextId = ThorContextIds::BATTLE;
+	const auto battle = store.publishNext(context);
+	EXPECT_TRUE(battle.extendedCommands.allows(ThorExtended::GAME_MENU));
+	EXPECT_EQ(validateThorActionRequest(request, battle), ThorActionValidation::STALE_REVISION);
+	request.revision = battle.revision;
+	EXPECT_EQ(validateThorActionRequest(request, battle), ThorActionValidation::WRONG_CONTEXT);
+}
+
+TEST(ThorContextConstruction, BrowserIdentityAndResourceChangesInvalidateReview)
+{
+	ThorContextStore store;
+	ThorContextRecord context;
+	context.contextId = ThorContextIds::TOWN_HALL;
+	context.actionSubjectId = 1;
+	context.browserPageCount = 1;
+	context.browserEntries = {{7, "Hall", true, false}};
+	context.browserNativeKeys = {"7"};
+	context.construction = ThorConstruction{2, {{6, 2000, "Gold"}}, {{7, "Ready", "Income", {1000}}}};
+	const auto first = store.publishNext(context);
+	ASSERT_TRUE(first.construction);
+	context.construction->resources.front().have = 1900;
+	EXPECT_GT(store.publishNext(context).revision, first.revision);
+	context.construction->rows.front().building = 8;
+	EXPECT_FALSE(store.publishNext(context).construction);
+	context.construction->rows.front().costs.clear();
+	EXPECT_FALSE(context.construction->valid());
 }

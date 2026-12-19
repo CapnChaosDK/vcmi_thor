@@ -467,6 +467,19 @@ Android stores only the zoom preference alongside Map first. Recreating the lowe
 - Use installed portraits, creatures and building images for recognition. Keep labels and enabled state independent of image availability. Never bundle game assets. Limit decoded dimensions, bytes and cache entries. Accept only keys referenced by the current context and revision.
 - Preserve layout preferences and zoom across child windows. Discard transient targets, gestures and pending selections when owners change. Test drag cancellation, rapid taps, a second pointer, interrupted windows, display recreation and upper input on the physical device.
 - Send only bounded visible data. MainGUI rechecks ownership, stable identity, revision and availability before invoking the ordinary upstream action. Keep rule calculations and gameplay state in their native owners.
+- Carry the same entity name and artwork through selection and confirmation. A service icon identifies a category. A purchase needs the exact item.
+- Show a short status on each card. Use a symbol and words alongside colour. Put the native reason, missing prerequisites or resource shortfall in the selected detail area.
+- Show the consequences before commitment. Keep resource order and number columns consistent across the overview, cost and remaining balance. Keep a second tap on Review outside the purchase target.
+- Keep frequent session actions on the first menu page. Compare every upper action with its lower route, including restricted modes and cancellation. Restore a reviewed selection only from a matching live owner.
+- Inspect the rendered header with real names, haptics and resource totals. Reserve each line once and check both dense and short lists on hardware.
+
+### Construction and game menu (Slice 74)
+
+The Hall owns the last reviewed building ID. On reactivation it marks that row in the fresh browser snapshot. Android restores the page from this flag. The Build window and Hall share the existing translated state formatter. The owner still rechecks player, turn, ID, resources, build state and button availability before invoking the ordinary callback. Keep the upstream two-window purchase return intact.
+
+The optional construction panel participates in revision equality. JNI sends version 1, faction, resource count and row count, then resource ID and balance pairs followed by each building ID and its costs in resource order. The strings are resource names followed by reason and description pairs. At most 16 resources and 64 buildings are supported. Android checks row order against the current browser. Ordinary text remains available without the panel. Asset kinds 8 and 9 select the installed faction building sheet (faction times 65536 plus building ID) and RESOURCE frames. Respect the shared 64-key limit.
+
+Extended command 41 has no target. Adventure resolves GLOBAL_OPTIONS on the live map. Battle resolves bOptionsf through the current battle window on a controllable manual turn. Settings displays its existing session widgets before categories and preferences. Keep widget indices, guest and battle restrictions, and native warning dialogs intact. On upstream updates compare shortcut eligibility, Settings widget grouping, construction state formatting, resource IDs and the building frame convention.
 
 ### Town selector and dashboard (Slice 73)
 

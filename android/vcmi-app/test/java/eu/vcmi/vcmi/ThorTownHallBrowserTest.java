@@ -8,6 +8,61 @@ import static org.junit.Assert.assertTrue;
 
 public class ThorTownHallBrowserTest
 {
+    @Test
+    public void constructionChecksAmountsIdentityAndRevision()
+    {
+        int[] values = {1, 3, 2, 1, 6, 2300, 0, 8, 50000, 2500, 5};
+        String[] names = {"Gold", "Wood", "More gold needed", "Income"};
+        ThorConstruction panel = ThorConstruction.copyOf(10, values, names);
+        values[5] = 9999;
+        assertEquals(-200, panel.left(0, 0));
+        assertEquals(3, panel.left(0, 1));
+        assertEquals("200 Gold", panel.shortage(0));
+        assertTrue(panel.matches(10, ThorContextIds.TOWN_HALL, state(0, 1)));
+        assertFalse(panel.matches(11, ThorContextIds.TOWN_HALL, state(0, 1)));
+        assertFalse(panel.matches(10, ThorContextIds.TOWN_HALL, state(1, 1)));
+        assertTrue(panel.references(ThorVisualAssetKey.forBuilding(3, 50000)));
+        assertFalse(panel.references(ThorVisualAssetKey.forBuilding(4, 50000)));
+        assertFalse(panel.references(ThorVisualAssetKey.forService(3, 0)));
+        assertTrue(panel.references(ThorVisualAssetKey.forResource(6)));
+        assertFalse(panel.references(ThorVisualAssetKey.forResource(1)));
+        values[6] = 6;
+        assertTrue(ThorConstruction.copyOf(10, values, names) == null);
+        values[2] = 17;
+        assertTrue(ThorConstruction.copyOf(10, values, names) == null);
+    }
+
+    @Test
+    public void nativeReviewReturnsToCorrectPageAndShortRostersUseDrawnBounds()
+    {
+        ThorBrowserState rows = state(0, 8);
+        rows.flags[6] |= 2;
+        ThorTownHallBrowser hall = new ThorTownHallBrowser();
+        hall.update(ThorContextIds.TOWN_HALL, 8, 1, rows);
+        assertEquals(1, hall.page());
+        assertTrue(hall.isSelectedAt(1));
+        assertTrue(hall.canBuildSelected());
+        assertTrue(hall.previousPage());
+        assertFalse(hall.canBuildSelected());
+        for (int count = 1; count <= 6; count++)
+            for (int i = 0; i < Math.min(5, count); i++)
+            {
+                int control = ThorBrowserState.CONTROL_FIRST_ROW + i;
+                float[] bounds = ThorBrowserState.rowBounds(ThorContextIds.TOWN_HALL, control, 540, 620, count);
+                assertTrue(bounds[3] < .697f * 620);
+                assertEquals(control, ThorBrowserState.controlAt(ThorContextIds.TOWN_HALL, 270, bounds[3] - 1, 540, 620, count));
+            }
+    }
+
+    @Test
+    public void menuRequiresAnUntargetedCommand()
+    {
+        int menu = ThorExtendedCommands.GAME_MENU;
+        assertTrue(ThorExtendedCommands.copyOf(1, new int[]{menu}, new int[0]).allows(menu));
+        assertTrue(ThorExtendedCommands.encode(1, menu, -1) != null);
+        assertTrue(ThorExtendedCommands.encode(1, menu, 0) == null);
+    }
+
     private ThorBrowserState state(final int start, final int count)
     {
         final int[] targets = new int[count];

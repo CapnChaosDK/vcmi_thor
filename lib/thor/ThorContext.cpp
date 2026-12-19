@@ -4,6 +4,20 @@
 
 #include <utility>
 
+bool ThorConstruction::valid() const
+{
+	if(faction < 0 || resources.empty() || resources.size() > 16 || rows.empty() || rows.size() > THOR_MAX_TOWN_HALL_BUILDINGS)
+		return false;
+	for(const auto & resource : resources)
+		if(resource.id < 0 || resource.have < 0 || resource.name.empty() || resource.name.size() > 64)
+			return false;
+	for(const auto & row : rows)
+		if(row.building < 0 || row.reason.size() > 384 || row.description.size() > 384
+			|| row.costs.size() != resources.size() || std::any_of(row.costs.begin(), row.costs.end(), [](int cost) { return cost < 0; }))
+			return false;
+	return true;
+}
+
 namespace
 {
 	bool sameSemanticState(const ThorContextRecord & lhs, const ThorContextRecord & rhs)
@@ -30,6 +44,7 @@ namespace
 			&& lhs.campaignSelectionRevision == rhs.campaignSelectionRevision
 			&& lhs.browserPage == rhs.browserPage
 			&& lhs.browserPageCount == rhs.browserPageCount
+			&& lhs.construction == rhs.construction
 			&& lhs.browserEntries == rhs.browserEntries
 			&& lhs.encounterSelection == rhs.encounterSelection
 			&& lhs.browserNativeKeys == rhs.browserNativeKeys
@@ -89,11 +104,12 @@ namespace
 			context.extendedCommands = {};
 		if(context.contextId == ThorContextIds::ADVENTURE_MAP)
 		{
-			std::erase_if(context.extendedCommands.enabled, [](int command) { return command != ThorExtended::ADVENTURE_SPELLBOOK && command != ThorExtended::ENTER_TOWN; });
+			std::erase_if(context.extendedCommands.enabled, [](int command) { return command != ThorExtended::ADVENTURE_SPELLBOOK && command != ThorExtended::ENTER_TOWN && command != ThorExtended::GAME_MENU; });
 			context.extendedCommands.active.clear();
 		}
 		else
 		{
+			std::erase(context.extendedCommands.active, ThorExtended::GAME_MENU);
 			std::erase(context.extendedCommands.enabled, ThorExtended::ENTER_TOWN);
 			std::erase(context.extendedCommands.active, ThorExtended::ENTER_TOWN);
 			std::erase(context.extendedCommands.enabled, ThorExtended::ADVENTURE_SPELLBOOK);
@@ -385,6 +401,17 @@ namespace
 					break;
 				}
 			}
+		}
+		if(context.construction)
+		{
+			const auto & panel = *context.construction;
+			const bool hall = context.contextId == ThorContextIds::TOWN_HALL
+				&& std::equal(panel.rows.begin(), panel.rows.end(), context.browserEntries.begin(), context.browserEntries.end(),
+					[](const auto & row, const auto & entry) { return row.building == entry.target; });
+			const bool review = context.contextId == ThorContextIds::BUILD_CONFIRMATION
+				&& panel.rows.size() == 1 && panel.rows.front().building == context.windowSubjectId;
+			if((!hall && !review) || !panel.valid())
+				context.construction.reset();
 		}
 		if(context.heroMeetingArmies)
 		{

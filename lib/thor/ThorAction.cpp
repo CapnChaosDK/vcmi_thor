@@ -739,7 +739,7 @@ ThorActionValidation validateThorActionRequest(const ThorActionRequest & request
 				return town.selected && town.id == request.targetId;
 			}) ? ThorActionValidation::VALID : ThorActionValidation::INVALID_TARGET;
 		}
-		if(request.commandId == ThorExtended::ADVENTURE_SPELLBOOK)
+		if(request.commandId == ThorExtended::ADVENTURE_SPELLBOOK || (request.commandId == ThorExtended::GAME_MENU && context.contextId != ThorContextIds::BATTLE))
 		{
 			if(context.contextId != ThorContextIds::ADVENTURE_MAP) return ThorActionValidation::WRONG_CONTEXT;
 			return context.extendedCommands.allows(request.commandId) ? ThorActionValidation::VALID : ThorActionValidation::UNAVAILABLE;

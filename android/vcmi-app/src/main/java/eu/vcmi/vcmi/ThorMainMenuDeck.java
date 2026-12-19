@@ -13,7 +13,7 @@ final class ThorMainMenuDeck
 {
     private final ThorMainMenuGesture gesture = new ThorMainMenuGesture();
 
-    void draw(final Canvas canvas, final Paint paint, final Context context, final String contextId,
+    void draw(final Canvas canvas, final Paint paint, ThorSkin skin, final Context context, final String contextId,
               final String title, final String status, final long enabledActionMask, final long activeActionMask,
               final RectF frame, final float dividerY, final float density)
     {
@@ -24,7 +24,7 @@ final class ThorMainMenuDeck
         ThorDeckDrawing.drawFittedText(canvas, paint, title, frame.centerX(), frame.top + frame.height() * 0.16f,
                 frame.width() * 0.78f, Math.min(42f * density, frame.height() * 0.09f));
         paint.setFakeBoldText(false);
-        paint.setColor(PARCHMENT_DARK);
+        paint.setColor(PARCHMENT);
         ThorDeckDrawing.drawFittedText(canvas, paint, status, frame.centerX(), frame.top + frame.height() * 0.27f,
                 frame.width() * 0.78f, Math.min(27f * density, frame.height() * 0.055f));
 
@@ -35,10 +35,10 @@ final class ThorMainMenuDeck
                     frame.width(), frame.height(), dividerY - frame.top);
             final RectF button = new RectF(frame.left + bounds[0], frame.top + bounds[1],
                     frame.left + bounds[2], frame.top + bounds[3]);
-            ThorDeckDrawing.drawChoiceButton(canvas, paint, button,
+            skin.button(canvas, button,
                     context.getString(ThorMainMenuState.labelForControl(contextId, control)),
                     ThorLobbyScenarioState.isActionEnabled(enabledActionMask, actionId), ThorContextIds.HIGH_SCORES.equals(contextId)
-                            && (activeActionMask & ThorActionIds.maskFor(actionId)) != 0, density);
+                            && (activeActionMask & ThorActionIds.maskFor(actionId)) != 0, 0, false);
         }
     }
 

@@ -59,6 +59,7 @@ Status values: `planned`, `proposed`, `approved`, `in progress`, `awaiting CI`, 
 
 ## Current state
 
+- The user accepted [Slice 74](#slice-74-acceptance) on the official AYN Thor build. [PR #75](https://github.com/CapnChaosDK/vcmi_thor/pull/75) delivers graphical construction and direct game menu access.
 - The user accepted [Slice 73](#slice-73-acceptance) on the official AYN Thor build. [PR #74](https://github.com/CapnChaosDK/vcmi_thor/pull/74) carries the accepted tree, including the Adventure and Battle work from PRs #72 and #73. Slice 72 was accepted separately and is included in this candidate.
 
 - The candidate companion moved to
@@ -3615,7 +3616,7 @@ GitHub digest, and the APK matched receipt SHA-256
 - Map first opens a five-card Town selector with a direct Map return. Full deck keeps its tabs. Cards show faction, construction count, town art and local hero portraits. Selecting centres a town. Only the selected card enables the separate Enter Town target.
 - Town opens on Services, saving a tab change. Income, construction, seven player resources and both army previews accompany the seven service tiles. Army retains validated transfers. Previous, Next and Back follow the native window stack.
 - Battle results use the singular translated creature name for one casualty in illustrated and text results. Larger counts retain the plural.
-- [Architecture and graphical principles](docs/AYN_THOR_DISCOVERY.md#graphical-companion-principles) cover the native owner, asset budget and fallback. The [candidate checklist](CI/thor-validation-plan.json) covers the complete journey and remaining result checks.
+- [Architecture and graphical principles](docs/AYN_THOR_DISCOVERY.md#graphical-companion-principles) cover the native owner, asset budget and fallback. The [candidate checklist](docs/validation/thor-town-dashboard-validation-plan.json) covers the complete journey and remaining result checks.
 - Review caught and corrected a stale hero portrait reference in Town and reserved the Enter target across selection changes. Thor-Dev passed 201 native and 213 Android tests. The verified local ARM64 debug-signed APK SHA-256 was `4387bd4abad4f45149848757fc50f65653450907e25df5c49322f1af17e2dc3c`. The UI follow-up below supersedes this build.
 
 ### Slice 73 UI follow-up and launcher investigation
@@ -3624,7 +3625,7 @@ GitHub digest, and the APK matched receipt SHA-256
 - Short rosters now expand in both layouts. The native adapters provide the translated town name and count-specific creature name. The dashboard identifies the garrison hero separately from the army. Recruitment and construction headings clear the divider and Haptics.
 - Thor-Dev passed 201 native and 214 Android tests. On the Thor the installed local ARM64 APK matched `596dc0e2aafdad54babe1a1c7c236fb6e62d098072e78d741f8239dc18420411`. The copied Reclamation save showed two expanded cards, Richmond with 1 Skeleton, 15 Goblins and 9 Wolf Riders, a readable Town Hall confirmation and Agoura recruitment. Recruiting both stacks left 20,900 gold and troops without a garrison hero. The save checksum was unchanged.
 - The first candidate ANR trace showed a second launcher waiting in Qt startup after mismatched ADB intents. Two [matching launcher resumes](docs/AYN_THOR_BUILD_PLAYBOOK.md#ayn-thor-installation-and-smoke-check) and Recents retained the same SDL activity and process on the local build. Army returned to Services. The Android launch mode is unchanged. The mixed-intent path remains a known risk.
-- Review covered shared drawing and touch bounds, stable paging, cancellation and header spacing. The [replacement checklist](CI/thor-validation-plan.json) retains the wider device checks, including paging beyond five towns.
+- Review covered shared drawing and touch bounds, stable paging, cancellation and header spacing. The [replacement checklist](docs/validation/thor-town-dashboard-validation-plan.json) retains the wider device checks, including paging beyond five towns.
 
 ### Slice 73 acceptance
 
@@ -3633,3 +3634,21 @@ GitHub digest, and the APK matched receipt SHA-256
 - On the Reclamation save, both layouts showed expanded cards with each faction listed once. Selection, drag cancellation, entering and switching towns, moving one Skeleton and returning it, construction cancellation and recruitment worked. Recruiting 9 Wolf Riders and 15 Goblins left 20,900 gold. Both dialog headers cleared the divider. The save checksum was unchanged after reloading.
 - Two matching launcher resumes and one Recents resume retained the same process, task and SDL activity. Army reopened on Services. Adventure retained 4× zoom. Testing ended on Full deck at the original 2× zoom.
 - Acceptance covers the observed journey. Six-town paging, missing artwork and physical controller input were not verified on this APK. The mixed-intent launcher risk remains. No new battle-result device pass is claimed.
+
+## Slice 74 — Town Hall construction and game menu
+
+- Select a building to inspect artwork, costs, native requirements and shortages. Review compares balances before and after purchase. Cancel restores the reviewed building on its page. Only the native Build callback spends resources.
+- Menu opens session controls from both Adventure layouts and eligible manual battle turns. Load, Save, Restart, Main Menu and Quit use the upper widgets and warning dialogs. Settings leads to categories and preferences.
+- [Graphical principles and integration](docs/AYN_THOR_DISCOVERY.md#graphical-companion-principles) describe the boundaries. The [candidate checklist](CI/thor-validation-plan.json) covers the complete journey.
+- Local validation on the Slice 73 product plus the Slice 74 changes passed 203 focused native and 217 Android tests. The final USB-installed ARM64 debug APK matched SHA-256 `13003b91684aedd8491c599a5b5865ba9c5ab09f9bf74a4f3aa0498303a57f16` in `is.xyz.vcmi.thor.local`. Thor-Dev used the pinned submodules and its local Gradle workaround.
+- On the copied Reclamation save, Richmond's Mage Guild Level 3 review survived drag cancellation and restored page two on Cancel. Build left 21,400 gold, 26 wood, 15 ore, 5 mercury, 5 sulfur, 5 crystal and 13 gems as previewed. Returning to the Hall showed the construction limit and disabled Review. Earlier iterations exposed a duplicated town header and an unclear limit message. Both were corrected and rechecked.
+- The device walkthrough covered Menu in both layouts, settings navigation, declining Restart, Main Menu and Quit, and confirming Quit in the disposable local session. The local process exited and the copied save checksum was unchanged. Battle Menu, physical controls, guest restrictions, missing art, large modded resource sets and display interruption still need candidate checks.
+- Completeness and release review covered the owner and revision checks, matching browser rows, bounded artwork and fallback, separate review and purchase targets, cancellation, navigation, settings callbacks and tests.
+
+### Slice 74 acceptance
+
+- **Closed with user acceptance** on official candidate `1bea253ec2440d623ee7bfd80a257604f4a05b97`. [Thor CI run 50502065465](https://github.com/CapnChaosDK/vcmi_thor/actions/runs/50502065465) passed preflight, native regressions, Android tests and ARM64 packaging.
+- The artifact ZIP matched GitHub SHA-256 `acc4468f0841baa42455589cb4255eedde7785e9f7f5c13a2a710f772c15a44e`. The downloaded and USB-installed `is.xyz.vcmi.thor` APK matched the checksum file, receipt and validation plan at SHA-256 `eb1e8af1c76c60b0d27ed710af84ef6f42d71129625054071dc8b0374b66b1fd`.
+- On Reclamation, Richmond's Hall showed the Marketplace prerequisite and kept Review disabled for the Freelancers' Guild. Dragging off Build and cancelling restored Mage Guild Level 3 on page two. Rapid Build taps spent the previewed amounts once. All seven balances matched, including 21,400 gold. The Hall displayed the daily limit and blocked another purchase.
+- Both Adventure layouts opened the game menu. Settings navigation and declining Restart, Main Menu and Quit preserved the session. Confirming Quit exited to Android. The pre-update backup and test save retained their checksums.
+- Acceptance covers the observed journey. Battle Menu, physical controls, guest restrictions, missing artwork, large modded resource sets and display interruption were not verified on this APK.

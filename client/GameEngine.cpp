@@ -264,6 +264,7 @@ void GameEngine::updateFrame()
 				executed = lobby->executeThorPlayerCommand(*request);
 		}
 		else if(request->commandVersion != 0 && (request->commandId == ThorExtended::ADVENTURE_SPELLBOOK
+			|| (request->commandId == ThorExtended::GAME_MENU && context.contextId == ThorContextIds::ADVENTURE_MAP)
 			|| request->commandId == ThorExtended::ENTER_TOWN))
 		{
 			if(adventureInt) executed = adventureInt->executeThorAdventureEntry(*request);

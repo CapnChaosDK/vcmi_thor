@@ -40,6 +40,7 @@ final class ThorSecondScreenController implements DisplayManager.DisplayListener
     private ThorExtendedCommands commands = ThorExtendedCommands.EMPTY;
     private ThorHeroRoster heroes = ThorHeroRoster.EMPTY;
     private ThorTownRoster towns = ThorTownRoster.EMPTY;
+    private ThorConstruction construction;
     private ThorBrowserState browser = ThorBrowserState.EMPTY;
     private ThorHeroMeetingArmies heroMeetingArmies = ThorHeroMeetingArmies.EMPTY;
     private ThorHeroManagement heroManagement = ThorHeroManagement.EMPTY;
@@ -179,6 +180,7 @@ final class ThorSecondScreenController implements DisplayManager.DisplayListener
         }
         heroes = ThorHeroRoster.EMPTY;
         towns = ThorTownRoster.EMPTY;
+        construction = null;
         browser = ThorBrowserState.EMPTY;
         recruitment = ThorRecruitmentState.EMPTY;
         heroMeetingArmies = ThorHeroMeetingArmies.EMPTY;
@@ -310,6 +312,13 @@ final class ThorSecondScreenController implements DisplayManager.DisplayListener
             presentation.updateAdventureMap(adventureMap, adventureMapBitmap);
     }
 
+    void publishConstruction(ThorConstruction panel)
+    {
+        if (!panel.matches(contextRevision, contextId, browser)) return;
+        construction = panel;
+        if (presentation != null) presentation.updateConstruction(panel);
+    }
+
     void publishBrowser(final long revision, final int page, final int pageCount,
                         final int[] targets, final String[] labels, final int[] flags)
     {
@@ -411,6 +420,8 @@ final class ThorSecondScreenController implements DisplayManager.DisplayListener
 
     private boolean referencesVisualAsset(final long revision, final long key)
     {
+        if (revision == contextRevision && construction != null && construction.matches(revision, contextId, browser)
+                && construction.references(key)) return true;
         if (revision == contextRevision && ThorContextIds.BATTLE_RESULT.equals(contextId)
                 && browser.referencesCasualty(key)) return true;
         if (revision == contextRevision && revision == spellbook.revision
@@ -527,6 +538,7 @@ final class ThorSecondScreenController implements DisplayManager.DisplayListener
             newPresentation.updateAdventureMap(adventureMapRevision == contextRevision ? adventureMap : ThorAdventureMap.EMPTY,
                     adventureMapRevision == contextRevision ? adventureMapBitmap : null);
             newPresentation.updateBrowser(browser);
+            newPresentation.updateConstruction(construction);
             newPresentation.updateRecruitment(recruitment);
             newPresentation.updateHeroMeetingArmies(heroMeetingArmies);
             newPresentation.updateHeroMeetingArtifacts(heroMeetingArtifactCache.snapshot());

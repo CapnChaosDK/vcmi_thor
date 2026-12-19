@@ -20,7 +20,8 @@ final class ThorTownHallBrowser
             reset();
             return;
         }
-        if (!contextId.equals(context) || revision != newRevision || session != newSession)
+        boolean changed = !contextId.equals(context) || revision != newRevision || session != newSession;
+        if (changed)
         {
             page = 0;
             selectedTarget = ThorActionIds.NO_TARGET;
@@ -29,6 +30,14 @@ final class ThorTownHallBrowser
         revision = newRevision;
         session = newSession;
         rows = newRows;
+        if (changed)
+            for (int i = 0; i < rows.rowCount(); i++)
+                if (rows.selected(i))
+                {
+                    page = i / PAGE_SIZE;
+                    selectedTarget = rows.targets[i];
+                    break;
+                }
         page = rows.pageCount == 0 ? 0 : Math.min(page, rows.pageCount - 1);
         if (selectedTarget != ThorActionIds.NO_TARGET && rowForTarget(selectedTarget) < 0)
             selectedTarget = ThorActionIds.NO_TARGET;

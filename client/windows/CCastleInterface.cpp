@@ -82,6 +82,7 @@ namespace
 #include "../../lib/CAndroidVMHelper.h"
 #include "../../lib/thor/ThorContext.h"
 #include "../thor/ThorWindowPublisher.h"
+#include "../thor/ThorVisualAssetPublisher.h"
 
 namespace
 {
@@ -2298,7 +2299,49 @@ CHallInterface::CHallInterface(const CGTownInstance * Town):
 	}
 }
 
+static std::string constructionStateText(const CGTownInstance * town, const CBuilding * building, EBuildingState state);
+
 #if defined(VCMI_ANDROID) && defined(TARGET_AYN_THOR)
+static ThorConstruction thorConstruction(const CGTownInstance * town)
+{
+	ThorConstruction panel;
+	panel.faction = town->getFactionID().getNum();
+	const auto resources = GAME->interface()->cb->getResourceAmount();
+	for(GameResID id : LIBRARY->resourceTypeHandler->getAllObjects())
+	{
+		if(panel.resources.size() == 16)
+			return {};
+		panel.resources.push_back({id.getNum(), resources[id], thorBoundedText(id.toResource()->getNameTranslated(), 64)});
+	}
+	// Match the dashboard, retaining installed resources after the standard seven.
+	const std::array<GameResID, 7> order{EGameResID::GOLD, EGameResID::WOOD, EGameResID::ORE,
+		EGameResID::MERCURY, EGameResID::SULFUR, EGameResID::CRYSTAL, EGameResID::GEMS};
+	std::stable_sort(panel.resources.begin(), panel.resources.end(), [&](const auto & left, const auto & right)
+	{
+		return std::find(order.begin(), order.end(), GameResID(left.id)) < std::find(order.begin(), order.end(), GameResID(right.id));
+	});
+	return panel;
+}
+
+static void appendThorBuilding(ThorConstruction & panel, const CGTownInstance * town, const CBuilding * building, EBuildingState state)
+{
+	auto & row = panel.rows.emplace_back();
+	row.building = building->bid.getNum();
+	row.reason = thorBoundedText(constructionStateText(town, building, state), 384);
+	row.description = thorBoundedText(building->getDescriptionTranslated(), 384);
+	for(const auto & resource : panel.resources)
+		row.costs.push_back(building->resources[GameResID(resource.id)]);
+}
+
+static void publishConstructionPanel(CAndroidVMHelper & bridge, const ThorContextRecord & context)
+{
+	if(context.construction)
+	{
+		bridge.publishThorConstruction(context.revision, *context.construction);
+		publishThorVisualAssets(context);
+	}
+}
+
 void CHallInterface::activate()
 {
 	if(isActive())
@@ -2327,6 +2370,9 @@ void CHallInterface::updateThorContext()
 	context.title = GAME->translator().translate(town->getNameTextID());
 	context.actionSubjectId = town->id.getNum();
 	context.browserPage = 0;
+	const auto limit = GAME->interface()->cb->getSettings().getInteger(EGameSettings::TOWNS_BUILDINGS_PER_TURN_CAP);
+	context.status = town->built >= limit ? "limit" : std::to_string(town->built) + "/" + std::to_string(limit);
+	context.construction = thorConstruction(town);
 	const bool supportedChoiceCount = choices.size() <= THOR_MAX_TOWN_HALL_BUILDINGS;
 	context.browserPageCount = supportedChoiceCount ? static_cast<int>((choices.size()
 		+ THOR_TOWN_HALL_PAGE_SIZE - 1) / THOR_TOWN_HALL_PAGE_SIZE) : 0;
@@ -2340,6 +2386,7 @@ void CHallInterface::updateThorContext()
 				continue;
 			const auto buildingId = building->bid.getNum();
 			const auto state = GAME->interface()->cb->canBuildStructure(town, building->bid);
+			appendThorBuilding(*context.construction, town, building, state);
 			const bool built = town->hasBuilt(building->bid);
 			std::string label = building->getNameTranslated();
 			std::string cost;
@@ -2355,7 +2402,7 @@ void CHallInterface::updateThorContext()
 			if(!cost.empty())
 				label += "\n" + cost;
 			const bool enabled = locallyBuildable && state == EBuildingState::ALLOWED;
-			context.browserEntries.push_back({buildingId, std::move(label), enabled, false, built});
+			context.browserEntries.push_back({buildingId, std::move(label), enabled, buildingId == thorReviewedBuilding, built});
 			context.browserNativeKeys.push_back(std::to_string(buildingId));
 			if(enabled)
 				context.enabledActionMask |= thorActionMask(ThorAction::TOWN_HALL_BUILD);
@@ -2366,6 +2413,7 @@ void CHallInterface::updateThorContext()
 	bridge.publishThorContext(context.revision, context.contextId, context.title, context.status);
 	bridge.publishThorActionState(context.revision, context.enabledActionMask, context.activeActionMask);
 	bridge.publishThorBrowser(context.revision, context.browserPage, context.browserPageCount, context.browserEntries);
+	publishConstructionPanel(bridge, context);
 }
 
 bool CHallInterface::matchesThorContext(const ThorContextRecord & context) const
@@ -2399,6 +2447,7 @@ bool CHallInterface::executeThorAction(const ThorActionRequest & request)
 	const auto state = GAME->interface()->cb->canBuildStructure(town, (*found)->bid);
 	if(state != EBuildingState::ALLOWED)
 		return false;
+	thorReviewedBuilding = request.targetId;
 	ENGINE->windows().createAndPushWindow<CBuildWindow>(town, *found, state, 0);
 	return true;
 }
@@ -2514,6 +2563,8 @@ void CBuildWindow::updateThorContext()
 	}
 	const bool localOwner = GAME->interface()->playerID == town->tempOwner && GAME->interface()->makingTurn;
 	const auto buildState = GAME->interface()->cb->canBuildStructure(town, building->bid);
+	context.construction = thorConstruction(town);
+	appendThorBuilding(*context.construction, town, building, buildState);
 	const bool buildable = buildState == EBuildingState::ALLOWED;
 	context.details[2] = getTextForState(buildState);
 	if(buy)
@@ -2528,6 +2579,7 @@ void CBuildWindow::updateThorContext()
 	CAndroidVMHelper bridge;
 	bridge.publishThorContext(context.revision, context.contextId, context.title, context.status, context.details);
 	bridge.publishThorActionState(context.revision, context.enabledActionMask, context.activeActionMask);
+	publishConstructionPanel(bridge, context);
 }
 
 bool CBuildWindow::matchesThorContext(const ThorContextRecord & context) const
@@ -2566,6 +2618,11 @@ void CBuildWindow::buyFunc()
 }
 
 std::string CBuildWindow::getTextForState(EBuildingState state)
+{
+	return constructionStateText(town, building, state);
+}
+
+static std::string constructionStateText(const CGTownInstance * town, const CBuilding * building, EBuildingState state)
 {
 	MetaString ret;
 	if(state < EBuildingState::ALLOWED)

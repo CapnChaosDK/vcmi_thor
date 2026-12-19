@@ -232,6 +232,16 @@ final class ThorSecondScreenPresentation extends Presentation
         }
     }
 
+    void updateConstruction(ThorConstruction panel)
+    {
+        if (foundationView != null && panel != null
+                && panel.matches(foundationView.revision, foundationView.contextId, foundationView.browser))
+        {
+            foundationView.construction = panel;
+            foundationView.invalidate();
+        }
+    }
+
     void updateBrowser(final ThorBrowserState browser)
     {
         if (foundationView != null)
@@ -340,6 +350,7 @@ final class ThorSecondScreenPresentation extends Presentation
         private final ThorTavernDeck tavernDeck = new ThorTavernDeck();
         private ThorExtendedCommands adventureCommands = ThorExtendedCommands.EMPTY;
         private boolean spellbookEntryTouch;
+        private final ThorControlGesture gameMenuGesture = new ThorControlGesture(0);
         private final ThorControlGesture spellbookEntryGesture = new ThorControlGesture(0);
         private final ThorSpellbookDeck spellbookDeck = new ThorSpellbookDeck();
         private final ThorReferenceDeck referenceDeck = new ThorReferenceDeck();
@@ -351,6 +362,8 @@ final class ThorSecondScreenPresentation extends Presentation
         private long activeActionMask;
         private ThorHeroRoster heroes = ThorHeroRoster.EMPTY;
         private ThorTownRoster towns = ThorTownRoster.EMPTY;
+        private final ThorConstructionDeck constructionDeck = new ThorConstructionDeck(getContext(), this::drawVisualAsset);
+        private ThorConstruction construction;
         private ThorBrowserState browser = ThorBrowserState.EMPTY;
         private ThorRecruitmentState recruitment = ThorRecruitmentState.EMPTY;
         private ThorTownManagement townManagement = ThorTownManagement.EMPTY;
@@ -447,6 +460,7 @@ final class ThorSecondScreenPresentation extends Presentation
             serviceDeck.cancel();
             referenceDeck.cancel();
             spellbookDeck.cancel();
+            gameMenuGesture.cancel();
             spellbookEntryGesture.cancel();
             heroMeeting.cancel();
             heroManagement.cancel();
@@ -465,6 +479,7 @@ final class ThorSecondScreenPresentation extends Presentation
             serviceDeck.reset();
             referenceDeck.reset();
             spellbookDeck.reset();
+            gameMenuGesture.cancel();
             spellbookEntryGesture.cancel();
             adventureCommands = ThorExtendedCommands.EMPTY;
             playerSetup.withdraw(false);
@@ -506,6 +521,7 @@ final class ThorSecondScreenPresentation extends Presentation
                 }
                 battleDeck.reset();
                 adventureCommands = ThorExtendedCommands.EMPTY;
+                gameMenuGesture.cancel();
                 spellbookEntryGesture.cancel();
                 if (contextId.equals(this.contextId)) spellbookDeck.withdraw();
                 else spellbookDeck.reset();
@@ -546,6 +562,7 @@ final class ThorSecondScreenPresentation extends Presentation
                 heroes = ThorHeroRoster.EMPTY;
                 towns = ThorTownRoster.EMPTY;
                 townManagement = ThorTownManagement.EMPTY;
+                construction = null;
                 browser = ThorBrowserState.EMPTY;
                 pendingDialogRevision = 0;
                 recruitment = ThorRecruitmentState.EMPTY;
@@ -1010,8 +1027,9 @@ final class ThorSecondScreenPresentation extends Presentation
             }
             if (isMapFirst())
             {
+                drawGameMenu(canvas);
                 drawDashboard(canvas, frame, density);
-                skin.button(canvas, mapFirstToggleBounds(), getContext().getString(R.string.thor_map_full_deck),
+                skin.button(canvas, mapModeBounds(), getContext().getString(R.string.thor_map_full_deck),
                         true, false, 0, false);
                 drawAdventureMap(canvas, density);
                 return;
@@ -1042,7 +1060,7 @@ final class ThorSecondScreenPresentation extends Presentation
             }
             else if (battleDashboard)
             {
-                ThorBattleDashboard.draw(canvas, paint, getContext(), frame, hapticsToggleBounds(), bevel,
+                ThorBattleDashboard.draw(canvas, paint, getContext(), frame, headerButtonBounds(), bevel,
                         contextId, title, status, detailLines, battleDeck.panel, this::drawVisualAsset);
             }
             else if (browserContext)
@@ -1066,7 +1084,7 @@ final class ThorSecondScreenPresentation extends Presentation
             }
             else if (ThorMainMenuState.choiceCount(contextId) > 0)
             {
-                mainMenu.draw(canvas, paint, getContext(), contextId, title, status,
+                mainMenu.draw(canvas, paint, skin, getContext(), contextId, title, status,
                         enabledActionMask, activeActionMask, frame, dividerY, density);
             }
             else if (ThorContextIds.HERO_WINDOW.equals(contextId))
@@ -1111,7 +1129,7 @@ final class ThorSecondScreenPresentation extends Presentation
                 {
                     final float titleLeft = portraitDrawn ? portraitTextLeft : frame.left + bevel * 3f;
                     final float titleRight = Math.min(frame.right - bevel * 3f,
-                            hapticsToggleBounds().left - bevel);
+                            headerButtonBounds().left - bevel);
                     drawFittedText(canvas, title, (titleLeft + titleRight) * 0.5f, titleY,
                             Math.max(0f, titleRight - titleLeft), Math.min(42f * density, contentHeight * 0.09f));
                 }
@@ -1168,8 +1186,25 @@ final class ThorSecondScreenPresentation extends Presentation
             }
             else if (spellbookEntryTouch && !(ThorContextIds.ADVENTURE_MAP.equals(contextId) && adventureTab == 0))
             {
+                gameMenuGesture.cancel();
                 spellbookEntryGesture.cancel();
                 if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) spellbookEntryTouch = false;
+                return true;
+            }
+            if (hasGameMenu()
+                    && (gameMenuGesture.isActive() || action == MotionEvent.ACTION_DOWN
+                            && gameMenuBounds().contains(event.getX(), event.getY())))
+            {
+                boolean enabled = adventureCommands.allows(ThorExtendedCommands.GAME_MENU);
+                if (action == MotionEvent.ACTION_DOWN)
+                    gameMenuGesture.begin(contextId, 1, revision, presentationSessionId, event.getPointerId(0), enabled);
+                else if (event.getPointerCount() != 1 || action == MotionEvent.ACTION_CANCEL
+                        || !gameMenuBounds().contains(event.getX(), event.getY()))
+                    gameMenuGesture.cancel();
+                else if (action == MotionEvent.ACTION_UP && gameMenuGesture.finish(contextId, 1, 1,
+                        event.getPointerId(0), revision, presentationSessionId, enabled,
+                        sessionValidity != null && sessionValidity.isCurrent(presentationSessionId)))
+                    NativeMethods.submitThorCommand(revision, ThorExtendedCommands.GAME_MENU);
                 return true;
             }
             if (action == MotionEvent.ACTION_DOWN
@@ -1181,6 +1216,7 @@ final class ThorSecondScreenPresentation extends Presentation
                 serviceDeck.cancel();
                 referenceDeck.cancel();
                 spellbookDeck.cancel();
+                gameMenuGesture.cancel();
                 spellbookEntryGesture.cancel();
                 mapGesture.cancel();
                 inspectedCluster = -1;
@@ -1394,6 +1430,32 @@ final class ThorSecondScreenPresentation extends Presentation
 
         private RectF hapticsToggleBounds()
         {
+            RectF bounds = headerButtonBounds();
+            if (hasGameMenu())
+                bounds.left = bounds.centerX() + adventureBevel() * .5f;
+            return bounds;
+        }
+
+        private boolean hasGameMenu()
+        {
+            return ThorContextIds.ADVENTURE_MAP.equals(contextId) || ThorContextIds.BATTLE.equals(contextId);
+        }
+
+        private RectF gameMenuBounds()
+        {
+            RectF bounds = isMapFirst() ? mapFirstToggleBounds() : headerButtonBounds();
+            bounds.right = bounds.centerX() - adventureBevel() * .5f;
+            return bounds;
+        }
+
+        private void drawGameMenu(Canvas canvas)
+        {
+            skin.button(canvas, gameMenuBounds(), getContext().getString(R.string.thor_game_menu),
+                    adventureCommands.allows(ThorExtendedCommands.GAME_MENU), false, 0, false);
+        }
+
+        private RectF headerButtonBounds()
+        {
             final RectF frame = adventureFrame();
             final float density = getResources().getDisplayMetrics().density;
             final float bevel = adventureBevel();
@@ -1406,6 +1468,7 @@ final class ThorSecondScreenPresentation extends Presentation
 
         private void drawHapticsToggle(final Canvas canvas, final float density)
         {
+            if (hasGameMenu()) drawGameMenu(canvas);
             final RectF button = hapticsToggleBounds();
             if (ThorBattleControls.isBattle(contextId) || ThorContextIds.ADVENTURE_MAP.equals(contextId)
                     || ThorContextIds.TOWN_WINDOW.equals(contextId) || ThorContextIds.SPELLBOOK.equals(contextId) || ThorContextIds.BATTLE_RESULT.equals(contextId))
@@ -1441,6 +1504,7 @@ final class ThorSecondScreenPresentation extends Presentation
             serviceDeck.cancel();
             referenceDeck.cancel();
             spellbookDeck.cancel();
+            gameMenuGesture.cancel();
             spellbookEntryGesture.cancel();
             heroManagement.cancel();
             cancelLobbyScenarioTouch();
@@ -1466,6 +1530,7 @@ final class ThorSecondScreenPresentation extends Presentation
                 serviceDeck.cancel();
                 referenceDeck.cancel();
                 spellbookDeck.cancel();
+                gameMenuGesture.cancel();
                 spellbookEntryGesture.cancel();
                 heroMeeting.cancel();
                 heroManagement.cancel();
@@ -1487,7 +1552,7 @@ final class ThorSecondScreenPresentation extends Presentation
                     ? ThorBrowserState.kingdomBounds(control, frame.width(), frame.height())
                     : choice || ThorBrowserState.isDialog(contextId) ? ThorBrowserState.encounterBounds(control, frame.width(), frame.height(),
                             getResources().getDisplayMetrics().density, choice)
-                    : ThorBrowserState.boundsForControl(contextId, control, frame.width(), frame.height());
+                    : ThorBrowserState.rowBounds(contextId, control, frame.width(), frame.height(), browser.rowCount());
             return new RectF(frame.left + bounds[0], frame.top + bounds[1],
                     frame.left + bounds[2], frame.top + bounds[3]);
         }
@@ -1820,33 +1885,30 @@ final class ThorSecondScreenPresentation extends Presentation
             final float headingWidth = Math.max(0f, headingRight - headingLeft);
             drawFittedText(canvas, saving ? getContext().getString(R.string.thor_context_save_game)
                             : (campaign || settings) ? title : townHallContext
-                            ? getContext().getString(R.string.thor_town_hall_title)
+                            ? getContext().getString(R.string.thor_town_hall_title) + "  ·  " + title
                             : getContext().getString(R.string.thor_context_load_game),
                     headingCenter, frame.top + frame.height() * 0.065f, headingWidth,
                     Math.min(36f * density, frame.height() * 0.060f));
             paint.setFakeBoldText(false);
-            drawFittedText(canvas, getContext().getString(R.string.thor_browser_page,
-                            browser.pageCount == 0 ? 0 : (townHallContext ? townHall.page() : browser.page) + 1,
-                            browser.pageCount),
-                    headingCenter, frame.top + frame.height() * 0.115f, headingWidth,
-                    Math.min(26f * density, frame.height() * 0.04f));
+            String pageLabel = getContext().getString(R.string.thor_browser_page,
+                    browser.pageCount == 0 ? 0 : (townHallContext ? townHall.page() : browser.page) + 1, browser.pageCount);
+            if (townHallContext)
+                pageLabel += "   ·   " + ("limit".equals(status) ? getContext().getString(R.string.thor_hall_limit)
+                        : getContext().getString(R.string.thor_town_buildings) + " " + status);
+            drawFittedText(canvas, pageLabel, headingCenter, frame.top + frame.height() * 0.112f, headingWidth,
+                    Math.min(26f * density, frame.height() * (townHallContext ? .029f : .035f)));
             if (!campaign && !townHallContext && !settings)
             {
                 if (saving)
-                    drawEllipsizedText(canvas, saveFilename(), frame.centerX(), frame.top + frame.height() * 0.157f,
-                            frame.width() * 0.82f, Math.min(27f * density, frame.height() * 0.042f));
+                    drawEllipsizedText(canvas, saveFilename(), frame.centerX(), frame.top + frame.height() * 0.145f,
+                            frame.width() * 0.82f, Math.min(27f * density, frame.height() * 0.031f));
                 else
-                    drawFittedText(canvas, title, frame.centerX(), frame.top + frame.height() * 0.157f,
-                            frame.width() * 0.82f, Math.min(27f * density, frame.height() * 0.042f));
+                    drawFittedText(canvas, title, frame.centerX(), frame.top + frame.height() * 0.145f,
+                            frame.width() * 0.82f, Math.min(27f * density, frame.height() * 0.031f));
                 drawEllipsizedText(canvas, saving ? status + "   " + detailLines[3]
                                 : detailLines[0] + "   " + detailLines[1] + "   " + detailLines[3],
-                        frame.centerX(), frame.top + frame.height() * 0.19f,
-                        frame.width() * 0.84f, Math.min(22f * density, frame.height() * 0.035f));
-            }
-            else if (townHallContext)
-            {
-                drawFittedText(canvas, title, frame.centerX(), frame.top + frame.height() * 0.157f,
-                        frame.width() * 0.82f, Math.min(27f * density, frame.height() * 0.042f));
+                        frame.centerX(), frame.top + frame.height() * 0.177f,
+                        frame.width() * 0.84f, Math.min(22f * density, frame.height() * 0.029f));
             }
             if (saving)
                 drawLobbyScenarioButton(canvas, browserControlBounds(ThorBrowserState.CONTROL_EDIT_NAME, frame),
@@ -1854,6 +1916,8 @@ final class ThorSecondScreenPresentation extends Presentation
             if (visibleSaveBrowserEmpty())
                 drawFittedText(canvas, getContext().getString(saving ? R.string.thor_save_empty : R.string.thor_lobby_no_save), frame.centerX(),
                         frame.top + frame.height() * 0.4f, frame.width() * 0.8f, 28f * density);
+            if (townHallContext)
+                constructionDeck.hall(canvas, frame, construction, firstSelectedBuilding());
             final int first = townHallContext ? townHall.page() * ThorBrowserState.TOWN_HALL_PAGE_SIZE : 0;
             final int visibleCount = townHallContext
                     ? townHall.rowCount()
@@ -1868,11 +1932,8 @@ final class ThorSecondScreenPresentation extends Presentation
                     label = getContext().getString(R.string.thor_browser_unavailable);
                 if (townHallContext)
                 {
-                    drawTownHallRow(canvas, browserControlBounds(ThorBrowserState.CONTROL_FIRST_ROW + row, frame),
-                            label, getContext().getString(townHall.builtAt(row)
-                                    ? R.string.thor_town_hall_built : townHall.buildableAt(row)
-                                    ? R.string.thor_town_hall_buildable : R.string.thor_town_hall_unavailable),
-                            townHall.isSelectedAt(row), density);
+                    constructionDeck.card(canvas, browserControlBounds(ThorBrowserState.CONTROL_FIRST_ROW + row, frame),
+                            construction, index, label, townHall.builtAt(row), townHall.buildableAt(row), townHall.isSelectedAt(row));
                     continue;
                 }
                 else if (browser.completed(index))
@@ -1894,7 +1955,7 @@ final class ThorSecondScreenPresentation extends Presentation
                     getContext().getString(R.string.thor_browser_previous_page),
                     browserControlEnabled(ThorBrowserState.CONTROL_PREVIOUS), false, density);
             drawLobbyScenarioButton(canvas, browserControlBounds(ThorBrowserState.CONTROL_NEXT, frame),
-                    getContext().getString(R.string.thor_browser_next_page),
+                    getContext().getString(settings && "session".equals(status) ? R.string.thor_settings_title : R.string.thor_browser_next_page),
                     browserControlEnabled(ThorBrowserState.CONTROL_NEXT), false, density);
             if (!campaign && (!settings || ThorContextIds.SETTINGS_SELECTION.equals(contextId)))
                 drawLobbyScenarioButton(canvas, browserControlBounds(ThorBrowserState.CONTROL_PRIMARY, frame),
@@ -2097,32 +2158,11 @@ final class ThorSecondScreenPresentation extends Presentation
             }
         }
 
-        private void drawTownHallRow(final Canvas canvas, final RectF bounds, final String publishedLabel,
-                                     final String state, final boolean selected, final float density)
+        private int firstSelectedBuilding()
         {
-            final float radius = Math.max(4f * density, bounds.height() * 0.08f);
-            paint.setStyle(Paint.Style.FILL);
-            paint.setColor(selected ? Color.rgb(105, 81, 37) : STONE_DARK);
-            canvas.drawRoundRect(bounds, radius, radius, paint);
-            paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(selected ? Math.max(3f, radius * 0.28f) : Math.max(2f, radius * 0.18f));
-            paint.setColor(selected ? GOLD : STONE_LIGHT);
-            canvas.drawRoundRect(bounds, radius, radius, paint);
-            final int separator = publishedLabel.indexOf('\n');
-            final String name = separator < 0 ? publishedLabel : publishedLabel.substring(0, separator);
-            final String cost = separator < 0 ? "" : publishedLabel.substring(separator + 1);
-            paint.setStyle(Paint.Style.FILL);
-            paint.setTextAlign(Paint.Align.CENTER);
-            paint.setColor(TEXT);
-            paint.setFakeBoldText(true);
-            drawFittedText(canvas, name, bounds.centerX(), bounds.centerY() - bounds.height() * 0.17f,
-                    bounds.width() * 0.90f, Math.min(25f * density, bounds.height() * 0.29f));
-            paint.setFakeBoldText(false);
-            paint.setColor(selected || !state.equals(getContext().getString(R.string.thor_town_hall_unavailable))
-                    ? PARCHMENT : PARCHMENT_DARK);
-            final String details = cost.isEmpty() ? state : cost + "   ·   " + state;
-            drawFittedText(canvas, details, bounds.centerX(), bounds.centerY() + bounds.height() * 0.22f,
-                    bounds.width() * 0.90f, Math.min(19f * density, bounds.height() * 0.23f));
+            for (int i = 0; i < townHall.rowCount(); i++)
+                if (townHall.isSelectedAt(i)) return townHall.page() * ThorTownHallBrowser.PAGE_SIZE + i;
+            return -1;
         }
 
         private void drawLobbyScenarioDashboard(final Canvas canvas, final RectF frame, final float dividerY,
@@ -2275,6 +2315,17 @@ final class ThorSecondScreenPresentation extends Presentation
             paint.setTextAlign(Paint.Align.CENTER);
             paint.setFakeBoldText(true);
             paint.setColor(TEXT);
+            if (ThorContextIds.BUILD_CONFIRMATION.equals(contextId) && construction != null)
+            {
+                constructionDeck.review(canvas, frame, hapticsToggleBounds().bottom + bevel, title, detailLines[0], construction);
+                drawLobbyScenarioButton(canvas, buildConfirmationControlBounds(frame, dividerY, ThorBuildConfirmationState.CONTROL_BUY),
+                        getContext().getString(R.string.thor_hall_construct),
+                        pendingDialogRevision != revision && isActionEnabled(ThorActionIds.WINDOW_CONFIRM), false, density);
+                drawLobbyScenarioButton(canvas, buildConfirmationControlBounds(frame, dividerY, ThorBuildConfirmationState.CONTROL_CANCEL),
+                        getContext().getString(R.string.thor_split_cancel),
+                        pendingDialogRevision != revision && isActionEnabled(ThorActionIds.WINDOW_CLOSE), false, density);
+                return;
+            }
             final float headerTop = hapticsToggleBounds().bottom + bevel;
             final float headerHeight = dividerY - headerTop;
             drawFittedText(canvas, title, frame.centerX(), headerTop + headerHeight * .24f,
@@ -2305,6 +2356,12 @@ final class ThorSecondScreenPresentation extends Presentation
 
         private RectF buildConfirmationControlBounds(final RectF frame, final float dividerY, final int control)
         {
+            if (ThorContextIds.BUILD_CONFIRMATION.equals(contextId))
+            {
+                float left = frame.left + frame.width() * (control == ThorBuildConfirmationState.CONTROL_BUY ? .53f : .06f);
+                return new RectF(left, frame.top + frame.height() * .815f, left + frame.width() * .41f,
+                        frame.top + frame.height() * .97f);
+            }
             final float[] bounds = ThorBuildConfirmationState.boundsForControl(control, frame.width(),
                     frame.height(), dividerY - frame.top);
             return new RectF(frame.left + bounds[0], frame.top + bounds[1],
@@ -2315,6 +2372,13 @@ final class ThorSecondScreenPresentation extends Presentation
         {
             final RectF frame = adventureFrame();
             final float dividerY = frame.top + frame.height() * 0.34f;
+            if (ThorContextIds.BUILD_CONFIRMATION.equals(contextId))
+            {
+                if (pendingDialogRevision == revision) return ThorBuildConfirmationState.CONTROL_NONE;
+                for (int control = 1; control <= 2; control++)
+                    if (buildConfirmationControlBounds(frame, dividerY, control).contains(x, y)) return control;
+                return ThorBuildConfirmationState.CONTROL_NONE;
+            }
             return ThorBuildConfirmationState.controlAt(x - frame.left, y - frame.top,
                     frame.width(), frame.height(), dividerY - frame.top);
         }
@@ -2343,6 +2407,9 @@ final class ThorSecondScreenPresentation extends Presentation
                 buildConfirmationGesture.cancel();
                 return true;
             }
+            if (action == MotionEvent.ACTION_MOVE && buildConfirmationControlAt(event.getX(), event.getY())
+                    != buildConfirmationGesture.control())
+                buildConfirmationGesture.cancel();
             if (action != MotionEvent.ACTION_UP)
                 return true;
             final int control = buildConfirmationGesture.control();
@@ -2356,7 +2423,12 @@ final class ThorSecondScreenPresentation extends Presentation
                     enabled, currentSession))
             {
                 performClick();
-                NativeMethods.submitThorAction(submittedRevision, actionId, ThorActionIds.NO_TARGET);
+                if (NativeMethods.submitThorAction(submittedRevision, actionId, ThorActionIds.NO_TARGET)
+                        && ThorContextIds.BUILD_CONFIRMATION.equals(contextId))
+                {
+                    pendingDialogRevision = submittedRevision;
+                    invalidate();
+                }
             }
             return true;
         }
@@ -2364,7 +2436,11 @@ final class ThorSecondScreenPresentation extends Presentation
         private void drawLobbyScenarioButton(final Canvas canvas, final RectF bounds, final String label,
                                              final boolean enabled, final boolean selected, final float density)
         {
-            ThorDeckDrawing.drawChoiceButton(canvas, paint, bounds, label, enabled, selected, density);
+            if (ThorContextIds.SETTINGS.equals(contextId) || ThorContextIds.TOWN_HALL.equals(contextId)
+                    || ThorContextIds.BUILD_CONFIRMATION.equals(contextId))
+                skin.button(canvas, bounds, label, enabled, selected, 0, false);
+            else
+                ThorDeckDrawing.drawChoiceButton(canvas, paint, bounds, label, enabled, selected, density);
         }
 
         private RectF townManagementTabBounds(int tab, RectF frame)
@@ -2961,10 +3037,17 @@ final class ThorSecondScreenPresentation extends Presentation
             return mapFirst && !dashboardTowns && ThorContextIds.ADVENTURE_MAP.equals(contextId);
         }
 
+        private RectF mapModeBounds()
+        {
+            RectF bounds = mapFirstToggleBounds();
+            if (isMapFirst()) bounds.left = bounds.centerX() + adventureBevel() * .5f;
+            return bounds;
+        }
+
         private RectF mapFirstToggleBounds()
         {
             final RectF frame = adventureFrame();
-            final RectF bounds = hapticsToggleBounds();
+            final RectF bounds = headerButtonBounds();
             bounds.top = frame.top + frame.height() * (isMapFirst() ? 0.009f : 0.113f);
             bounds.bottom = bounds.top + frame.height() * 0.106f;
             return bounds;
@@ -3017,7 +3100,7 @@ final class ThorSecondScreenPresentation extends Presentation
 
         private int mapControlAt(final float x, final float y)
         {
-            if (mapFirstToggleBounds().contains(x, y))
+            if (mapModeBounds().contains(x, y))
                 return ThorMapControls.TOGGLE_MAP_FIRST;
             if (isMapFirst())
             {

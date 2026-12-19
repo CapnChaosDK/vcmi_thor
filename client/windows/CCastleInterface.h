@@ -313,6 +313,7 @@ class CHallInterface : public CStatusbarWindow
 
 	std::vector<std::vector<std::shared_ptr<CBuildingBox>>> boxes;
 #if defined(VCMI_ANDROID) && defined(TARGET_AYN_THOR)
+	int thorReviewedBuilding = -1;
 	std::vector<const CBuilding *> choices;
 #endif
 	std::shared_ptr<CLabel> title;

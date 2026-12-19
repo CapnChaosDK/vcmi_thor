@@ -31,6 +31,7 @@ inline State battleState(const BattleAvailability & a)
 		state.enabled.push_back(AUTO_STOP);
 	if(a.blocked || !a.makingTurn || a.autoOn)
 		return state;
+	state.enabled.push_back(GAME_MENU);
 	if(!a.aiExists)
 		state.enabled.push_back(AUTO_START);
 	if(a.canCast)

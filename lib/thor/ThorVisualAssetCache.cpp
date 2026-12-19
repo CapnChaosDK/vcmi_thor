@@ -29,6 +29,9 @@ std::string_view thorVisualAssetAnimationName(ThorVisualAssetKind kind)
 		return "SpellInt";
 	case ThorVisualAssetKind::TOWN:
 		return "ITPA";
+	case ThorVisualAssetKind::RESOURCE:
+		return "RESOURCE";
+	case ThorVisualAssetKind::BUILDING:
 	case ThorVisualAssetKind::TOWN_SERVICE:
 	case ThorVisualAssetKind::INTERFACE:
 		return {}; // Individual resources are resolved by the renderer.
