@@ -59,8 +59,7 @@ Status values: `planned`, `proposed`, `approved`, `in progress`, `awaiting CI`, 
 
 ## Current state
 
-- [Slice 75](#slice-75--recruitment-and-army-preparation) implements graphical recruitment. Official CI and physical acceptance are pending.
-
+- The user accepted [Slice 75](#slice-75-acceptance) on the official AYN Thor build. [PR #76](https://github.com/CapnChaosDK/vcmi_thor/pull/76) delivers graphical recruitment and army preparation.
 - The user accepted [Slice 74](#slice-74-acceptance) on the official AYN Thor build. [PR #75](https://github.com/CapnChaosDK/vcmi_thor/pull/75) delivers graphical construction and direct game menu access.
 - The user accepted [Slice 73](#slice-73-acceptance) on the official AYN Thor build. [PR #74](https://github.com/CapnChaosDK/vcmi_thor/pull/74) carries the accepted tree, including the Adventure and Battle work from PRs #72 and #73. Slice 72 was accepted separately and is included in this candidate.
 
@@ -3659,6 +3658,15 @@ GitHub digest, and the APK matched receipt SHA-256
 
 - Town quick recruitment, Town dwellings and Adventure dwellings share portrait cards, stock and price labels, a quantity slider and a receiving-army preview. Quick plans can be cleared. Variant changes use the existing native switcher.
 - Review preserves the editing page and separates planned costs from charges for stacks that fit. Edit returns without spending. Only the native Buy route commits. Capacity, stock, balances, army contents and variant changes invalidate old input.
-- [Integration notes](docs/AYN_THOR_DISCOVERY.md#recruitment-and-army-preparation-slice-75) and [one candidate checklist](CI/thor-validation-plan.json) cover the three routes and regressions. Awaiting official CI and hardware validation.
+- [Integration notes](docs/AYN_THOR_DISCOVERY.md#recruitment-and-army-preparation-slice-75) and [one candidate checklist](CI/thor-validation-plan.json) cover the three routes and regressions.
 - Completeness and release review covered both native owners, revision and session changes, separate hit targets, cancellation, fallback art, partial purchases and return to Town Army. Review added compact four-card pages and allowed changing a blocked variant to one that can join an existing stack.
-- Thor-Dev verified the matching sources with pinned submodules. All 204 focused native and 219 Android tests passed. The local debug-signed ARM64 package `is.xyz.vcmi.thor.local` matched SHA-256 `8bff9a491eba3e5e0e86ebfa70d92f0eff64a173ddd2efef201e059df26f4935`. Physical layout and gameplay remain unverified.
+- Thor-Dev verified the matching sources with pinned submodules. All 204 focused native and 219 Android tests passed. The local debug-signed ARM64 package `is.xyz.vcmi.thor.local` matched SHA-256 `8bff9a491eba3e5e0e86ebfa70d92f0eff64a173ddd2efef201e059df26f4935`.
+
+### Slice 75 acceptance
+
+- **Closed with user acceptance** based on completed AYN Thor checks for official candidate `0dc4523117a3f1330c43ee70e457a693c43f70de`. [Thor CI run 50527077545](https://github.com/CapnChaosDK/vcmi_thor/actions/runs/50527077545) passed preflight, native Thor tests, upstream regressions, Android tests and ARM64 packaging.
+- The ZIP matched GitHub SHA-256 `208f76b62b39ba0340cb5fbf76e992b2560cfb8fbd440e95cd74e7be17b6c579`. The downloaded and USB-installed `is.xyz.vcmi.thor` APK matched SHA-256 `df58689efab83296a41c4e695449778f299ecbd37560ff38b2654ac4c92111c9` in the receipt, checksum file and packaged validation plan. See the [candidate checklist](https://github.com/CapnChaosDK/vcmi_thor/blob/0dc4523117a3f1330c43ee70e457a693c43f70de/CI/thor-validation-plan.json). The signing certificate matched Slice 74.
+- On Reclamation, Agoura showed two portrait cards. Clear, quantity controls, slider, variant changes, repeated Review, drag cancellation and Edit worked. Rapid Buy taps recruited 15 Goblins and 9 Wolf Riders once, reducing gold from 22,400 to 20,900 as previewed.
+- Individual Town recruitment, construction and army transfers worked. One free slot excluded a blocked stack from Spend. A full army blocked Buy until switching to a matching Goblin variant. Seven Goblins joined an existing stack for 280 gold, leaving 20,800. Wolf Riders were skipped.
+- Both Adventure layouts, upper touch and background/resume worked. The test session returned to the main menu without saving. All seven upstream and two legacy save checksums were unchanged.
+- **Untested on this APK** were Adventure dwelling recruitment (none reachable in the explored areas), war machines, automatic merging to free a slot, seven-tier and paginated rosters, compact frames, long names, missing artwork, multi-resource and unaffordable purchases, extra resource pages, simultaneous pointers, upper changes during a held gesture, physical controls, display reconnection and single-display fallback.
