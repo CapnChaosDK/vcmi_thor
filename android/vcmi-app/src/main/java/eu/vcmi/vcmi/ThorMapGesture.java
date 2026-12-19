@@ -86,14 +86,15 @@ final class ThorMapGesture
         {
             if (dragged || pressedControl != releaseControl)
                 return Release.NONE;
-            if (pressedControl >= 10 && pressedControl <= 13)
+            if (pressedControl >= 10 && pressedControl <= 13 || pressedControl == ThorMapControls.TOGGLE_MAP_FIRST
+                    || ThorAdventureDashboard.isControl(pressedControl))
                 return new Release(ThorActionIds.NONE, ThorActionIds.NO_TARGET, pressedControl);
             if (!map.valid())
                 return Release.NONE;
             final int action = ThorMapControls.routeAction(pressedControl, map, route, enabledActions);
             if (action != ThorActionIds.NONE)
                 return new Release(action, ThorMapControls.routeTarget(pressedControl), -1);
-            if (pressedControl == ThorMapControls.TOGGLE_MAP_FIRST || pressedControl == 8
+            if (pressedControl == 8
                     || pressedControl == 7 || pressedControl >= 0 && pressedControl < 5)
                 return new Release(ThorActionIds.NONE, ThorActionIds.NO_TARGET, pressedControl);
             if (pressedControl >= 5 && pressedControl <= 6 && map.levels == 2

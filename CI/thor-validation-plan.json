@@ -1,52 +1,58 @@
 {
   "schema_version": 1,
-  "feature_id": "thor-map-first",
-  "title": "Map-first Adventure view",
-  "summary": "Give the lower-screen map an optional compact hero header and remember the chosen view between sessions. Keep contextual route actions and an explicit return to the full deck.",
-  "preparation": "Install the checksum-verified is.xyz.vcmi.thor candidate. Use a disposable save with a multi-page scenario event, two or more heroes and towns, and access to a Tavern and Mage Guild. Start at default display and font sizing.",
-  "limitations": "Check physical text readability and touch accuracy on both displays. Map-first applies only to the Adventure map.",
+  "feature_id": "thor-town-dashboard",
+  "title": "Graphical Town selector and dashboard",
+  "summary": "Check the larger town cards, hero and troop labels, dialog headers, service actions and return to the running game. Verify singular battle losses.",
+  "preparation": "Install the checksum-verified official APK on an AYN Thor with player-installed data. Use a disposable save with multiple towns, a visiting hero, troops, resources and a nearby battle. Start in Map first at 4x.",
+  "limitations": "The selector lists up to 64 owned towns, five per page. Artwork depends on installed data and cache limits. Service icons identify services and do not indicate building level. The native window determines availability.",
   "checks": [
     {
-      "id": "map-first",
-      "title": "Map-first layout and persistence",
-      "steps": "Open the lower Map tab and tap Map first. Check the hero and movement summary, zoom, pan and preview then cancel a route. Open a Town or Hero window from the upper display, close it, and check the map returns. Background and resume, toggle the lower display, and relaunch the game. Select Full deck, check that the Map tab is selected, and confirm that a relaunch uses the full deck again.",
-      "expected": "Map-first gives the map more room with legible controls. Route actions show only when available. Other windows still display their own lower panels. The Adventure map returns in the chosen view after lifecycle changes and the view switch never moves a hero."
+      "id": "select",
+      "title": "Select without entering",
+      "steps": "Open Towns in Map first. Compare names, factions, portraits and buildings today with the upper display. Tap a different card twice outside Enter. Return via Map and repeat from Full deck.",
+      "expected": "With one or two towns the cards expand. Each faction appears once. Selection centres the correct town. Only the selected card enables Enter Town. Map returns at 4x without changing the saved layout."
     },
     {
-      "id": "guild",
-      "title": "Thieves’ Guild return and paging",
-      "steps": "Open Tavern, switch to Rumor, then open Thieves’ Guild. Page to the last page and back, compare the displayed ties against the upper screen, then tap lower Close. Repeat from the upper Guild button and close on the upper screen.",
-      "expected": "Both inputs restore Tavern on its prior tab. Pages use one valid page counter, respect their boundaries and agree with the upper screen. Opening a different Tavern starts on Heroes."
+      "id": "paging",
+      "title": "Roster and artwork",
+      "steps": "Try six or more towns and long names. Page both ways and change selection from above. Check an empty roster and missing optional art where available.",
+      "expected": "Five cards fit without overlap on a full page. The final partial page keeps the same target positions. Paging never selects. Upper selection brings the corresponding page into view. Missing art leaves readable labels."
     },
     {
-      "id": "kingdom",
-      "title": "Kingdom and Hero layouts",
-      "steps": "From Adventure Actions open Kingdom and switch Heroes and Towns from each screen. Select and open each kind of row, then close it. In Hero, switch Overview, Army and Artifacts; use an empty destination and artifact paging in a disposable save.",
-      "expected": "The visible tab matches the upper window and remains selected after a child closes. Buttons, lists, help and pagination have separate areas. Overview shows clean primary-stat names and values."
+      "id": "dashboard",
+      "title": "Enter and switch towns",
+      "steps": "Tap Enter Town. Compare income, seven resource amounts, construction count, heroes and army previews. Use Previous, Next and Back.",
+      "expected": "The selected town opens once with Services visible. Each town has its own current information and artwork. Back restores Adventure."
     },
     {
-      "id": "settings",
-      "title": "Settings order and warnings",
-      "steps": "Open Settings on the upper screen. Enter each lower category, page its preferences, inspect Interface Scaling and Spellbook animation, and page to Game session. Open Load Game, Main Menu and Restart prompts and decline each. Check Save and Back.",
-      "expected": "Category choices, preferences and session actions have separate pages. The full heading and page counter stay clear of Haptics. Back has one persistent control. Setting names and their current values are readable. Warning text stays clear of the divider, and decline follows the native parent behavior."
+      "id": "services",
+      "title": "Use Town services",
+      "steps": "Build through Town Hall and recruit troops. Visit Tavern, Mage Guild, Marketplace, Blacksmith and Shipyard where available. Cancel a confirmation and try disabled buttons.",
+      "expected": "Town and building names fit above the divider. Recruitment shows the town below its heading and the total below the divider. No text overlaps Haptics. Enabled tiles open the corresponding service. Disabled tiles do nothing. Cancelling leaves state intact and successful actions refresh resources, construction and troops."
     },
     {
-      "id": "text",
-      "title": "Adventure, Town and journal legibility",
-      "steps": "Review Adventure Actions and Map. Cycle Zoom through Fit, Detail 2× and Detail 4×, pan in Detail, cycle the object filter, switch levels on a two-level map, and hold a marker. Enter Plan, preview and cancel a route, then tap Navigate. Read a multi-page Event, return to List, and close. Check Town Army, Tavern Details and Rumor, and disabled controls in Town Services and Save.",
-      "expected": "Map view has one toolbar and gains space when there are no available route actions. Preview shows its available actions below the map, and cancelling leaves the hero in place. Tabs, text and rows do not collide. Body text wraps at words where possible and all event text remains accessible. Disabled controls remain inert."
+      "id": "army",
+      "title": "Army transfers",
+      "steps": "Open Army, transfer a legal stack, attempt a prohibited transfer, then return to Services. Try a town without a visitor. Compare a single creature and a larger stack. Check a garrison with troops and no hero.",
+      "expected": "Icons, counts and names agree with the upper display. Transfers follow native rules, pending input cannot repeat and unavailable transfers stay disabled. A single creature uses its singular name. Garrison hero indicates whether a hero is present independently of troops."
     },
     {
-      "id": "handheld",
-      "title": "Handheld readability and touch targets",
-      "steps": "Hold the Thor normally and read both screens at default and preferred sizing. Check Map status and legend, Tavern Rumor and Details, and Settings labels and warnings. Tap adjacent Map controls, Hero tabs, Guild paging, Haptics and Back with a thumb, including near their edges.",
-      "expected": "Text can be read without bringing the device closer. Labels remain clear of adjacent elements. Each deliberate tap activates only its intended control, and disabled controls remain inert."
+      "id": "interrupt",
+      "title": "Stale input and recovery",
+      "steps": "Drag off Enter, a service and Back. Add a second finger, tap rapidly, change town above while holding a card, open a modal, toggle or reconnect the display and background/resume. Test upper touch, controller and single-screen play.",
+      "expected": "Only the current enabled target acts once. No old press survives a change. One current presentation recovers without stealing focus."
     },
     {
-      "id": "lifecycle",
-      "title": "Window and display transitions",
-      "steps": "Rapidly page and close Guild and Kingdom, background/resume in each, and toggle or reconnect the lower display. Exercise a battle result and verify upper touch/controller navigation and single-display fallback.",
-      "expected": "Only the current owner and revision receive input. Battle Results page and close through native actions. Reattached display reflects the current upper window, and upper touch/controller behavior stays usable."
+      "id": "resume",
+      "title": "Resume the existing game",
+      "steps": "Cold start from the app icon. Open Town, press Home, then tap the same app icon. Repeat using Recents. Try a service and return to Adventure.",
+      "expected": "The same town resumes without a second launcher, freeze or duplicate panel. Controls respond and the map retains zoom. The temporary Army tab may return to Services."
+    },
+    {
+      "id": "result",
+      "title": "Casualties and return to Adventure",
+      "steps": "Play victory and defeat with one and multiple losses. Page a long result. Use Replay when offered and Continue. Check Fit, 2x and 4x after combat.",
+      "expected": "One casualty uses the translated singular and larger counts use the plural. Both sides page correctly, casualty taps are inert and the chosen zoom survives."
     }
   ]
 }

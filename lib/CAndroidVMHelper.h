@@ -45,6 +45,7 @@ public:
 	void callCustomMethod(const std::string & cls, const std::string & method, const std::string & signature,
 						  std::function<void(JNIEnv *, jclass, jmethodID)> fun, bool classloaded = false);
 
+	void publishThorBattlePanel(std::uint64_t revision, const ThorBattlePanel & panel, const std::string & hint);
 	void publishThorContext(std::uint64_t revision, const std::string & contextId,
 							const std::string & title, const std::string & status,
 							const ThorContextDetails & details = {}, std::uint64_t heroPortraitAssetKey = 0);

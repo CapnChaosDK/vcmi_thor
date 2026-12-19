@@ -2,6 +2,13 @@
 
 #include "../../lib/thor/ThorVisualAssetCache.h"
 
+TEST(ThorVisualAssetTest, interfaceArtworkIsBounded)
+{
+	EXPECT_TRUE(isThorVisualAssetKey(thorVisualAssetKey(ThorVisualAssetKind::INTERFACE, 0)));
+	EXPECT_TRUE(isThorVisualAssetKey(thorVisualAssetKey(ThorVisualAssetKind::INTERFACE, 16)));
+	EXPECT_FALSE(isThorVisualAssetKey(thorVisualAssetKey(ThorVisualAssetKind::INTERFACE, 17)));
+}
+
 namespace
 {
 	ThorVisualAssetPayload payload(std::uint64_t key, std::size_t bytes = 24)
@@ -101,6 +108,43 @@ TEST(ThorVisualAssetTest, SnapshotKeysStayWithTheirOccupiedSlotsAndDuplicateType
 	artifacts.artifactSlots[1].artifactTypeId = 12;
 	artifacts.artifactSlots[1].visualAssetKey = thorArtifactVisualAssetKey(12);
 	EXPECT_EQ(collectThorHeroMeetingVisualAssetKeys(armies, artifacts).size(), 5);
+}
+
+TEST(ThorVisualAssetTest, BattleAssetsSeparateEffectFramesAndReuseRepeatedCreatures)
+{
+	ThorContextRecord context;
+	context.contextId = ThorContextIds::BATTLE;
+	auto & panel = context.battlePanel.emplace();
+	panel.creatureId = 5;
+	panel.effects.push_back({5, 1, 1, "Haste"});
+	panel.turns = {{5, 3, 0, false, "Archer"}, {9, 2, 1, true, "Pikeman"}, {-1, 1, 1, true, "Tower"}};
+	const auto effect = thorVisualAssetKey(ThorVisualAssetKind::SPELL_EFFECT, 5);
+	EXPECT_EQ(thorVisualAssetAnimationName(ThorVisualAssetKind::SPELL_EFFECT), "SpellInt");
+	EXPECT_TRUE(isThorVisualAssetKey(effect));
+	const std::vector<std::uint64_t> expected{thorCreatureVisualAssetKey(5), effect, thorCreatureVisualAssetKey(9)};
+	EXPECT_EQ(collectThorContextVisualAssetKeys(context), expected);
+	context.contextId = ThorContextIds::BATTLE_TACTICS;
+	EXPECT_EQ(collectThorContextVisualAssetKeys(context).size(), 2);
+	context.contextId = ThorContextIds::UNKNOWN;
+	EXPECT_TRUE(collectThorContextVisualAssetKeys(context).empty());
+}
+
+TEST(ThorVisualAssetTest, AdventureRosterOnlyAddsDistinctHeroPortraits)
+{
+	ThorContextRecord adventure;
+	adventure.contextId = ThorContextIds::ADVENTURE_MAP;
+	adventure.heroPortraitAssetKey = thorHeroPortraitVisualAssetKey(6);
+	adventure.heroes.resize(3);
+	adventure.heroes[0].portraitKey = adventure.heroPortraitAssetKey;
+	adventure.heroes[1].portraitKey = thorHeroPortraitVisualAssetKey(9);
+	adventure.heroes[2].portraitKey = thorCreatureVisualAssetKey(9);
+	const std::vector<std::uint64_t> expected{adventure.heroPortraitAssetKey, adventure.heroes[1].portraitKey};
+	EXPECT_EQ(collectThorContextVisualAssetKeys(adventure), expected);
+	adventure.heroes.resize(THOR_MAX_HEROES + 1);
+	EXPECT_EQ(collectThorContextVisualAssetKeys(adventure), std::vector<std::uint64_t>{adventure.heroPortraitAssetKey});
+	adventure.heroes.resize(3);
+	adventure.contextId = ThorContextIds::HERO_WINDOW;
+	EXPECT_EQ(collectThorContextVisualAssetKeys(adventure), std::vector<std::uint64_t>{adventure.heroPortraitAssetKey});
 }
 
 TEST(ThorVisualAssetTest, ContextAssetReferencesStayWithinTheirSemanticSurface)
@@ -219,4 +263,29 @@ TEST(ThorVisualAssetTest, ByteBudgetEvictsOldPayloadsAndNegativeResultsUseNoImag
 	EXPECT_LT(cache.size(), 33);
 	ASSERT_TRUE(cache.put({thorArtifactVisualAssetKey(1)}));
 	EXPECT_EQ(cache.get(thorArtifactVisualAssetKey(1)), ThorVisualAssetPayload{thorArtifactVisualAssetKey(1)});
+}
+
+TEST(ThorVisualAssetTest, TownCardsSharePortraitsAndTownServicesAreFactionSpecific)
+{
+	ThorContextRecord context;
+	context.contextId = ThorContextIds::ADVENTURE_MAP;
+	context.towns = {{1, "A", true, "Castle", 2, 4, -1, 0}, {2, "B", false, "Castle", 2, -1, 4, 1}};
+	const auto icon = thorVisualAssetKey(ThorVisualAssetKind::TOWN, 2);
+	EXPECT_EQ(collectThorContextVisualAssetKeys(context), (std::vector<std::uint64_t>{icon, thorHeroPortraitVisualAssetKey(4)}));
+	for(int i = 2; i < THOR_MAX_TOWNS; ++i)
+		context.towns.push_back({i + 1, "Town", false, "Faction", i + 2, i, -1, 0});
+	EXPECT_LE(collectThorContextVisualAssetKeys(context).size() + 8, THOR_VISUAL_ASSET_CACHE_MAX_ENTRIES);
+	context.contextId = ThorContextIds::TOWN_WINDOW;
+	EXPECT_TRUE(collectThorContextVisualAssetKeys(context).empty());
+	auto & town = context.townManagement.emplace();
+	town.icon = 2;
+	town.faction = 3;
+	town.visitingSlots[0].occupied = true;
+	town.visitingSlots[0].creatureId = 9;
+	const auto keys = collectThorContextVisualAssetKeys(context);
+	ASSERT_EQ(keys.size(), 9);
+	EXPECT_EQ(keys.front(), icon);
+	EXPECT_EQ(keys[1], thorVisualAssetKey(ThorVisualAssetKind::TOWN_SERVICE, 21));
+	EXPECT_EQ(keys[7], thorVisualAssetKey(ThorVisualAssetKind::TOWN_SERVICE, 27));
+	EXPECT_EQ(keys.back(), thorCreatureVisualAssetKey(9));
 }

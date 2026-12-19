@@ -142,12 +142,22 @@ BattleResultWindow::BattleResultWindow(const BattleResult & br, CPlayerInterface
 		}
 
 #if defined(VCMI_ANDROID) && defined(TARGET_AYN_THOR)
-		thorSummary += "\n\n" + sideNames[static_cast<int>(step)] + " — "
-			+ LIBRARY->generaltexth->allTexts[408 + static_cast<int>(step)] + "\n";
+		const auto side = static_cast<int>(step);
+		thorCards.names[side] = sideNames[side] + " — " + LIBRARY->generaltexth->allTexts[408 + side];
+		thorSummary += "\n\n" + thorCards.names[side] + "\n";
 		if(shownCasualties.empty())
+		{
+			thorCards.losses[side].push_back({0, LIBRARY->generaltexth->allTexts[523]});
 			thorSummary += LIBRARY->generaltexth->allTexts[523];
+		}
 		for(const auto & [creature, count] : shownCasualties)
-			thorSummary += std::to_string(count) + " " + creature.toEntity(LIBRARY)->getNamePluralTranslated() + "\n";
+		{
+			const auto * type = creature.toEntity(LIBRARY);
+			const auto label = std::to_string(count) + " " + (count == 1 ? type->getNameSingularTranslated() : type->getNamePluralTranslated());
+			const int id = creature.getNum();
+			thorCards.losses[side].push_back({id >= 0 && id < std::numeric_limits<int>::max() ? id + 1 : 0, label});
+			thorSummary += label + "\n";
+		}
 #endif
 		if(shownCasualties.empty())
 		{
@@ -172,7 +182,8 @@ BattleResultWindow::BattleResultWindow(const BattleResult & br, CPlayerInterface
 
 	auto resources = getResources(br);
 #if defined(VCMI_ANDROID) && defined(TARGET_AYN_THOR)
-	thorSummary.insert(0, resources.resultText.toString(&GAME->translator()));
+	thorCards.outcome = resources.resultText.toString(&GAME->translator());
+	thorSummary.insert(0, thorCards.outcome);
 #endif
 
 	description = std::make_shared<CTextBox>(resources.resultText.toString(&GAME->translator()), Rect(69, 203, 330, 68), 0, FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE);
@@ -295,11 +306,14 @@ void BattleResultWindow::publishThorResult()
 	ThorContextRecord context;
 	context.contextId = ThorContextIds::BATTLE_RESULT;
 	context.nativeOwnerToken = this;
-	const auto pages = thorDialogPages(thorSummary, 96, 7);
-	thorEncounterText(context, pages, thorPage);
-	context.browserPage = thorPage;
-	context.browserPageCount = static_cast<int>(pages.size());
-	if(!pages.empty() && GAME->interface() == &owner)
+	if(!thorCards.publish(context, thorPage))
+	{
+		const auto pages = thorDialogPages(thorSummary, 96, 7);
+		thorEncounterText(context, pages, thorPage);
+		context.browserPage = thorPage;
+		context.browserPageCount = static_cast<int>(pages.size());
+	}
+	if(context.browserPageCount > 0 && GAME->interface() == &owner)
 	{
 		if(!exit->isBlocked() && !exit->isDisabled())
 			context.enabledActionMask |= thorActionMask(ThorAction::WINDOW_CONFIRM);

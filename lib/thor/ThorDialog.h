@@ -76,6 +76,63 @@ inline void thorEncounterText(ThorContextRecord & context, const std::vector<Tho
 		context.enabledActionMask |= thorActionMask(ThorAction::WINDOW_NEXT);
 }
 
+// Read-only browser rows: two side names, then three pairs of losses per page.
+// A positive target is creature ID + 1. Zero means text only or an empty slot.
+struct ThorResultCards
+{
+	std::array<std::string, 2> names;
+	std::array<std::vector<ThorBrowserEntry>, 2> losses;
+	std::string outcome;
+
+	bool publish(ThorContextRecord & context, int & page) const
+	{
+		auto pages = thorDialogPages(outcome);
+		const auto rows = std::max(losses[0].size(), losses[1].size());
+		if(pages.size() != 1 || rows == 0 || rows > 6000)
+			return false;
+		for(std::size_t side = 0; side < 2; ++side)
+		{
+			if(names[side].empty() || thorBoundedText(names[side]) != names[side])
+				return false;
+			for(const auto & loss : losses[side])
+				if(loss.target < 0 || loss.label.empty() || thorBoundedText(loss.label) != loss.label)
+					return false;
+		}
+		context.browserPageCount = static_cast<int>((rows + 2) / 3);
+		page = std::clamp(page, 0, context.browserPageCount - 1);
+		context.browserPage = page;
+		context.details = pages.front();
+		if(page > 0)
+			context.enabledActionMask |= thorActionMask(ThorAction::WINDOW_PREVIOUS);
+		if(page + 1 < context.browserPageCount)
+			context.enabledActionMask |= thorActionMask(ThorAction::WINDOW_NEXT);
+		for(const auto & name : names)
+			context.browserEntries.push_back({0, name});
+		for(int row = 0; row < 3; ++row)
+			for(const auto & side : losses)
+			{
+				const auto index = static_cast<std::size_t>(page * 3 + row);
+				context.browserEntries.push_back(index < side.size() ? side[index] : ThorBrowserEntry{0, ""});
+			}
+		return true;
+	}
+};
+
+inline bool thorResultRowsValid(const std::vector<ThorBrowserEntry> & rows)
+{
+	if(rows.size() != 8)
+		return false;
+	for(std::size_t i = 0; i < rows.size(); ++i)
+	{
+		const auto & row = rows[i];
+		if(row.enabled || row.selected || row.completed || row.target < 0
+			|| (i < 2 && (row.target != 0 || row.label.empty()))
+			|| (row.target && row.label.empty()) || thorBoundedText(row.label) != row.label)
+			return false;
+	}
+	return true;
+}
+
 inline bool thorEncounterOwnerMatches(const ThorContextRecord & context, const void * owner, const void * parent, bool active)
 {
 	return active && owner && parent && context.contextId == ThorContextIds::ENCOUNTER_CHOICE

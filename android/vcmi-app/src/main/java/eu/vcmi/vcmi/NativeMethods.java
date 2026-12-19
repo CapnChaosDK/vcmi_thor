@@ -150,6 +150,17 @@ public class NativeMethods
                     ((VcmiSDLActivity) ctx).publishThorLobbyPlayers(revision, players));
     }
 
+    @SuppressWarnings(Const.JNI_METHOD_SUPPRESS)
+    public static void publishThorBattlePanel(long revision, int[] data, String[] labels)
+    {
+        if (!BuildConfig.AYN_THOR_BUILD) return;
+        ThorBattlePanel panel = ThorBattlePanel.copyOf(data, labels);
+        Context ctx = context();
+        if (ctx instanceof VcmiSDLActivity)
+            ((VcmiSDLActivity) ctx).runOnUiThread(() ->
+                    ((VcmiSDLActivity) ctx).publishThorBattlePanel(revision, panel));
+    }
+
     public static void publishThorCommands(final long revision, final int version,
                                            final int[] enabled, final int[] active)
     {
@@ -326,26 +337,28 @@ public class NativeMethods
 
     @SuppressWarnings(Const.JNI_METHOD_SUPPRESS)
     public static void publishThorHeroes(final long revision, final int[] ids, final String[] names,
-                                         final int[] movement, final int[] maximum, final int[] flags)
+                                         final int[] movement, final int[] maximum, final int[] flags,
+                                         final long[] portraits, final int[] mana)
     {
         if (!BuildConfig.AYN_THOR_BUILD)
             return;
         final Context ctx = context();
         if (!(ctx instanceof VcmiSDLActivity))
             return;
-        final ThorHeroRoster roster = ThorHeroRoster.copyOf(ids, names, movement, maximum, flags);
+        final ThorHeroRoster roster = ThorHeroRoster.copyOf(ids, names, movement, maximum, flags, portraits, mana);
         ((VcmiSDLActivity) ctx).runOnUiThread(() -> ((VcmiSDLActivity) ctx).publishThorHeroes(revision, roster));
     }
 
     @SuppressWarnings(Const.JNI_METHOD_SUPPRESS)
-    public static void publishThorTowns(final long revision, final int[] ids, final String[] names, final int[] flags)
+    public static void publishThorTowns(final long revision, final int[] ids, final String[] names, final int[] flags,
+            final String[] factions, final int[] cards)
     {
         if (!BuildConfig.AYN_THOR_BUILD)
             return;
         final Context ctx = context();
         if (!(ctx instanceof VcmiSDLActivity))
             return;
-        final ThorTownRoster roster = ThorTownRoster.copyOf(ids, names, flags);
+        final ThorTownRoster roster = ThorTownRoster.copyOf(ids, names, flags, factions, cards);
         ((VcmiSDLActivity) ctx).runOnUiThread(() -> ((VcmiSDLActivity) ctx).publishThorTowns(revision, roster));
     }
 
@@ -405,7 +418,7 @@ public class NativeMethods
     public static void publishThorTownManagement(final long revision, final int townId, final int garrisonArmyId,
             final int visitingHeroId, final String visitingHeroName, final boolean locallyControllable,
             final int[] garrisonIds, final int[] garrisonCounts, final String[] garrisonNames,
-            final int[] visitingIds, final int[] visitingCounts, final String[] visitingNames)
+            final int[] visitingIds, final int[] visitingCounts, final String[] visitingNames, final int icon, final int faction, final int[] resources)
     {
         if (!BuildConfig.AYN_THOR_BUILD)
             return;
@@ -414,7 +427,7 @@ public class NativeMethods
             return;
         final ThorTownManagement management = ThorTownManagement.copyOf(townId, garrisonArmyId, visitingHeroId,
                 visitingHeroName, locallyControllable, garrisonIds, garrisonCounts, garrisonNames,
-                visitingIds, visitingCounts, visitingNames);
+                visitingIds, visitingCounts, visitingNames, icon, faction, resources);
         ((VcmiSDLActivity) ctx).runOnUiThread(() ->
                 ((VcmiSDLActivity) ctx).publishThorTownManagement(revision, management));
     }

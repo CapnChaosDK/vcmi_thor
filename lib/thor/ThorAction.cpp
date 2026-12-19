@@ -730,6 +730,15 @@ ThorActionValidation validateThorActionRequest(const ThorActionRequest & request
 			return ThorActionValidation::INVALID_TARGET;
 		if(request.revision != context.revision)
 			return ThorActionValidation::STALE_REVISION;
+		if(request.commandId == ThorExtended::ENTER_TOWN)
+		{
+			if(context.contextId != ThorContextIds::ADVENTURE_MAP) return ThorActionValidation::WRONG_CONTEXT;
+			if(!context.extendedCommands.allows(request.commandId)) return ThorActionValidation::UNAVAILABLE;
+			return std::any_of(context.towns.begin(), context.towns.end(), [&](const auto & town)
+			{
+				return town.selected && town.id == request.targetId;
+			}) ? ThorActionValidation::VALID : ThorActionValidation::INVALID_TARGET;
+		}
 		if(request.commandId == ThorExtended::ADVENTURE_SPELLBOOK)
 		{
 			if(context.contextId != ThorContextIds::ADVENTURE_MAP) return ThorActionValidation::WRONG_CONTEXT;

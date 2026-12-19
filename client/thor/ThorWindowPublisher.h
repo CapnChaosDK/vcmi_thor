@@ -58,7 +58,7 @@ void publishThorWindowContext(ThorContextStore & store, ThorContextRecord next,
 	}
 	if(recruitment && context.recruitment)
 		bridge.publishThorRecruitment(context.revision, *context.recruitment);
-	if(hero || meeting || (recruitment && context.recruitment))
+	if(hero || (town && context.townManagement) || meeting || (recruitment && context.recruitment))
 		publishVisuals(context);
 }
 

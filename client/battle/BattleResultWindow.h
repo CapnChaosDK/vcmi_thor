@@ -10,6 +10,9 @@
 #pragma once
 
 #include "../gui/CIntObject.h"
+#if defined(VCMI_ANDROID) && defined(TARGET_AYN_THOR)
+#include "../../lib/thor/ThorDialog.h"
+#endif
 
 #include "../../lib/texts/MetaString.h"
 #include "../../lib/filesystem/ResourcePath.h"
@@ -45,6 +48,7 @@ private:
 	std::shared_ptr<VideoWidget> videoPlayer;
 	CPlayerInterface & owner;
 #if defined(VCMI_ANDROID) && defined(TARGET_AYN_THOR)
+	ThorResultCards thorCards;
 	std::string thorSummary;
 	int thorPage = 0;
 	void publishThorResult();

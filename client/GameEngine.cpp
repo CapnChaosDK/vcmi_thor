@@ -263,9 +263,10 @@ void GameEngine::updateFrame()
 			if(lobby && context.nativeOwnerToken == lobby.get())
 				executed = lobby->executeThorPlayerCommand(*request);
 		}
-		else if(request->commandVersion != 0 && request->commandId == ThorExtended::ADVENTURE_SPELLBOOK)
+		else if(request->commandVersion != 0 && (request->commandId == ThorExtended::ADVENTURE_SPELLBOOK
+			|| request->commandId == ThorExtended::ENTER_TOWN))
 		{
-			if(adventureInt) executed = adventureInt->executeThorSpellbookEntry(*request);
+			if(adventureInt) executed = adventureInt->executeThorAdventureEntry(*request);
 		}
 		else if(request->commandVersion != 0 && ThorExtended::referenceCommand(request->commandId))
 		{

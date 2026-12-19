@@ -27,6 +27,9 @@
 #include "../../lib/entities/artifact/CArtHandler.h"
 #include "../../lib/entities/hero/CHeroHandler.h"
 #include "../../lib/CCreatureHandler.h"
+#include "../../lib/entities/faction/CFaction.h"
+#include "../../lib/entities/faction/CTown.h"
+#include "../../lib/entities/faction/CTownHandler.h"
 #include "../../lib/thor/ThorVisualAssetCache.h"
 
 #include <fstream>
@@ -65,6 +68,8 @@ namespace
 					return result;
 				frame = LIBRARY->creh->objects[typeId]->getIconIndex();
 			}
+			else if(kind == ThorVisualAssetKind::TOWN)
+				frame = typeId;
 			else if(kind == ThorVisualAssetKind::ARTIFACT)
 			{
 				if(!LIBRARY->arth || typeId >= static_cast<int>(LIBRARY->arth->objects.size())
@@ -79,18 +84,54 @@ namespace
 					return result;
 				frame = LIBRARY->heroh->objects[typeId]->getIconIndex();
 			}
-			const auto animationName = thorVisualAssetAnimationName(kind);
-			if(frame < 0 || animationName.empty())
-				return result;
-			path = AnimationPath::builtin(std::string(animationName));
-
-			const auto animation = ENGINE->renderHandler().loadAnimation(path, EImageBlitMode::COLORKEY);
-			if(!animation || static_cast<std::size_t>(frame) >= animation->size())
-				return result;
-			const auto image = animation->getImage(static_cast<std::size_t>(frame), 0, false);
+			else if(kind == ThorVisualAssetKind::SPELL_EFFECT && typeId < std::numeric_limits<int>::max())
+				frame = typeId + 1; // Same SpellInt frame convention as StackInfoBasicPanel.
+			std::shared_ptr<IImage> image;
+			const bool texture = kind == ThorVisualAssetKind::INTERFACE && typeId == 0;
+			if(texture)
+				image = ENGINE->renderHandler().loadImage(ImagePath::builtin("DIBOXBCK"), EImageBlitMode::OPAQUE);
+			else
+			{
+				if(kind == ThorVisualAssetKind::TOWN_SERVICE)
+				{
+					// Same order as ThorTownService. Resolve only installed faction artwork.
+					static const BuildingID buildings[] = {BuildingID::TOWN_HALL, BuildingID::FORT, BuildingID::TAVERN,
+						BuildingID::MAGES_GUILD_1, BuildingID::MARKETPLACE, BuildingID::BLACKSMITH, BuildingID::SHIPYARD};
+					const auto faction = typeId / std::size(buildings);
+					if(!LIBRARY->townh || faction >= LIBRARY->townh->objects.size()
+						|| !LIBRARY->townh->objects[faction] || !LIBRARY->townh->objects[faction]->town)
+						return result;
+					path = LIBRARY->townh->objects[faction]->town->clientInfo.buildingsIcons;
+					frame = buildings[typeId % std::size(buildings)].getNum();
+				}
+				else if(kind == ThorVisualAssetKind::INTERFACE)
+				{
+					// Fixed IDs shared with ThorSkin. Never accept paths from Android.
+					static constexpr const char * buttons[] = {
+						"IAM000", "IAM005", "IAM007", "IAM002", "IAM001", "IAM011", "IAM006",
+						"ICM006", "ICM007", "ICM004", "ICM005", "ICM002", "ICM001", "ICM011", "ICM012", "IOK6432"
+					};
+					if(typeId < 1 || typeId > std::size(buttons))
+						return result;
+					path = AnimationPath::builtin(buttons[typeId - 1]);
+					frame = 0;
+				}
+				else
+				{
+					const auto animationName = thorVisualAssetAnimationName(kind);
+					if(frame < 0 || animationName.empty())
+						return result;
+					path = AnimationPath::builtin(std::string(animationName));
+				}
+				const auto animation = ENGINE->renderHandler().loadAnimation(path, EImageBlitMode::COLORKEY);
+				if(!animation || static_cast<std::size_t>(frame) >= animation->size())
+					return result;
+				image = animation->getImage(static_cast<std::size_t>(frame), 0, false);
+			}
 			if(!image || image->width() <= 0 || image->height() <= 0
-				|| image->width() > static_cast<int>(THOR_VISUAL_ASSET_MAX_DIMENSION)
-				|| image->height() > static_cast<int>(THOR_VISUAL_ASSET_MAX_DIMENSION))
+				|| (kind == ThorVisualAssetKind::TOWN_SERVICE ? (image->width() > 256 || image->height() > 256)
+				: !texture && (image->width() > static_cast<int>(THOR_VISUAL_ASSET_MAX_DIMENSION)
+				|| image->height() > static_cast<int>(THOR_VISUAL_ASSET_MAX_DIMENSION))))
 				return result;
 
 			boost::system::error_code error;
@@ -111,12 +152,28 @@ namespace
 				}
 			} temporary{file};
 
-			const Point dimensions(image->width(), image->height());
+			const int limit = static_cast<int>(THOR_VISUAL_ASSET_MAX_DIMENSION);
+			Point dimensions(std::min<int>(limit, image->width()), std::min<int>(limit, image->height()));
+			const bool scale = kind == ThorVisualAssetKind::TOWN_SERVICE && (image->width() > limit || image->height() > limit);
+			if(scale)
+			{
+				const int longest = std::max(image->width(), image->height());
+				dimensions = Point(std::max(1, image->width() * limit / longest), std::max(1, image->height() * limit / longest));
+			}
 			auto bitmap = ENGINE->renderHandler().createImage(dimensions, CanvasScalingPolicy::IGNORE);
 			{
 				auto canvas = bitmap->getCanvas();
 				canvas.drawColor(Rect(Point(0, 0), dimensions), Colors::TRANSPARENCY);
-				canvas.draw(image, Point(0, 0));
+				if(scale)
+				{
+					auto original = ENGINE->renderHandler().createImage(Point(image->width(), image->height()), CanvasScalingPolicy::IGNORE);
+					auto source = original->getCanvas();
+					source.drawColor(Rect(0, 0, image->width(), image->height()), Colors::TRANSPARENCY);
+					source.draw(image, Point(0, 0));
+					canvas.drawScaled(source, Point(0, 0), dimensions);
+				}
+				else
+					canvas.draw(image, Point(0, 0));
 			}
 			bitmap->exportBitmap(file);
 			const auto size = boost::filesystem::file_size(file, error);
@@ -129,8 +186,8 @@ namespace
 			input.read(reinterpret_cast<char *>(result.pngBytes.data()), static_cast<std::streamsize>(size));
 			if(!input || static_cast<std::size_t>(input.gcount()) != result.pngBytes.size())
 				return unavailableThorVisualAsset(key);
-			result.width = static_cast<std::uint16_t>(image->width());
-			result.height = static_cast<std::uint16_t>(image->height());
+			result.width = static_cast<std::uint16_t>(dimensions.x);
+			result.height = static_cast<std::uint16_t>(dimensions.y);
 			if(!isThorVisualAssetPayloadValid(result))
 				return unavailableThorVisualAsset(key);
 			return result;
@@ -144,7 +201,29 @@ namespace
 
 void publishThorVisualAssets(const ThorContextRecord & context)
 {
-	const auto keys = collectThorContextVisualAssetKeys(context);
+	auto keys = collectThorContextVisualAssetKeys(context);
+	const bool adventure = context.contextId == ThorContextIds::ADVENTURE_MAP;
+	const bool battle = context.contextId == ThorContextIds::BATTLE || context.contextId == ThorContextIds::BATTLE_TACTICS;
+	if(context.contextId == ThorContextIds::BATTLE_RESULT)
+	{
+		keys.push_back(thorVisualAssetKey(ThorVisualAssetKind::INTERFACE, 16));
+		for(const auto & entry : context.browserEntries)
+			if(entry.target > 0)
+				keys.push_back(thorCreatureVisualAssetKey(entry.target - 1));
+	}
+	if(adventure || battle || context.contextId == ThorContextIds::TOWN_WINDOW || context.contextId == ThorContextIds::SPELLBOOK || context.contextId == ThorContextIds::BATTLE_RESULT)
+		keys.push_back(thorVisualAssetKey(ThorVisualAssetKind::INTERFACE, 0));
+	if(adventure || battle)
+		for(int id = adventure ? 1 : 8; id <= (adventure ? 7 : 15); ++id)
+			keys.push_back(thorVisualAssetKey(ThorVisualAssetKind::INTERFACE, id));
+	if(context.contextId == ThorContextIds::SPELLBOOK && context.spellbook && context.spellbook->valid())
+		for(const auto & row : context.spellbook->rows)
+		{
+			if(keys.size() >= THOR_VISUAL_ASSET_CACHE_MAX_ENTRIES)
+				break;
+			if(row.combat == context.spellbook->battle)
+				keys.push_back(thorVisualAssetKey(ThorVisualAssetKind::SPELL_EFFECT, row.id));
+		}
 	CAndroidVMHelper android;
 	auto & cache = thorVisualAssetCache();
 	for(const auto key : keys)

@@ -25,6 +25,16 @@ adaptations of them. Receive those changes through explicit upstream-base update
 Earlier roadmap priorities and completed slice contracts do not authorize expanding
 this scope. Preserve their validation history as history.
 
+Treat the lower screen as a gameplay companion. Prioritize shortcuts that save
+steps, large touch targets for controls that are small or crowded on the upper
+screen, and clear selection and confirmation for choices players make in play.
+Show the context needed to choose or act. Mirroring an upper-screen panel alone
+is insufficient grounds for a feature. When comparing slices, favor complete
+play sequences where the lower screen measurably reduces taps, navigation, or
+missed inputs across the sequence.
+
+For lower-screen UI work, follow the [graphical companion principles](docs/AYN_THOR_DISCOVERY.md#graphical-companion-principles) and check the complete interaction on the candidate device.
+
 Keep fork additions in the Android presentation, bounded JNI/plain-data transport,
 MainGUI owner adapters and necessary Thor packaging/lifecycle support. Reuse upstream
 callbacks and rules. Any shared-code change must be directly necessary for an
@@ -287,23 +297,30 @@ deliberate reconciliation are available. Never assume a named model will exist.
 
 ## Validation ladder
 
+Use the persistent Ubuntu 24.04 WSL distribution `Thor-Dev` by default for Thor
+development and testing on this workstation. Follow the [local development
+playbook](docs/AYN_THOR_BUILD_PLAYBOOK.md#local-development-with-thor-dev).
+Its Linux checkout is independent of Windows. Verify the intended source changes
+and pinned submodules are present before building. Preserve unrelated edits in
+both checkouts and keep the local Qt wrapper workaround out of product commits.
+
 During implementation, reuse established test infrastructure and run the cheapest
 meaningful checks after relevant changes, not the entire suite after every edit:
 
 1. Syntax/resource/contract/static checks relevant to changed files.
 2. Focused native tests in `test/thor/`, focused Android JVM tests in
    `android/vcmi-app/test/`, and nearby component tests.
-3. Relevant project-level configuration/build validation when the environment makes
-   it practical.
+3. Use the incremental Thor-Dev ARM64 build and verification for development
+   iterations that need an APK and for the integrated Android implementation
+   before candidate handoff. Run relevant native tests separately.
 4. `git diff --check`.
 5. Diff stat, changed-file inventory, and complete diff review.
 
 Before candidate publication, complete the Phase D checkpoint, close known gaps,
 perform the separate full-diff review, and run the appropriate consolidated regression
 checks. Reuse valid earlier results; rerun affected checks after fixes or when new
-evidence warrants it. Reserve full ARM64 builds for reviewed, integrated candidates,
-not small intermediate changes that focused checks can validate. The CI policy's
-failure/correction/rebuild gates remain mandatory.
+evidence warrants it. Reserve official GitHub Actions ARM64 candidates for reviewed,
+integrated changes. The CI failure, correction and rebuild gates remain mandatory.
 
 For documentation-only changes, check scope, consistency, duplication, and the full
 diff; do not launch native/Gradle builds, ARM64 candidates, or hardware cycles.
@@ -312,11 +329,11 @@ Use existing build directories and safe dependency/compiler/Gradle caches when
 compatible. Do not casually clear caches, rebuild dependencies, cache generated
 CMake/Qt/Gradle/APK trees, or weaken tests to accommodate the environment.
 
-Local or Codex Cloud validation stops after practical focused checks. Do not attempt
-to reproduce the complete Android ARM64 package when the documented Linux/JDK 17
-toolchain, dependency bundle, signing secret, or remote access is unavailable. The
-authoritative full package gate is the existing Thor workflow; state exactly which
-checks were not run and the next candidate action.
+Local builds use the Android debug key and `is.xyz.vcmi.thor.local`. Never use
+candidate secrets locally or count a local APK as official hardware acceptance.
+If Thor-Dev is unavailable, including in cloud workspaces, run practical focused
+checks and report missing coverage. Investigate actual build or test failures
+before publication. Follow the candidate policy below for the official package.
 
 ## CI and candidate policy
 

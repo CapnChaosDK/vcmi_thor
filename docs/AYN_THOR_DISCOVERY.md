@@ -51,6 +51,22 @@ Android presentation/lifecycle contract and future-family rules are maintained i
 [Thor command protocol](AYN_THOR_COMMAND_PROTOCOL.md). Both envelopes reuse the
 existing queue and MainGUI dispatch; no separate game-state engine is introduced.
 
+### Battle tactical companion (Slice 70)
+
+Under the Android Thor guard, StackQueue records the first six displayed boxes
+during its normal update. BattleConsole retains only the rendered hover lines,
+excluding log and entered text. BattleWindow reads these and the current live
+stack on MainGUI. Preserve those observation points when updating the upstream
+queue or console. No additional combat simulation or scheduler runs.
+
+The bounded ThorBattlePanel participates in semantic revision checks. The JNI
+payload contains nine header integers, effect triples and turn quadruples, plus
+the hint and row names. Keep these widths aligned with ThorBattlePanel.java.
+Hover-only changes reuse the revision so a changing preview cannot invalidate
+a command. The controller discards old revisions and restores the current
+snapshot on display recreation. Creature and SpellInt keys reference installed
+assets through the existing cache. The dashboard owns no command targets.
+
 ### Thor game-thread dispatch
 
 `GameEngine::mainLoop()` and `GameEngine::updateFrame()` provide the safe consumer location for one-shot Android requests that affect gameplay UI or issue client/server requests. The Thor bridge enqueues bounded plain data from the Android main thread and consumes it under the normal `MainGUI` frame path. Direct JNI calls from a lower-screen touch handler into gameplay code would violate thread ownership.
@@ -428,3 +444,36 @@ validation status and exact-candidate checklist are maintained in the
   Activity replay restores only current-revision data. Context/child transitions
   withdraw controls, and normal native activation republishes the live book.
   See the backlog contract and current structured candidate checklist.
+
+### Shared companion artwork (Slice 71)
+
+The Thor renderer loads a tile from DIBOXBCK and fixed IAM and ICM button frames through the existing visual cache. Keep interface kind 5 and IDs 0 through 15 aligned in ThorContext, ThorVisualAssetPublisher and Android. The existing dimension, payload, revision and cache bounds apply. No images ship with the fork.
+
+ThorSpellbookSupport publishes rows before requesting SpellInt images for up to 63 matching spells, leaving one cache entry for the texture. Android checks book revision and mode before accepting icons. Additional spells keep text controls. Preserve this publication order when updating the window adapter. ThorSkin draws inside existing hit bounds. No new gameplay commands or JNI descriptors are required.
+
+### Battle result and zoom (Slice 72)
+
+The Thor adapter in BattleResultWindow reads only the visible casualty list after tower filtering. Native result pages reuse the browser callback with two side headings followed by three pairs of read-only entries in attacker and defender order. Positive targets encode creature ID plus one for artwork only. Zero denotes text or padding. Keep these eight slots synchronized with ThorBrowserState and ThorResultDeck. No result row can invoke a command. Oversized labels or outcomes retain the existing paged summary.
+
+InfoWindows publishes result artwork after browser data. The existing cache supplies CPRSMALL, DIBOXBCK and interface ID 16 for IOK6432. Missing graphics leave the text and native action routes intact. On upstream updates, retain the filtered list and normal result window activation and dismissal callbacks.
+
+Android stores only the zoom preference alongside Map first. Recreating the lower display and leaving combat reuse Fit, 2x or 4x. New Adventure data determines the viewport. No coordinates or pending input are saved in preferences.
+
+## Graphical companion principles
+
+- Start with a frequent player decision. Put the information needed for it beside the action. Count taps across the whole journey, including the return. Town opens directly on Services and keeps detailed transfers on Army.
+- Give repeated controls stable locations. Separate selection from entry or confirmation. Reserve disabled targets so a second tap cannot trigger a newly positioned command. Keep page, tab and footer IDs outside row ranges.
+- Use the shared ThorSkin panels, readable text, gold outlines and a second selection cue. Fit long labels within their own bounds. Check both the 1080 × 1240 reference panel and smaller frames. Reserve space for haptics, navigation and gaps between targets.
+- Use installed portraits, creatures and building images for recognition. Keep labels and enabled state independent of image availability. Never bundle game assets. Limit decoded dimensions, bytes and cache entries. Accept only keys referenced by the current context and revision.
+- Preserve layout preferences and zoom across child windows. Discard transient targets, gestures and pending selections when owners change. Test drag cancellation, rapid taps, a second pointer, interrupted windows, display recreation and upper input on the physical device.
+- Send only bounded visible data. MainGUI rechecks ownership, stable identity, revision and availability before invoking the ordinary upstream action. Keep rule calculations and gameplay state in their native owners.
+
+### Town selector and dashboard (Slice 73)
+
+Adventure publishes up to 64 owned towns in sidebar order. Use the translated town name from the Town window because the map object label already includes the faction. One to five towns share the available height with a per-card cap. Larger rosters keep five fixed positions even on the last page. Drawing and hit testing use the same bounds. Each card adds a bounded faction name and four integers in order (ITPA frame, visiting portrait source, garrison portrait source, buildings this turn). The frame follows the upper town list including its fort and build-limit variants. Portraits require local ownership. Reserve eight Adventure skin keys within the 64-entry cache.
+
+SELECT_TOWN still only selects. Extended V1 command 40 carries the selected town ID. MainGUI refreshes the active Adventure snapshot and requires the same selected owned row, a live turn and an enabled ADVENTURE_VIEW_SELECTED shortcut. The normal callback opens the window. No new server or save operation is involved.
+
+Owned Town management supplies its frame, faction ID and resource totals in gold, wood, ore, mercury, sulfur, crystal and gems order. The window publishes artwork after the browser and management payload. Kind 6 identifies ITPA frames. Kind 7 encodes faction × 7 plus the existing service index. The installed faction building sheet supplies representative icons, with source dimensions capped at 256 pixels per side and output at 64. Service availability comes from the native browser. The icons do not imply ownership of a specific building level.
+
+On upstream updates, compare the sidebar frame convention, shortcut and service ordering with the adapters. Keep both JNI descriptors and array lengths synchronized with NativeMethods, the Java snapshots and the visual key validators. Preserve normal window activation, callback order and cache limits.

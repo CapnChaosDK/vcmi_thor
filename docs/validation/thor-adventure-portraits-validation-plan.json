@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "feature_id": "thor-adventure-portraits",
+  "title": "Graphical Adventure companion",
+  "summary": "Map first combines selectable hero portraits, movement and mana, map navigation and quick commands.",
+  "preparation": "Install the checksum-verified Thor APK with your own Heroes III data. Use a disposable save with several heroes, a spellbook, a town and a long travel route.",
+  "limitations": "The dashboard reserves map width for the two side columns. Use Full deck for the wider map. Artwork depends on installed data.",
+  "checks": [
+    {
+      "id": "portraits",
+      "title": "Portraits and selection",
+      "steps": "Open Adventure, Map, Map first. Compare the roster to the upper sidebar. Select two different portraits, including a sleeping hero. Check a custom portrait or missing image if available.",
+      "expected": "The correct hero centres once. Selected frame, name, movement and mana match the upper game. Portraits use installed artwork, with names and controls still available if an image is missing."
+    },
+    {
+      "id": "commands",
+      "title": "Adventure shortcuts",
+      "steps": "Use Next Hero, Sleep and Wake, open and close Spellbook, then open Towns and return via Map. End a turn in the disposable save.",
+      "expected": "Availability matches the game. Each tap executes once. Spellbook and Towns return to the dashboard. End Turn follows normal native prompts and the next player sees only their own roster."
+    },
+    {
+      "id": "routes",
+      "title": "Map and route controls",
+      "steps": "Zoom and pan, change levels where possible, inspect an object, plan and cancel a route. Confirm another route, stop, then continue when available. Tap near the map edges and portrait borders.",
+      "expected": "Tiles, markers and viewport align. No card tap selects a tile. Route controls have separate targets. Movement updates and Stop stays available during travel when permitted."
+    },
+    {
+      "id": "roster",
+      "title": "Roster and readability",
+      "steps": "Check zero, one and eight heroes where possible. Recruit or remove a hero. Compare long names, depleted movement and mana, full bars and sleeping cards at preferred display sizing.",
+      "expected": "Empty positions are inert. Cards stay in sidebar order. Green movement and blue mana stay within their tracks. Numeric totals remain readable and stale heroes disappear."
+    },
+    {
+      "id": "stale",
+      "title": "Interrupted input",
+      "steps": "Drag from a portrait onto the map, use two fingers, tap rapidly and change selection or open an upper modal during a held tap.",
+      "expected": "Cancelled, disabled and stale inputs do nothing. No duplicate command or action reaches a different hero or window."
+    },
+    {
+      "id": "restore",
+      "title": "Display, focus and full deck",
+      "steps": "Background and resume, toggle and reconnect the panel, reopen Adventure and relaunch. Check upper touch and controller input. Choose Full deck, try all four tabs and relaunch again.",
+      "expected": "One live panel returns with fresh data and the saved layout. Upper input and single-display play work normally. Full deck restores the original map and menus."
+    }
+  ]
+}

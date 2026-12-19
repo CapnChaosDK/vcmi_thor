@@ -422,6 +422,49 @@ void CAndroidVMHelper::publishThorServicePanel(std::uint64_t revision, const Tho
 		}, true);
 }
 
+void CAndroidVMHelper::publishThorBattlePanel(std::uint64_t revision, const ThorBattlePanel & panel, const std::string & hint)
+{
+	if(!panel.valid())
+		return;
+	callCustomMethod(NATIVE_METHODS_DEFAULT_CLASS, "publishThorBattlePanel", "(J[I[Ljava/lang/String;)V",
+		[revision, &panel, &hint](JNIEnv * env, jclass cls, jmethodID methodId)
+		{
+			// Nine header values, then effect triples and turn quadruples. Text starts with the visible hover hint.
+			std::vector<jint> data{panel.creatureId, panel.speed, panel.shots, panel.healthPercent,
+				panel.defender, panel.commanding, panel.moreEffects,
+				static_cast<jint>(panel.effects.size()), static_cast<jint>(panel.turns.size())};
+			std::vector<std::string> labels{hint};
+			for(const auto & effect : panel.effects)
+			{
+				data.insert(data.end(), {effect.spellId, effect.duration, effect.polarity});
+				labels.push_back(effect.name);
+			}
+			for(const auto & turn : panel.turns)
+			{
+				data.insert(data.end(), {turn.creatureId, turn.count, turn.roundOffset, turn.defender});
+				labels.push_back(turn.name);
+			}
+			if(env->PushLocalFrame(16) != JNI_OK)
+				return;
+			auto stringClass = env->FindClass("java/lang/String");
+			auto names = stringClass ? env->NewObjectArray(static_cast<jsize>(labels.size()), stringClass, nullptr) : nullptr;
+			auto values = names ? env->NewIntArray(static_cast<jsize>(data.size())) : nullptr;
+			if(values)
+			{
+				env->SetIntArrayRegion(values, 0, static_cast<jsize>(data.size()), data.data());
+				for(jsize i = 0; i < static_cast<jsize>(labels.size()) && !env->ExceptionCheck(); ++i)
+				{
+					auto label = thorJavaString(env, labels[i], i == 0 ? 256 : 128);
+					if(label)
+						env->SetObjectArrayElement(names, i, label);
+				}
+				if(!env->ExceptionCheck())
+					env->CallStaticVoidMethod(cls, methodId, static_cast<jlong>(revision), values, names);
+			}
+			env->PopLocalFrame(nullptr);
+		}, true);
+}
+
 void CAndroidVMHelper::publishThorCommands(std::uint64_t revision, const ThorExtended::State & state)
 {
 	if(!state.valid())
@@ -613,10 +656,12 @@ void CAndroidVMHelper::acknowledgeThorAction(std::uint64_t revision, ThorAction 
 
 void CAndroidVMHelper::publishThorHeroes(std::uint64_t revision, const std::vector<ThorHeroEntry> & heroes)
 {
-	callCustomMethod(NATIVE_METHODS_DEFAULT_CLASS, "publishThorHeroes", "(J[I[Ljava/lang/String;[I[I[I)V",
+	callCustomMethod(NATIVE_METHODS_DEFAULT_CLASS, "publishThorHeroes", "(J[I[Ljava/lang/String;[I[I[I[J[I)V",
 		[revision, &heroes](JNIEnv * env, jclass cls, jmethodID methodId)
 		{
 			const auto size = static_cast<jsize>(heroes.size());
+			jlongArray portraits = env->NewLongArray(size);
+			jintArray mana = env->NewIntArray(size * 2);
 			jintArray ids = env->NewIntArray(size);
 			jintArray movement = env->NewIntArray(size);
 			jintArray maximum = env->NewIntArray(size);
@@ -626,6 +671,10 @@ void CAndroidVMHelper::publishThorHeroes(std::uint64_t revision, const std::vect
 			for(jsize index = 0; index < size; ++index)
 			{
 				const auto & hero = heroes[index];
+				const jlong portrait = static_cast<jlong>(hero.portraitKey);
+				const jint points[] = {hero.mana, hero.manaLimit};
+				env->SetLongArrayRegion(portraits, index, 1, &portrait);
+				env->SetIntArrayRegion(mana, index * 2, 2, points);
 				const jint id = hero.id, move = hero.movement, max = hero.maximumMovement;
 				const jint state = (hero.selected ? 1 : 0) | (hero.sleeping ? 2 : 0);
 				env->SetIntArrayRegion(ids, index, 1, &id);
@@ -636,7 +685,9 @@ void CAndroidVMHelper::publishThorHeroes(std::uint64_t revision, const std::vect
 				env->SetObjectArrayElement(names, index, name);
 				env->DeleteLocalRef(name);
 			}
-			env->CallStaticVoidMethod(cls, methodId, static_cast<jlong>(revision), ids, names, movement, maximum, flags);
+			env->CallStaticVoidMethod(cls, methodId, static_cast<jlong>(revision), ids, names, movement, maximum, flags, portraits, mana);
+			env->DeleteLocalRef(portraits);
+			env->DeleteLocalRef(mana);
 			env->DeleteLocalRef(ids);
 			env->DeleteLocalRef(names);
 			env->DeleteLocalRef(movement);
@@ -648,7 +699,7 @@ void CAndroidVMHelper::publishThorHeroes(std::uint64_t revision, const std::vect
 
 void CAndroidVMHelper::publishThorTowns(std::uint64_t revision, const std::vector<ThorTownEntry> & towns)
 {
-	callCustomMethod(NATIVE_METHODS_DEFAULT_CLASS, "publishThorTowns", "(J[I[Ljava/lang/String;[I)V",
+	callCustomMethod(NATIVE_METHODS_DEFAULT_CLASS, "publishThorTowns", "(J[I[Ljava/lang/String;[I[Ljava/lang/String;[I)V",
 		[revision, &towns](JNIEnv * env, jclass cls, jmethodID methodId)
 		{
 			const auto size = static_cast<jsize>(towns.size());
@@ -656,6 +707,8 @@ void CAndroidVMHelper::publishThorTowns(std::uint64_t revision, const std::vecto
 			jintArray flags = env->NewIntArray(size);
 			jclass stringClass = env->FindClass("java/lang/String");
 			jobjectArray names = env->NewObjectArray(size, stringClass, nullptr);
+			jobjectArray factions = env->NewObjectArray(size, stringClass, nullptr);
+			jintArray cards = env->NewIntArray(size * 4);
 			for(jsize index = 0; index < size; ++index)
 			{
 				const auto & town = towns[index];
@@ -666,8 +719,15 @@ void CAndroidVMHelper::publishThorTowns(std::uint64_t revision, const std::vecto
 				jstring name = env->NewStringUTF(town.name.c_str());
 				env->SetObjectArrayElement(names, index, name);
 				env->DeleteLocalRef(name);
+				jstring faction = env->NewStringUTF(town.faction.c_str());
+				env->SetObjectArrayElement(factions, index, faction);
+				env->DeleteLocalRef(faction);
+				const jint card[] = {town.icon, town.visitingPortrait, town.garrisonPortrait, town.built};
+				env->SetIntArrayRegion(cards, index * 4, 4, card);
 			}
-			env->CallStaticVoidMethod(cls, methodId, static_cast<jlong>(revision), ids, names, flags);
+			env->CallStaticVoidMethod(cls, methodId, static_cast<jlong>(revision), ids, names, flags, factions, cards);
+			env->DeleteLocalRef(factions);
+			env->DeleteLocalRef(cards);
 			env->DeleteLocalRef(ids);
 			env->DeleteLocalRef(names);
 			env->DeleteLocalRef(flags);
@@ -965,7 +1025,7 @@ void CAndroidVMHelper::publishThorHeroManagement(std::uint64_t revision, const T
 void CAndroidVMHelper::publishThorTownManagement(std::uint64_t revision, const ThorTownManagement & management)
 {
 	callCustomMethod(NATIVE_METHODS_DEFAULT_CLASS, "publishThorTownManagement",
-		"(JIIILjava/lang/String;Z[I[I[Ljava/lang/String;[I[I[Ljava/lang/String;)V",
+		"(JIIILjava/lang/String;Z[I[I[Ljava/lang/String;[I[I[Ljava/lang/String;II[I)V",
 		[revision, &management](JNIEnv * env, jclass cls, jmethodID methodId)
 		{
 			const auto fill = [env](const auto & slots, jintArray & ids, jintArray & counts, jobjectArray & names)
@@ -993,11 +1053,14 @@ void CAndroidVMHelper::publishThorTownManagement(std::uint64_t revision, const T
 			jobjectArray garrisonNames, visitingNames;
 			fill(management.garrisonSlots, garrisonIds, garrisonCounts, garrisonNames);
 			fill(management.visitingSlots, visitingIds, visitingCounts, visitingNames);
+			jintArray resources = env->NewIntArray(management.resources.size());
+			env->SetIntArrayRegion(resources, 0, management.resources.size(), management.resources.data());
 			jstring heroName = env->NewStringUTF(management.visitingHeroName.c_str());
 			env->CallStaticVoidMethod(cls, methodId, static_cast<jlong>(revision), management.townId,
 				management.garrisonArmyId, management.visitingHeroId, heroName,
 				static_cast<jboolean>(management.locallyControllable), garrisonIds, garrisonCounts, garrisonNames,
-				visitingIds, visitingCounts, visitingNames);
+				visitingIds, visitingCounts, visitingNames, management.icon, management.faction, resources);
+			env->DeleteLocalRef(resources);
 			env->DeleteLocalRef(heroName);
 			env->DeleteLocalRef(garrisonIds);
 			env->DeleteLocalRef(garrisonCounts);

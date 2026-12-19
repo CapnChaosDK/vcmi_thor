@@ -5,8 +5,11 @@ final class ThorTownManagement
 {
     static final int ARMY_SIZE = 7;
     static final ThorTownManagement EMPTY = new ThorTownManagement(-1, -1, -1, "", false,
-            new int[0], new int[0], new String[0], new int[0], new int[0], new String[0]);
+            new int[0], new int[0], new String[0], new int[0], new int[0], new String[0], -1, -1, new int[0]);
 
+    final int icon;
+    final int faction;
+    final int[] resources;
     final int townId;
     final int garrisonArmyId;
     final int visitingHeroId;
@@ -23,8 +26,11 @@ final class ThorTownManagement
                                final String visitingHeroName, final boolean locallyControllable,
                                final int[] garrisonCreatureIds, final int[] garrisonCounts,
                                final String[] garrisonNames, final int[] visitingCreatureIds,
-                               final int[] visitingCounts, final String[] visitingNames)
+                               final int[] visitingCounts, final String[] visitingNames, final int icon, final int faction, final int[] resources)
     {
+        this.icon = icon;
+        this.faction = faction;
+        this.resources = resources;
         this.townId = townId;
         this.garrisonArmyId = garrisonArmyId;
         this.visitingHeroId = visitingHeroId;
@@ -42,16 +48,28 @@ final class ThorTownManagement
                                      final String visitingHeroName, final boolean locallyControllable,
                                      final int[] garrisonCreatureIds, final int[] garrisonCounts,
                                      final String[] garrisonNames, final int[] visitingCreatureIds,
-                                     final int[] visitingCounts, final String[] visitingNames)
+                                     final int[] visitingCounts, final String[] visitingNames, final int icon, final int faction, final int[] resources)
     {
-        if (townId < 0 || garrisonArmyId < 0 || (visitingHeroId >= 0 && visitingHeroId == garrisonArmyId)
+        if (resources == null || resources.length != 7 || townId < 0 || garrisonArmyId < 0 || (visitingHeroId >= 0 && visitingHeroId == garrisonArmyId)
                 || !armyValid(garrisonCreatureIds, garrisonCounts, garrisonNames)
                 || !armyValid(visitingCreatureIds, visitingCounts, visitingNames)
                 || (visitingHeroId < 0 && hasArmy(visitingCreatureIds)))
             return EMPTY;
         return new ThorTownManagement(townId, garrisonArmyId, visitingHeroId, visitingHeroName,
                 locallyControllable && visitingHeroId >= 0, garrisonCreatureIds.clone(), garrisonCounts.clone(),
-                cloneNames(garrisonNames), visitingCreatureIds.clone(), visitingCounts.clone(), cloneNames(visitingNames));
+                cloneNames(garrisonNames), visitingCreatureIds.clone(), visitingCounts.clone(), cloneNames(visitingNames), icon, faction, resources.clone());
+    }
+
+    boolean references(long key)
+    {
+        if (!complete() || key == 0) return false;
+        if (key == ThorVisualAssetKey.forTown(icon)) return true;
+        for (int service = 0; service < ThorTownServices.SERVICE_COUNT; ++service)
+            if (key == ThorVisualAssetKey.forService(faction, service)) return true;
+        for (int i = 0; i < ARMY_SIZE; ++i)
+            if (key == ThorVisualAssetKey.forCreature(garrisonCreatureIds[i])
+                    || key == ThorVisualAssetKey.forCreature(visitingCreatureIds[i])) return true;
+        return false;
     }
 
     boolean complete()

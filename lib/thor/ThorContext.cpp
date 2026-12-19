@@ -16,6 +16,7 @@ namespace
 			&& lhs.title == rhs.title
 			&& lhs.status == rhs.status
 			&& lhs.details == rhs.details
+			&& lhs.battlePanel == rhs.battlePanel
 			&& lhs.enabledActionMask == rhs.enabledActionMask
 			&& lhs.activeActionMask == rhs.activeActionMask
 			&& lhs.extendedCommands == rhs.extendedCommands
@@ -88,11 +89,13 @@ namespace
 			context.extendedCommands = {};
 		if(context.contextId == ThorContextIds::ADVENTURE_MAP)
 		{
-			std::erase_if(context.extendedCommands.enabled, [](int command) { return command != ThorExtended::ADVENTURE_SPELLBOOK; });
+			std::erase_if(context.extendedCommands.enabled, [](int command) { return command != ThorExtended::ADVENTURE_SPELLBOOK && command != ThorExtended::ENTER_TOWN; });
 			context.extendedCommands.active.clear();
 		}
 		else
 		{
+			std::erase(context.extendedCommands.enabled, ThorExtended::ENTER_TOWN);
+			std::erase(context.extendedCommands.active, ThorExtended::ENTER_TOWN);
 			std::erase(context.extendedCommands.enabled, ThorExtended::ADVENTURE_SPELLBOOK);
 			std::erase(context.extendedCommands.active, ThorExtended::ADVENTURE_SPELLBOOK);
 		}
@@ -135,6 +138,21 @@ namespace
 			{
 				context.nativeOwnerToken = nullptr;
 				context.nativeParentToken = nullptr;
+			}
+		}
+		if(context.battlePanel)
+		{
+			if((context.contextId != ThorContextIds::BATTLE && context.contextId != ThorContextIds::BATTLE_TACTICS)
+				|| context.actionSubjectId < 0 || !context.battlePanel->valid())
+				context.battlePanel.reset();
+			else
+			{
+				if(context.contextId == ThorContextIds::BATTLE_TACTICS)
+					context.battlePanel->turns.clear();
+				for(auto & effect : context.battlePanel->effects)
+					effect.name = thorBoundedText(std::move(effect.name));
+				for(auto & turn : context.battlePanel->turns)
+					turn.name = thorBoundedText(std::move(turn.name));
 			}
 		}
 		for(auto & detail : context.details)
@@ -250,9 +268,16 @@ namespace
 			}
 		}
 		for(auto & hero : context.heroes)
+		{
 			hero.name = thorBoundedText(std::move(hero.name));
+			if(!isThorHeroPortraitVisualAssetKey(hero.portraitKey))
+				hero.portraitKey = 0;
+		}
 		for(auto & town : context.towns)
+		{
 			town.name = thorBoundedText(std::move(town.name));
+			town.faction = thorBoundedText(std::move(town.faction));
+		}
 		if(context.contextId == ThorContextIds::SAVE_GAME)
 		{
 			bool invalid = !context.nativeOwnerToken || !context.nativeParentToken
@@ -310,7 +335,9 @@ namespace
 				+ THOR_TOWN_HALL_PAGE_SIZE - 1) / THOR_TOWN_HALL_PAGE_SIZE)
 			&& context.browserNativeKeys.size() == context.browserEntries.size();
 		const bool readOnlyBrowser = (context.contextId == ThorContextIds::THIEVES_GUILD
-			|| context.contextId == ThorContextIds::BATTLE_RESULT) && context.browserEntries.empty()
+			|| context.contextId == ThorContextIds::BATTLE_RESULT)
+			&& (context.browserEntries.empty() || (context.contextId == ThorContextIds::BATTLE_RESULT
+				&& thorResultRowsValid(context.browserEntries)))
 			&& context.browserNativeKeys.empty() && context.browserPageCount <= 2000;
 		const bool nativeBrowser = (context.contextId == ThorContextIds::SAVE_GAME
 			|| context.contextId == ThorContextIds::CAMPAIGN_BROWSER

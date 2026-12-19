@@ -36,6 +36,7 @@
 #include "../replay/ReplaySelectionWindow.h"
 
 #include "../../lib/CConfigHandler.h"
+#include "../../lib/IGameSettings.h"
 #include "../../lib/CPlayerState.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/gameState/QuestInfo.h"
@@ -871,7 +872,8 @@ std::vector<ThorHeroEntry> AdventureMapShortcuts::getThorHeroes()
 		result.push_back({hero->id.getNum(), hero->getObjectName().toString(&GAME->translator()),
 			hero->movementPointsRemaining(), hero->movementPointsLimit(),
 			hero == GAME->interface()->localState->getCurrentHero(),
-			GAME->interface()->localState->isHeroSleeping(hero)});
+			GAME->interface()->localState->isHeroSleeping(hero),
+			thorHeroPortraitVisualAssetKey(hero->getPortraitSource().getNum()), hero->mana, hero->manaLimit()});
 	}
 	return result;
 }
@@ -887,7 +889,14 @@ std::vector<ThorTownEntry> AdventureMapShortcuts::getThorTowns()
 	{
 		if(!town || town->tempOwner != GAME->interface()->playerID)
 			return {};
-		result.push_back({town->id.getNum(), town->getObjectName().toString(&GAME->translator()), town == selectedTown});
+		const auto portrait = [](const CGHeroInstance * hero)
+		{
+			return hero && hero->tempOwner == GAME->interface()->playerID ? hero->getPortraitSource().getNum() : -1;
+		};
+		const bool atLimit = town->built >= GAME->interface()->cb->getSettings().getInteger(EGameSettings::TOWNS_BUILDINGS_PER_TURN_CAP);
+		result.push_back({town->id.getNum(), GAME->translator().translate(town->getNameTextID()), town == selectedTown,
+			town->getFaction()->getNameTranslated(), static_cast<int>(town->getTown()->clientInfo.icons[town->hasFort()][atLimit]) + 2,
+			portrait(town->getVisitingHero()), portrait(town->getGarrisonHero()), static_cast<int>(town->built)});
 	}
 	return result;
 }

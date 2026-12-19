@@ -56,6 +56,7 @@ final class ThorBrowserState
     static ThorBrowserState copyOf(final String contextId, final int page, final int pageCount,
                                    final int[] targets, final String[] labels, final int[] flags)
     {
+        final boolean result = ThorContextIds.BATTLE_RESULT.equals(contextId);
         final boolean campaign = ThorContextIds.CAMPAIGN_BROWSER.equals(contextId);
         final boolean load = ThorContextIds.LOBBY_LOAD_GAME_SCENARIO.equals(contextId)
                 || ThorContextIds.SAVE_GAME.equals(contextId);
@@ -71,22 +72,36 @@ final class ThorBrowserState
                 || (pageCount == 0 ? page != 0 : page >= pageCount)
                 || targets == null || labels == null || flags == null
                 || targets.length != labels.length || targets.length != flags.length
-                || targets.length > maxRows || (dialog && targets.length != 0)
+                || targets.length > maxRows || (dialog && targets.length != 0 && !(result && targets.length == 8))
                 || (town && (page != 0 || pageCount != 1 || targets.length != ThorTownServices.SERVICE_COUNT))
                 || (hall && (page != 0 || pageCount != (targets.length + TOWN_HALL_PAGE_SIZE - 1) / TOWN_HALL_PAGE_SIZE))
                 || (pageCount == 0 && targets.length != 0))
             return EMPTY;
         for (int index = 0; index < targets.length; ++index)
         {
-            if (targets[index] < 0 || (!hall && !encounter && targets[index] > 10000) || labels[index] == null
+            if (targets[index] < 0 || (!result && !hall && !encounter && targets[index] > 10000) || labels[index] == null
                     || labels[index].length() > 128 || (flags[index] & ~7) != 0
                     || (town && targets[index] != index))
                 return EMPTY;
+            if (result)
+            {
+                if (flags[index] != 0 || (index < 2 && (targets[index] != 0 || labels[index].isEmpty()))
+                        || (targets[index] > 0 && labels[index].isEmpty())) return EMPTY;
+                continue; // Both sides can lose the same creature. These rows never submit actions.
+            }
             for (int earlier = 0; earlier < index; ++earlier)
                 if (targets[index] == targets[earlier])
                     return EMPTY;
         }
         return new ThorBrowserState(page, pageCount, targets.clone(), labels.clone(), flags.clone());
+    }
+
+    boolean referencesCasualty(long key)
+    {
+        if (targets.length != 8 || !ThorVisualAssetKey.isCreature(key)) return false;
+        for (int i = 2; i < targets.length; ++i)
+            if (targets[i] > 0 && targets[i] - 1 == ThorVisualAssetKey.typeId(key)) return true;
+        return false;
     }
 
     int rowCount()
@@ -296,6 +311,15 @@ final class ThorBrowserState
             return new float[]{left, bottom - target, left + cell, bottom};
         }
         return new float[4];
+    }
+
+    static float[] resultBounds(int control, float width, float height, float density, boolean replay)
+    {
+        if (control == CONTROL_BACK && !replay) return new float[4];
+        float[] bounds = encounterBounds(control, width, height * .975f, density, false);
+        if (!replay && control == CONTROL_PRIMARY && bounds[2] > bounds[0])
+            bounds[2] = width - bounds[0];
+        return bounds;
     }
 
     static int encounterControlAt(final float x, final float y, final float width, final float height,
