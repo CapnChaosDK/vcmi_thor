@@ -295,10 +295,14 @@ adb connect $device
 adb -s $device get-state
 adb -s $device shell getprop ro.product.model
 adb -s $device install -r -d <verified-apk-path>
-adb -s $device shell monkey -p is.xyz.vcmi.thor 1
+adb -s $device shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000 -n is.xyz.vcmi.thor/eu.vcmi.vcmi.ActivityLauncher
 adb -s $device shell pm path is.xyz.vcmi.thor
 adb -s $device shell pidof is.xyz.vcmi.thor
 ```
+
+For USB use the serial from `adb devices -l` and skip the wireless connection steps. For a development APK substitute `is.xyz.vcmi.thor.local` in the package portion of the component and package queries. Use the same MAIN/LAUNCHER intent for cold start and resume. If the task was started with a bare component or its origin is unknown, return through Recents.
+
+Mixing a bare `am start -n` cold start with a MAIN/LAUNCHER resume created a second Qt launcher above the game on the Thor. The UI thread blocked in `QtNative.startApplication`. During a resume check, compare `adb -s $device shell dumpsys activity activities` before and after. The same SDL activity should remain above a single launcher in the same task.
 
 Keep automated device work limited to connection, installation, launch, process/display/log checks, and state checks. The user performs the behavioral hardware validation.
 

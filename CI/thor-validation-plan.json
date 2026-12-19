@@ -2,7 +2,7 @@
   "schema_version": 1,
   "feature_id": "thor-town-dashboard",
   "title": "Graphical Town selector and dashboard",
-  "summary": "Select and enter a town from Adventure, use services and manage armies on the lower display. Check singular battle losses.",
+  "summary": "Check the larger town cards, hero and troop labels, dialog headers, service actions and return to the running game. Verify singular battle losses.",
   "preparation": "Install the checksum-verified official APK on an AYN Thor with player-installed data. Use a disposable save with multiple towns, a visiting hero, troops, resources and a nearby battle. Start in Map first at 4x.",
   "limitations": "The selector lists up to 64 owned towns, five per page. Artwork depends on installed data and cache limits. Service icons identify services and do not indicate building level. The native window determines availability.",
   "checks": [
@@ -10,13 +10,13 @@
       "id": "select",
       "title": "Select without entering",
       "steps": "Open Towns in Map first. Compare names, factions, portraits and buildings today with the upper display. Tap a different card twice outside Enter. Return via Map and repeat from Full deck.",
-      "expected": "Map first opens a dedicated list. Selection centres the correct town. Only the selected card enables Enter Town. Map returns at 4x and the saved layout remains unchanged."
+      "expected": "With one or two towns the cards expand. Each faction appears once. Selection centres the correct town. Only the selected card enables Enter Town. Map returns at 4x without changing the saved layout."
     },
     {
       "id": "paging",
       "title": "Roster and artwork",
       "steps": "Try six or more towns and long names. Page both ways and change selection from above. Check an empty roster and missing optional art where available.",
-      "expected": "Five cards fit without overlap. Paging never selects. Upper selection brings the corresponding page into view. Empty or missing artwork leaves readable labels and no stale controls."
+      "expected": "Five cards fit without overlap on a full page. The final partial page keeps the same target positions. Paging never selects. Upper selection brings the corresponding page into view. Missing art leaves readable labels."
     },
     {
       "id": "dashboard",
@@ -28,19 +28,25 @@
       "id": "services",
       "title": "Use Town services",
       "steps": "Build through Town Hall and recruit troops. Visit Tavern, Mage Guild, Marketplace, Blacksmith and Shipyard where available. Cancel a confirmation and try disabled buttons.",
-      "expected": "Each enabled tile opens its own native service. Disabled tiles do nothing. Cancelling leaves state intact and successful actions refresh resources, building counts and troops."
+      "expected": "Town and building names fit above the divider. Recruitment shows the town below its heading and the total below the divider. No text overlaps Haptics. Enabled tiles open the corresponding service. Disabled tiles do nothing. Cancelling leaves state intact and successful actions refresh resources, construction and troops."
     },
     {
       "id": "army",
       "title": "Army transfers",
-      "steps": "Open Army, transfer a legal stack, attempt a prohibited transfer, then return to Services. Try a town without a visitor.",
-      "expected": "Icons, counts and names agree with the upper display. Transfers follow native rules, pending input cannot repeat and unavailable transfers stay disabled."
+      "steps": "Open Army, transfer a legal stack, attempt a prohibited transfer, then return to Services. Try a town without a visitor. Compare a single creature and a larger stack. Check a garrison with troops and no hero.",
+      "expected": "Icons, counts and names agree with the upper display. Transfers follow native rules, pending input cannot repeat and unavailable transfers stay disabled. A single creature uses its singular name. Garrison hero indicates whether a hero is present independently of troops."
     },
     {
       "id": "interrupt",
       "title": "Stale input and recovery",
       "steps": "Drag off Enter, a service and Back. Add a second finger, tap rapidly, change town above while holding a card, open a modal, toggle or reconnect the display and background/resume. Test upper touch, controller and single-screen play.",
       "expected": "Only the current enabled target acts once. No old press survives a change. One current presentation recovers without stealing focus."
+    },
+    {
+      "id": "resume",
+      "title": "Resume the existing game",
+      "steps": "Cold start from the app icon. Open Town, press Home, then tap the same app icon. Repeat using Recents. Try a service and return to Adventure.",
+      "expected": "The same town resumes without a second launcher, freeze or duplicate panel. Controls respond and the map retains zoom. The temporary Army tab may return to Services."
     },
     {
       "id": "result",

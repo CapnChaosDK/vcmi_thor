@@ -1499,19 +1499,24 @@ final class ThorSecondScreenPresentation extends Presentation
             paint.setTextAlign(Paint.Align.CENTER);
             paint.setFakeBoldText(true);
             paint.setColor(TEXT);
+            final float left = frame.left + frame.width() * .06f;
+            final float headerRight = hapticsToggleBounds().left - bevel;
+            final float headerX = (left + headerRight) * .5f;
+            final boolean named = !recruitment.townName.isEmpty();
             drawFittedText(canvas, getContext().getString(R.string.thor_recruitment_title),
-                    frame.centerX(), frame.top + frame.height() * 0.065f, frame.width() * 0.78f,
-                    Math.min(36f * density, frame.height() * 0.060f));
+                    headerX, frame.top + frame.height() * (named ? .052f : .074f), headerRight - left,
+                    Math.min(36f * density, frame.height() * .047f));
             paint.setFakeBoldText(false);
+            paint.setColor(GOLD);
+            if (named)
+                drawFittedText(canvas, recruitment.townName, headerX, frame.top + frame.height() * .103f,
+                        headerRight - left, Math.min(29f * density, frame.height() * .036f));
             paint.setColor(PARCHMENT_DARK);
-            drawFittedText(canvas, recruitment.townName, frame.centerX(), frame.top + frame.height() * 0.125f,
-                    frame.width() * 0.82f, Math.min(29f * density, frame.height() * 0.047f));
             drawFittedText(canvas, getContext().getString(R.string.thor_recruitment_total) + ": "
                             + (recruitment.totalCost.isEmpty() ? "0" : recruitment.totalCost),
                     frame.centerX(), frame.top + frame.height() * 0.178f, frame.width() * 0.86f,
                     Math.min(24f * density, frame.height() * 0.039f));
 
-            final float left = frame.left + frame.width() * 0.06f;
             final float right = frame.right - frame.width() * 0.06f;
             final float rowTop = frame.top + frame.height() * 0.225f;
             final float rowHeight = frame.height() * 0.078f;
@@ -2266,13 +2271,17 @@ final class ThorSecondScreenPresentation extends Presentation
         private void drawBuildConfirmationDashboard(final Canvas canvas, final RectF frame,
                                                     final float dividerY, final float bevel, final float density)
         {
+            paint.setStyle(Paint.Style.FILL);
             paint.setTextAlign(Paint.Align.CENTER);
             paint.setFakeBoldText(true);
             paint.setColor(TEXT);
-            drawFittedText(canvas, title, frame.centerX(), frame.top + frame.height() * 0.16f,
-                    frame.width() * 0.84f, Math.min(38f * density, frame.height() * 0.08f));
-            drawFittedText(canvas, detailLines[0], frame.centerX(), frame.top + frame.height() * 0.33f,
-                    frame.width() * 0.86f, Math.min(34f * density, frame.height() * 0.07f));
+            final float headerTop = hapticsToggleBounds().bottom + bevel;
+            final float headerHeight = dividerY - headerTop;
+            drawFittedText(canvas, title, frame.centerX(), headerTop + headerHeight * .24f,
+                    frame.width() * .84f, Math.min(38f * density, headerHeight * .34f));
+            paint.setColor(GOLD);
+            drawFittedText(canvas, detailLines[0], frame.centerX(), headerTop + headerHeight * .71f,
+                    frame.width() * .86f, Math.min(34f * density, headerHeight * .30f));
             paint.setFakeBoldText(false);
             paint.setColor(PARCHMENT_DARK);
             final boolean shipyard = ThorContextIds.SHIPYARD.equals(contextId);
@@ -2425,7 +2434,7 @@ final class ThorSecondScreenPresentation extends Presentation
                     canvas.drawRoundRect(row, bevel, bevel, paint);
                     paint.setStyle(Paint.Style.FILL);
                     paint.setColor(occupied ? PARCHMENT_DARK : MUTED_TEXT);
-                    final String text = occupied ? townArmyName(key) + " × " + townArmyCount(key)
+                    final String text = occupied ? townArmyCount(key) + " " + townArmyName(key)
                             : getContext().getString(R.string.thor_army_empty);
                     if (occupied && drawVisualAsset(canvas, ThorVisualAssetKey.forCreature(townArmyCreatureId(key)),
                             new RectF(row.left, row.top, row.left + row.height(), row.bottom)))
@@ -2530,7 +2539,7 @@ final class ThorSecondScreenPresentation extends Presentation
             {
                 float x = left + side * w * .454f;
                 float width = w * .436f;
-                String label = getContext().getString(side == 0 ? R.string.thor_town_garrison : R.string.thor_town_visiting_hero);
+                String label = getContext().getString(side == 0 ? R.string.thor_town_garrison_hero : R.string.thor_town_visiting_hero);
                 drawFittedText(canvas, label + " · " + townHeroName(detailLines[3 - side]), x + width / 2,
                         top + .387f * h, width, .028f * h);
                 if (!townManagement.complete()) continue;
@@ -3539,10 +3548,12 @@ final class ThorSecondScreenPresentation extends Presentation
             final float width = frame.width() - bevel * 6f;
             final float navigationHeight = Math.max(34f * getResources().getDisplayMetrics().density,
                     (frame.bottom - top) * 0.11f);
-            final float bottom = frame.bottom - bevel * 3f - navigationHeight - gap;
-            final float height = (bottom - top - gap * (ThorAdventureLayout.TOWN_ROWS_PER_PAGE - 1))
-                    / ThorAdventureLayout.TOWN_ROWS_PER_PAGE;
-            final float rowTop = top + pageRow * (height + gap);
+            final float available = frame.bottom - bevel * 3f - top;
+            final float height = ThorAdventureLayout.townRowHeight(towns.ids.length, available, gap,
+                    navigationHeight, frame.height());
+            final float offset = towns.ids.length <= ThorAdventureLayout.TOWN_ROWS_PER_PAGE
+                    ? Math.max(0f, (available + gap - towns.ids.length * (height + gap)) / 2f) : 0f;
+            final float rowTop = top + offset + pageRow * (height + gap);
             return new RectF(left, rowTop, left + width, rowTop + height);
         }
 
@@ -3620,22 +3631,31 @@ final class ThorSecondScreenPresentation extends Presentation
                 row.right = enter.left;
                 float pad = row.width() * .016f;
                 row.inset(pad, row.height() * .08f);
-                float art = Math.min(row.height() * 1.5f, row.width() * .2f);
+                float art = Math.min(row.height() * 1.5f, row.width() * .26f);
                 if (drawVisualAsset(canvas, towns.icon(index), new RectF(row.left, row.top, row.left + art, row.bottom)))
                     row.left += art + pad;
-                float hero = Math.min(row.height(), row.width() * .13f);
+                float hero = Math.min(row.height(), row.width() * .16f);
                 drawTownHero(canvas, row, hero, towns.visitor(index), R.string.thor_town_visitor_short);
                 drawTownHero(canvas, row, hero, towns.garrison(index), R.string.thor_town_garrison);
                 paint.setStyle(Paint.Style.FILL);
                 paint.setColor(TEXT);
                 paint.setFakeBoldText(selected);
                 drawEllipsizedText(canvas, (selected ? "● " : "") + towns.names[index], row.centerX(),
-                        row.top + row.height() * .28f, row.width(), row.height() * .43f);
+                        row.top + row.height() * .28f, row.width(), Math.min(row.height() * .43f, frame.height() * .056f));
                 paint.setFakeBoldText(false);
                 paint.setColor(GOLD);
-                drawFittedText(canvas, getContext().getString(R.string.thor_town_built_count,
-                        towns.factions[index], towns.built(index)), row.centerX(), row.top + row.height() * .77f,
-                        row.width(), row.height() * .34f);
+                if (row.height() > frame.height() * .18f)
+                {
+                    drawFittedText(canvas, towns.factions[index], row.centerX(), row.top + row.height() * .56f,
+                            row.width(), frame.height() * .043f);
+                    paint.setColor(TEXT);
+                    drawFittedText(canvas, getContext().getString(R.string.thor_town_built_today, towns.built(index)),
+                            row.centerX(), row.top + row.height() * .81f, row.width(), frame.height() * .035f);
+                }
+                else
+                    drawFittedText(canvas, getContext().getString(R.string.thor_town_built_count,
+                            towns.factions[index], towns.built(index)), row.centerX(), row.top + row.height() * .77f,
+                            row.width(), row.height() * .34f);
             }
             paint.setFakeBoldText(false);
 

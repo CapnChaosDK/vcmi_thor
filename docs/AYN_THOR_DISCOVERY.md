@@ -470,7 +470,7 @@ Android stores only the zoom preference alongside Map first. Recreating the lowe
 
 ### Town selector and dashboard (Slice 73)
 
-Adventure publishes up to 64 owned towns in sidebar order. Each card adds a bounded faction name and four integers in order (ITPA frame, visiting portrait source, garrison portrait source, buildings this turn). The frame follows the upper town list including its fort and build-limit variants. Portraits require local ownership. Reserve eight Adventure skin keys within the 64-entry cache.
+Adventure publishes up to 64 owned towns in sidebar order. Use the translated town name from the Town window because the map object label already includes the faction. One to five towns share the available height with a per-card cap. Larger rosters keep five fixed positions even on the last page. Drawing and hit testing use the same bounds. Each card adds a bounded faction name and four integers in order (ITPA frame, visiting portrait source, garrison portrait source, buildings this turn). The frame follows the upper town list including its fort and build-limit variants. Portraits require local ownership. Reserve eight Adventure skin keys within the 64-entry cache.
 
 SELECT_TOWN still only selects. Extended V1 command 40 carries the selected town ID. MainGUI refreshes the active Adventure snapshot and requires the same selected owned row, a live turn and an enabled ADVENTURE_VIEW_SELECTED shortcut. The normal callback opens the window. No new server or save operation is involved.
 

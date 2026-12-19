@@ -894,7 +894,7 @@ std::vector<ThorTownEntry> AdventureMapShortcuts::getThorTowns()
 			return hero && hero->tempOwner == GAME->interface()->playerID ? hero->getPortraitSource().getNum() : -1;
 		};
 		const bool atLimit = town->built >= GAME->interface()->cb->getSettings().getInteger(EGameSettings::TOWNS_BUILDINGS_PER_TURN_CAP);
-		result.push_back({town->id.getNum(), town->getObjectName().toString(&GAME->translator()), town == selectedTown,
+		result.push_back({town->id.getNum(), GAME->translator().translate(town->getNameTextID()), town == selectedTown,
 			town->getFaction()->getNameTranslated(), static_cast<int>(town->getTown()->clientInfo.icons[town->hasFort()][atLimit]) + 2,
 			portrait(town->getVisitingHero()), portrait(town->getGarrisonHero()), static_cast<int>(town->built)});
 	}

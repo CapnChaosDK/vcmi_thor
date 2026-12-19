@@ -59,7 +59,7 @@ Status values: `planned`, `proposed`, `approved`, `in progress`, `awaiting CI`, 
 
 ## Current state
 
-- [Slice 73](#slice-73--graphical-town-selector-and-dashboard) adds graphical Town selection and direct service access. Official CI and physical acceptance are pending.
+- [Slice 73](#slice-73--graphical-town-selector-and-dashboard) includes the Town UI follow-up tested locally over USB. Replacement candidate CI and physical acceptance are pending.
 
 - The user accepted [Slice 72 — Battle result and Adventure zoom](#slice-72--battle-result-and-adventure-zoom)
   after focused AYN Thor testing. The feature round is closed. The candidate
@@ -3621,3 +3621,11 @@ GitHub digest, and the APK matched receipt SHA-256
 - Battle results use the singular translated creature name for one casualty in illustrated and text results. Larger counts retain the plural.
 - [Architecture and graphical principles](docs/AYN_THOR_DISCOVERY.md#graphical-companion-principles) cover the native owner, asset budget and fallback. The [candidate checklist](CI/thor-validation-plan.json) covers the complete journey and remaining result checks.
 - Review caught and corrected a stale hero portrait reference in Town and reserved the Enter target across selection changes. Thor-Dev passed 201 native and 213 Android tests. The verified local ARM64 debug-signed APK SHA-256 was `4387bd4abad4f45149848757fc50f65653450907e25df5c49322f1af17e2dc3c`. Official CI and hardware validation remain pending.
+
+### Slice 73 UI follow-up and launcher investigation
+
+- [First candidate CI](https://github.com/CapnChaosDK/vcmi_thor/actions/runs/50492312362) passed for `ad70cf616d0c5a2a532b6355d155f10dc8414b7f`. The ZIP SHA-256 was `db7bfd139cbbc26208a07ba5099d658387317d3d7624a8d49a5808ea4ece8842`. The installed official APK matched `515d2619b6bdc44d956a382d2772afdcf8c2fc6443d0dbd34970957823424330`. USB checks exposed repeated faction names, ambiguous hero labels, plural single stacks, unused selector space and overlapping dialog headers. This was partial testing.
+- Short rosters now expand in both layouts. The native adapters provide the translated town name and count-specific creature name. The dashboard identifies the garrison hero separately from the army. Recruitment and construction headings clear the divider and Haptics.
+- Thor-Dev passed 201 native and 214 Android tests. On the Thor the installed local ARM64 APK matched `596dc0e2aafdad54babe1a1c7c236fb6e62d098072e78d741f8239dc18420411`. The copied Reclamation save showed two expanded cards, Richmond with 1 Skeleton, 15 Goblins and 9 Wolf Riders, a readable Town Hall confirmation and Agoura recruitment. Recruiting both stacks left 20,900 gold and troops without a garrison hero. The save checksum was unchanged.
+- The first candidate ANR trace showed a second launcher waiting in Qt startup after mismatched ADB intents. Two [matching launcher resumes](docs/AYN_THOR_BUILD_PLAYBOOK.md#ayn-thor-installation-and-smoke-check) and Recents retained the same SDL activity and process on the local build. Army returned to Services. The Android launch mode is unchanged. The mixed-intent path remains a known risk.
+- Review covered shared drawing and touch bounds, stable paging, cancellation and header spacing. The [replacement checklist](CI/thor-validation-plan.json) retains the wider device checks, including paging beyond five towns. Official CI and user hardware acceptance remain pending.

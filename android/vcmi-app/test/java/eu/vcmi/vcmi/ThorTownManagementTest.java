@@ -15,6 +15,29 @@ public class ThorTownManagementTest
     private static final String[] EMPTY_NAMES = {"", "", "", "", "", "", ""};
 
     @Test
+    public void shortRostersUseFreeSpaceAndPagedRostersKeepStableTargets()
+    {
+        for (float height : new float[]{720f, 1080f, 1240f})
+        {
+            float available = height * .60f;
+            float gap = 8f;
+            float nav = 80f;
+            assertEquals(0f, ThorAdventureLayout.townRowHeight(0, available, gap, nav, height), .01f);
+            float single = ThorAdventureLayout.townRowHeight(1, available, gap, nav, height);
+            float pair = ThorAdventureLayout.townRowHeight(2, available, gap, nav, height);
+            float five = ThorAdventureLayout.townRowHeight(5, available, gap, nav, height);
+            assertTrue(single > pair && pair > five);
+            assertEquals(available, pair * 2 + gap, .01f);
+            assertEquals(available, five * 5 + gap * 4, .01f);
+            for (int count = 6; count <= ThorTownRoster.MAX_TOWNS; ++count)
+            {
+                float row = ThorAdventureLayout.townRowHeight(count, available, gap, nav, height);
+                assertEquals(available, row * 5 + gap * 5 + nav, .01f);
+            }
+        }
+    }
+
+    @Test
     public void townEntryUsesOnlyTheSelectedCardAndItsStableId()
     {
         int[] cards = {2, 5, -1, 0, 7, -1, 9, 1};

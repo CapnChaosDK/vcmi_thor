@@ -117,6 +117,7 @@
     <string name="thor_tab_actions">Actions</string>
     <string name="thor_tab_heroes">Heroes</string>
     <string name="thor_town_enter">Enter Town</string>
+    <string name="thor_town_built_today">Built today %1$d</string>
     <string name="thor_town_built_count">%1$s · Built today %2$d</string>
     <string name="thor_town_resources">Gold %1$d · Wood %2$d · Ore %3$d</string>
     <string name="thor_town_rare">Mercury %1$d · Sulfur %2$d · Crystal %3$d · Gems %4$d</string>

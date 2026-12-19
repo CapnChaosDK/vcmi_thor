@@ -144,8 +144,9 @@ namespace
 					{
 						slot.occupied = true;
 						slot.creatureId = stack->getCreatureID().getNum();
-						slot.creatureName = stack->getCreature()->getNamePluralTranslated();
 						slot.count = stack->getCount();
+						slot.creatureName = slot.count == 1 ? stack->getCreature()->getNameSingularTranslated()
+							: stack->getCreature()->getNamePluralTranslated();
 						slot.visualAssetKey = thorCreatureVisualAssetKey(slot.creatureId);
 					}
 			}
