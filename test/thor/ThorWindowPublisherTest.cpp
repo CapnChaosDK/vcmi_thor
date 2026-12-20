@@ -251,6 +251,34 @@ TEST_F(ThorContextWindowPublisherTest, InvalidRecruitmentClearsPayloadAndDoesNot
 	EXPECT_EQ(bridge.calls, (std::vector<std::string>{"context", "actions"}));
 }
 
+TEST_F(ThorContextWindowPublisherTest, TownPublishesLateHiringChargeOnce)
+{
+	auto context = windowContext(ThorContextIds::TOWN_WINDOW);
+	auto & town = context.townManagement.emplace();
+	town.townId = town.garrisonArmyId = 12;
+	town.visitingHeroId = 19;
+	town.visitingHeroName = "Clavius";
+	for(std::size_t i = 0; i < town.garrisonSlots.size(); ++i)
+	{
+		town.garrisonSlots[i].armyId = 12;
+		town.visitingSlots[i].armyId = 19;
+		town.garrisonSlots[i].slot = town.visitingSlots[i].slot = static_cast<int>(i);
+	}
+	town.resources[0] = 19900;
+	publish(context);
+	const auto before = store.snapshot().revision;
+	bridge = {};
+	town.resources[0] = 17400;
+	publish(context);
+	ASSERT_TRUE(bridge.sent.townManagement);
+	EXPECT_EQ(bridge.sent.townManagement->resources[0], 17400);
+	EXPECT_EQ(bridge.sent.townManagement->visitingHeroName, "Clavius");
+	EXPECT_EQ(store.snapshot().revision, before + 1);
+	bridge = {};
+	publish(context);
+	EXPECT_TRUE(bridge.calls.empty());
+}
+
 TEST_F(ThorContextWindowPublisherTest, TownVisualsFollowOwnedTownManagement)
 {
 	auto context = windowContext(ThorContextIds::TOWN_WINDOW);

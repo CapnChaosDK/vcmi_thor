@@ -1014,7 +1014,8 @@ final class ThorSecondScreenPresentation extends Presentation
             paint.setColor(GOLD);
             canvas.drawLine(frame.left + bevel * 2f, dividerY, frame.right - bevel * 2f, dividerY, paint);
 
-            if (battleDashboard || ThorContextIds.TOWN_WINDOW.equals(contextId) || ThorContextIds.SPELLBOOK.equals(contextId) || adventure
+            if (battleDashboard || ThorContextIds.TAVERN.equals(contextId) || ThorContextIds.TOWN_WINDOW.equals(contextId)
+                    || ThorContextIds.SPELLBOOK.equals(contextId) || adventure
                     || ThorContextIds.BATTLE_RESULT.equals(contextId))
             {
                 RectF inner = new RectF(frame);
@@ -1063,7 +1064,7 @@ final class ThorSecondScreenPresentation extends Presentation
             }
             else if (ThorContextIds.TAVERN.equals(contextId))
             {
-                tavernDeck.draw(canvas, paint, getContext(), title, layout, density);
+                tavernDeck.draw(canvas, paint, getContext(), title, layout, skin, this::drawVisualAsset, hapticsToggleBounds().left);
             }
             else if (recruitmentContext)
             {
@@ -1471,7 +1472,8 @@ final class ThorSecondScreenPresentation extends Presentation
             final float density = getResources().getDisplayMetrics().density;
             final float bevel = adventureBevel();
             final float width = Math.min(138f * density, frame.width() * 0.36f);
-            final float height = ThorBattleControls.isBattle(contextId) || ThorContextIds.TOWN_WINDOW.equals(contextId) || dashboardTowns
+            final float height = ThorBattleControls.isBattle(contextId) || ThorContextIds.TAVERN.equals(contextId)
+                    || ThorContextIds.TOWN_WINDOW.equals(contextId) || dashboardTowns
                     ? Math.min(36f * density, frame.height() * .075f) : 36f * density;
             return new RectF(frame.right - bevel * 3f - width, frame.top + bevel * 2f,
                     frame.right - bevel * 3f, frame.top + bevel * 2f + height);
@@ -2474,7 +2476,7 @@ final class ThorSecondScreenPresentation extends Presentation
             paint.setTextAlign(Paint.Align.CENTER);
             paint.setFakeBoldText(true);
             paint.setColor(TEXT);
-            drawFittedText(canvas, getContext().getString(R.string.thor_town_garrison),
+            drawFittedText(canvas, detailLines[3].isEmpty() ? getContext().getString(R.string.thor_town_garrison) : detailLines[3],
                     left + columnWidth * 0.5f, listTop - frame.height() * .018f, columnWidth * 0.92f,
                     Math.min(20f * density, rowHeight * 0.56f));
             drawFittedText(canvas, visitingTitle, left + columnWidth + gap + columnWidth * 0.5f,

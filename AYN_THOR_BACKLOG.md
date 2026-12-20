@@ -59,6 +59,8 @@ Status values: `planned`, `proposed`, `approved`, `in progress`, `awaiting CI`, 
 
 ## Current state
 
+- [Slice 76](#slice-76--graphical-tavern-and-hero-hiring) is the accepted gameplay baseline. The user accepted focused Town coverage on the official candidate.
+
 - The user accepted [Slice 75](#slice-75-acceptance) on the official AYN Thor build. [PR #76](https://github.com/CapnChaosDK/vcmi_thor/pull/76) delivers graphical recruitment and army preparation.
 - The user accepted [Slice 74](#slice-74-acceptance) on the official AYN Thor build. [PR #75](https://github.com/CapnChaosDK/vcmi_thor/pull/75) delivers graphical construction and direct game menu access.
 - The user accepted [Slice 73](#slice-73-acceptance) on the official AYN Thor build. [PR #74](https://github.com/CapnChaosDK/vcmi_thor/pull/74) carries the accepted tree, including the Adventure and Battle work from PRs #72 and #73. Slice 72 was accepted separately and is included in this candidate.
@@ -3670,3 +3672,26 @@ GitHub digest, and the APK matched receipt SHA-256
 - Individual Town recruitment, construction and army transfers worked. One free slot excluded a blocked stack from Spend. A full army blocked Buy until switching to a matching Goblin variant. Seven Goblins joined an existing stack for 280 gold, leaving 20,800. Wolf Riders were skipped.
 - Both Adventure layouts, upper touch and background/resume worked. The test session returned to the main menu without saving. All seven upstream and two legacy save checksums were unchanged.
 - **Untested on this APK** were Adventure dwelling recruitment (none reachable in the explored areas), war machines, automatic merging to free a slot, seven-tier and paginated rosters, compact frames, long names, missing artwork, multi-resource and unaffordable purchases, extra resource pages, simultaneous pointers, upper changes during a held gesture, physical controls, display reconnection and single-display fallback.
+
+## Slice 76 — Graphical Tavern and hero hiring
+
+- **Hardware validated for the tested Town journey.** Town and Adventure share the [Tavern companion](docs/AYN_THOR_DISCOVERY.md#tavern-companion-slice-58) and [one guided candidate checklist](CI/thor-validation-plan.json).
+- Two fixed portrait cards compare class, level, specialty and starting armies. The selected hero shows skills, with paged Details and Rumor. Text remains available without installed art. The Guild and upper inspection retain their native owners.
+- Invitations show four portraits per page. The current hire stays separate from the replacement. Random hides its result. Review repeats the hero, army, destination, replacement when enabled and gold calculation. Back restores the previous page. Only Hire spends through the native route.
+- Completeness review covered disabled and empty slots, transient input, modal return, interrupted Review, stale pool entries, upper changes, parent roster refresh and the existing server rejection route. Release review tightened visible-page checks and improved contrast. The final candidate includes the corrections below.
+- Thor-Dev passed 205 native and 220 Android tests. The debug-signed local ARM64 APK matched SHA-256 e6418ad5c380384ae15765acd79296c1bc73ef1df7d0503bcb59daff546654fb. The upstream overlay and validation plan checks passed.
+
+### Slice 76 local device follow-up
+
+- The first local build showed 19,900 on both Town tabs after the upper balance reached 17,400. Reopening and closing Tavern restored it. The Town now republishes on the separate resource notification. Army names both heroes.
+- The revised cards use full portraits and larger stack art. Details pairs the army with labelled skills and installed icons. Review lists the starting gold, charge and remaining balance once.
+- Local ARM64 SHA-256 93a84bc7d2195802c187ca79bf9d28d85d4185cd7eebebd2309cb6a929eceef9 passed 206 native and 220 Android tests. On the connected Thor, Reclamation at Agoura went from 22,400 to 19,900 after Halon and 17,400 after Clavius. Services and Army matched without reopening Tavern. Halon retained 39 Gremlins in the garrison and Clavius visited with one Skeleton. The revised portraits, skill icons and Review were inspected on the local app.
+- Local checks also covered Guild return, rumor text, rapid taps, drag cancellation, upper selection changes and pause/resume during Review.
+
+### Slice 76 official validation
+
+- [Thor CI 50638061429](https://github.com/CapnChaosDK/vcmi_thor/actions/runs/50638061429) passed preflight and ARM64 for `a27dbd5bd8d419e49488c89a2bce50595f4dfb42` in [PR #77](https://github.com/CapnChaosDK/vcmi_thor/pull/77). Artifact ZIP SHA-256 `7fe17ce00701b9b7fcf7e4b2c777da3345773ebfb0536fa0aafdd63f27cd5b3c`. Verified APK SHA-256 `9b06a9f74788c9a35f568ef90e3e75dd97920caa4db75e39d5d187762d244c1a`.
+- On the connected AYN Thor, the official app showed Halon's Details and blocked hiring in occupied Richmond. At Agoura, hiring Halon and Ivor reduced gold from 22,400 to 17,400. Services showed the correct balance immediately and Army agreed. Halon retained 39 Gremlins in the garrison and Ivor visited. After cycling the lower display, both screens showed Daremyth and Clavius. Review remained disabled with the occupied-town reason.
+- The user accepted this focused coverage for merge. Adventure Tavern hiring, enabled invitations, controller input, low gold, hero limits, missing offers and layout or artwork fallback cases remain unverified on this APK. The display cycle occurred with Review disabled.
+
+The official launcher remains **VCMI Thor** (`is.xyz.vcmi.thor`). Local release builds show **TEST Thor** (`is.xyz.vcmi.thor.local`) after an in-place update. Their data stays separate.

@@ -387,13 +387,25 @@ validation status and exact-candidate checklist are maintained in the
   callbacks. `ThorTavernSupport.cpp` adds guarded publication and MainGUI execution,
   re-resolving source/offered identities and eligible invitation membership. It keeps
   upstream recruitment's immediate close and normal server rejection path.
-- `ThorTavern` transports at most two offered and 256 inviteable stable HeroTypeIDs
-  with native availability and bounded text. Extended V1 commands 19–23 are isolated
-  from Battle, player setup, resource trading and legacy action masks.
-- `ThorTavernState/Controls/Deck` own immutable parsing, disjoint four-row/footer
-  controls, local tabs/text pages and canceled stale input. The activity restores
-  only current-revision state after presentation recreation. Native Guild/popups
-  withdraw this deck and return through ordinary window activation.
+- Slice 76 uses a V3 Tavern snapshot with two fixed offer positions, up to seven
+  stacks per offer and 256 invitation choices. Each row adds six integers and
+  four strings. After all rows, each offer supplies its army and up to 32
+  secondary skill frames paired with translated labels. Artwork is limited to
+  the offers, their creatures, the selected hero’s skills, four current invitations
+  and the named replacement. Tavern portraits use their own large portrait key.
+- Extended V1 commands 19–23 retain their roles. Command 42 changes the four-row
+  invitation page. Command 21 accepts a visible stable ID or −1 to return a named
+  replacement to Random. The hidden native random result never marks a row.
+- Android keeps Review local. Back restores the previous tab and page. A changed
+  snapshot or owner discards Review. Only Hire sends command 20. MainGUI refreshes
+  eligibility and the live pool before using the existing immediate-close route.
+- Hiring can deliver the visitor before the gold charge. The guarded resource
+  notification in CPlayerInterface dispatches a MainGUI refresh of the current
+  top Town. Check that hook when updating resource delivery upstream. No window
+  pointer crosses the dispatch and unchanged balances do not advance the revision.
+- When updating upstream, check the guarded invitation callback in GUIClasses.cpp,
+  the Tavern owner fields and the portrait and skill accessors against the upper
+  picker and hero preview. The server and saves have no Tavern overlay.
 
 ## Hero management presentation ownership (Slice 59)
 

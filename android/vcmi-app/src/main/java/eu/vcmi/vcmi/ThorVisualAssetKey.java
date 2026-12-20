@@ -20,6 +20,9 @@ final class ThorVisualAssetKey
         return faction >= 0 && faction < 32768 && id >= 0 && id < 65536 ? encode(8, faction * 65536 + id) : 0;
     }
 
+    static long forTavernPortrait(int id) { return encode(10, id); }
+    static long forSecondarySkill(int frame) { return encode(11, frame); }
+
     static long forResource(int id) { return encode(9, id); }
 
     static long forService(int faction, int service)
@@ -81,7 +84,7 @@ final class ThorVisualAssetKey
         final int kind = (int) (key >>> 56);
         final long typeIdPlusOne = key & 0xffffffffL;
         final long reserved = (key >>> 32) & 0xffffffL;
-        return (kind == 8 || kind == 9 || kind == 7 || kind == TOWN_KIND || kind == CREATURE_KIND || kind == ARTIFACT_KIND || kind == HERO_KIND || kind == EFFECT_KIND
+        return (kind == 10 || kind == 11 || kind == 8 || kind == 9 || kind == 7 || kind == TOWN_KIND || kind == CREATURE_KIND || kind == ARTIFACT_KIND || kind == HERO_KIND || kind == EFFECT_KIND
                 || kind == 5 && typeIdPlusOne <= RESULT_OK + 1)
                 && typeIdPlusOne > 0 && typeIdPlusOne <= ((long) Integer.MAX_VALUE + 1L) && reserved == 0;
     }

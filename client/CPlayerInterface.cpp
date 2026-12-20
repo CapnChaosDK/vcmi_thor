@@ -558,6 +558,16 @@ void CPlayerInterface::heroMovePointsChanged(const CGHeroInstance * hero)
 void CPlayerInterface::receivedResource()
 {
 	EVENT_HANDLER_CALLED_BY_CLIENT;
+#if defined(VCMI_ANDROID) && defined(TARGET_AYN_THOR)
+	// Hiring publishes the new visitor before the separate resource deduction.
+	// Resolve the current owner on MainGUI, never retain a window across dispatch.
+	if(GAME->interface() == this && castleInt)
+		ENGINE->dispatchMainThread([]()
+		{
+			if(auto town = ENGINE->windows().topWindow<CCastleInterface>())
+				town->updateThorActionState();
+		});
+#endif
 	for (auto mw : ENGINE->windows().findWindows<IMarketHolder>())
 		mw->updateResources();
 

@@ -315,6 +315,7 @@ class CTavernWindow : public CStatusbarWindow
 	ObjectInstanceID thorTavernId;
 	CPlayerInterface * thorTavernInterface = nullptr;
 	bool thorInvitationChosen = false;
+	int thorInvitationPage = 0;
 public:
 	void activate() override;
 	void deactivate() override;

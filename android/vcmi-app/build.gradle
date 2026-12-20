@@ -83,7 +83,9 @@ android {
 			signingConfig = signingConfigs[project.findProperty('signingConfig') ?: 'releaseSigning']
 			proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
 			manifestPlaceholders = [
-				applicationLabel: project.findProperty('applicationLabel') ?: 'VCMI',
+				// Local builds use the release variant and can inherit the candidate label from CMake.
+				applicationLabel: aynThorBuild && applicationIdSuffix == '.local'
+					? 'TEST Thor' : (project.findProperty('applicationLabel') ?: 'VCMI'),
 				applicationVariant: project.findProperty('applicationVariant') ?: '',
 			]
 			ndk {

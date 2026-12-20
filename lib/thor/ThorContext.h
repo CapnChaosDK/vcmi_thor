@@ -174,7 +174,9 @@ enum class ThorVisualAssetKind : std::uint8_t
 	TOWN = 6,
 	TOWN_SERVICE = 7,
 	BUILDING = 8,
-	RESOURCE = 9
+	RESOURCE = 9,
+	TAVERN_PORTRAIT = 10,
+	SECONDARY_SKILL = 11
 };
 
 /// Stable typed visual key. Artifact keys use artifact type IDs; hero keys use portrait-source HeroTypeIDs.
@@ -209,6 +211,8 @@ inline constexpr bool isThorVisualAssetKey(std::uint64_t key)
 		|| kind == static_cast<std::uint8_t>(ThorVisualAssetKind::SPELL_EFFECT)
 		|| kind == static_cast<std::uint8_t>(ThorVisualAssetKind::TOWN)
 		|| kind == static_cast<std::uint8_t>(ThorVisualAssetKind::BUILDING)
+		|| kind == static_cast<std::uint8_t>(ThorVisualAssetKind::TAVERN_PORTRAIT)
+		|| kind == static_cast<std::uint8_t>(ThorVisualAssetKind::SECONDARY_SKILL)
 		|| kind == static_cast<std::uint8_t>(ThorVisualAssetKind::RESOURCE)
 		|| kind == static_cast<std::uint8_t>(ThorVisualAssetKind::TOWN_SERVICE)
 		|| (kind == static_cast<std::uint8_t>(ThorVisualAssetKind::INTERFACE) && typeId <= 17))

@@ -1248,7 +1248,7 @@ void CTavernWindow::addInvite()
 		inviteHeroImageArea = std::make_shared<LRClickableArea>(Rect(245, 428, 48, 32), [this, isRandomHero](){
 			chooseHeroToInvite(isRandomHero ? nullptr : heroToInvite, inviteableHeroes, [this](CGHeroInstance* h){
 #if defined(VCMI_ANDROID) && defined(TARGET_AYN_THOR)
-				thorInvitationChosen = true;
+				thorInvitationChosen = h != nullptr;
 #endif
 				heroToInvite = h; addInvite();
 			});

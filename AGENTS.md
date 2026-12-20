@@ -312,11 +312,30 @@ meaningful checks after relevant changes, not the entire suite after every edit:
    `android/vcmi-app/test/`, and nearby component tests.
 3. Use the incremental Thor-Dev ARM64 build and verification for development
    iterations that need an APK and for the integrated Android implementation
-   before candidate handoff. Run relevant native tests separately.
+   before PR publication. Run relevant native tests separately. For hardware-relevant
+   changes, follow the local device loop below before publishing.
 4. `git diff --check`.
 5. Diff stat, changed-file inventory, and complete diff review.
 
-Before candidate publication, complete the Phase D checkpoint, close known gaps,
+### Local device testing before publication
+
+When an AYN Thor is connected, test hardware-relevant slices locally before
+publishing the implementation branch, opening a PR or triggering candidate CI.
+
+1. Verify the device model and serial, matching sources, successful build, APK
+   checksum and local package ID. Update **TEST Thor** (`is.xyz.vcmi.thor.local`)
+   in place over ADB. Preserve both apps' data and leave **VCMI Thor**
+   (`is.xyz.vcmi.thor`) untouched. Never uninstall to bypass a signing mismatch.
+2. Use the slice checklist with the local app and disposable saves. Handle
+   deployment, targeted screenshots, logs and repeatable interactions directly
+   where practical. Guide the user through gameplay and physical controls one
+   check at a time. Record observed results, build identity and untested cases.
+3. Fix findings, rerun affected checks and redeploy incrementally until the
+   journey is ready for review. While guided testing is pending, report
+   `awaiting local testing` and hold publication. If no device is available,
+   document the gap and continue the existing CI workflow.
+
+Before PR or candidate publication, complete the Phase D checkpoint, close known gaps,
 perform the separate full-diff review, and run the appropriate consolidated regression
 checks. Reuse valid earlier results; rerun affected checks after fixes or when new
 evidence warrants it. Reserve official GitHub Actions ARM64 candidates for reviewed,
@@ -501,7 +520,8 @@ action, hardware checklist/status, and unresolved issues.
 ## Short-prompt semantics
 
 - **“Implement the next feature.”** Discover the next logical backlog slice, announce
-  it briefly, design, implement, test, independently review, remediate, document,
+  it briefly, design, implement, test, run the connected Thor local device loop
+  when applicable, independently review, remediate, document,
   publish the normal implementation branch/PR when supported, then hand the exact
   reviewed implementation SHA to `ci/thor-candidate-validation` and report the
   triggered Thor CI run when authenticated remote access permits it. Do not wait for

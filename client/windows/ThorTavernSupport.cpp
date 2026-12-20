@@ -7,6 +7,10 @@
 #include "GUIClasses.h"
 
 #if defined(VCMI_ANDROID) && defined(TARGET_AYN_THOR)
+#include "../thor/ThorVisualAssetPublisher.h"
+#include "../../lib/GameLibrary.h"
+#include "../../lib/CSkillHandler.h"
+#include "../../lib/entities/hero/CHero.h"
 #include "../GameEngine.h"
 #include "../GameInstance.h"
 #include "../Client.h"
@@ -59,6 +63,7 @@ void CTavernWindow::refreshThorTavern(bool invalidate)
 			value.gold = cb->getResourceAmount(EGameResID::GOLD);
 			value.rumor = thorBoundedText(rumor->label->getText(), 1024);
 			const auto town = dynamic_cast<const CGTownInstance *>(live);
+			if(town) value.town = thorBoundedText(GAME->translator().translate(town->getNameTextID()), 256);
 			value.controllable = GAME->interface()->makingTurn && !settings["session"]["spectate"].Bool()
 				&& (!town || town->getOwner() == GAME->interface()->playerID);
 			value.canGuild = !thiefGuild->isBlocked() && !settings["session"]["spectate"].Bool();
@@ -69,6 +74,28 @@ void CTavernWindow::refreshThorTavern(bool invalidate)
 					const auto id = offered[i]->getHeroTypeID().getNum();
 					value.rows.push_back({id, 1, thorBoundedText(GAME->translator().translate(offered[i]->getNameTextID()), 256),
 						thorBoundedText(portrait->description, 1024)});
+					auto & row = value.rows.back();
+					const auto * hero = offered[i];
+					row.position = i;
+					row.portrait = hero->getPortraitSource().getNum();
+					row.levelClass = thorBoundedText(std::to_string(hero->level) + " · " + GAME->translator().translate(hero->getClassNameTextID()), 256);
+					row.specialty = thorBoundedText(hero->getHeroType()->getSpecialtyNameTranslated(), 256);
+					for(const auto & [skill, level] : hero->secSkills)
+					{
+						const auto mastery = hero->getSecSkillLevel(skill);
+						if(mastery < 1 || mastery > 3) continue;
+						const auto * entry = skill.toSkill();
+						row.skillFrames.push_back(entry->getIconIndex(mastery - 1));
+						row.skills.push_back(thorBoundedText(GAME->translator().translate("core.skilllev", mastery - 1)
+							+ " " + entry->getNameTranslated(), 256));
+					}
+					for(const auto & [slot, stack] : hero->Slots())
+					{
+						const auto type = stack->getType();
+						row.creatures.push_back(type->getId().getNum());
+						row.stacks.push_back(thorBoundedText(std::to_string(stack->getCount()) + " "
+							+ (stack->getCount() == 1 ? type->getNameSingularTranslated() : type->getNamePluralTranslated()), 256));
+					}
 					if(selected == i) value.selected = id;
 				}
 			if(!value.controllable) value.reason = 1;
@@ -90,13 +117,24 @@ void CTavernWindow::refreshThorTavern(bool invalidate)
 					if(current == unused.end() || current->second != hero || !pool->isHeroAvailableFor(id, live->getOwner())) continue;
 					currentInvitation |= heroToInvite == hero;
 					auto row = std::find_if(value.rows.begin(), value.rows.end(), [&](const auto & item) { return item.id == id.getNum(); });
-					if(row == value.rows.end()) value.rows.push_back({id.getNum(), 2, thorBoundedText(GAME->translator().translate(hero->getNameTextID()), 256), {}});
+					if(row == value.rows.end())
+					{
+						value.rows.push_back({id.getNum(), 2, thorBoundedText(GAME->translator().translate(hero->getNameTextID()), 256), {}});
+						value.rows.back().portrait = hero->getPortraitSource().getNum();
+					}
 					else row->flags |= 2;
 					if(thorInvitationChosen && heroToInvite == hero) value.invited = id.getNum();
 					if(value.rows.size() > ThorTavern::MAX_ROWS) break;
 				}
-				if(!currentInvitation) { value.canRecruit = false; value.reason = 6; }
+				// addInvite samples the cached pool for Random. Never sample stale entries.
+				if(value.invitationCount() != static_cast<int>(inviteableHeroes.size()) || !currentInvitation)
+				{
+					value.canRecruit = value.controllable = false;
+					value.reason = 6;
+				}
 			}
+			thorInvitationPage = std::min(thorInvitationPage, std::max(0, value.invitationCount() - 1) / 4);
+			value.page = thorInvitationPage;
 			if(value.valid())
 			{
 				next.contextId = ThorContextIds::TAVERN;
@@ -111,7 +149,11 @@ void CTavernWindow::refreshThorTavern(bool invalidate)
 	if(state.revision == previous.revision) return;
 	CAndroidVMHelper bridge;
 	bridge.publishThorContext(state.revision, state.contextId, state.title, {});
-	if(state.tavern) bridge.publishThorTavern(state.revision, *state.tavern);
+	if(state.tavern)
+	{
+		bridge.publishThorTavern(state.revision, *state.tavern);
+		publishThorVisualAssets(state);
+	}
 }
 
 bool CTavernWindow::executeThorTavern(const ThorActionRequest & request)
@@ -127,7 +169,9 @@ bool CTavernWindow::executeThorTavern(const ThorActionRequest & request)
 		recruitb();
 		return true;
 	}
-	if(request.commandId == ThorExtended::TAVERN_SELECT)
+	if(request.commandId == ThorExtended::TAVERN_PAGE)
+		thorInvitationPage = request.targetId;
+	else if(request.commandId == ThorExtended::TAVERN_SELECT)
 	{
 		const auto portrait = h1->h && h1->h->getHeroTypeID().getNum() == request.targetId ? h1 : h2;
 		if(!portrait->h || portrait->h->getHeroTypeID().getNum() != request.targetId) return false;
@@ -135,10 +179,15 @@ bool CTavernWindow::executeThorTavern(const ThorActionRequest & request)
 	}
 	else if(request.commandId == ThorExtended::TAVERN_INVITE)
 	{
-		const auto hero = inviteableHeroes.find(HeroTypeID(request.targetId));
-		if(hero == inviteableHeroes.end()) return false;
-		heroToInvite = hero->second;
-		thorInvitationChosen = true;
+		if(request.targetId == -1)
+			heroToInvite = nullptr;
+		else
+		{
+			const auto hero = inviteableHeroes.find(HeroTypeID(request.targetId));
+			if(hero == inviteableHeroes.end()) return false;
+			heroToInvite = hero->second;
+		}
+		thorInvitationChosen = heroToInvite != nullptr;
 		addInvite(); // Same native UI update as the existing invitation picker callback.
 	}
 	else return false;
