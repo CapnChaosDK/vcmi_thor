@@ -413,10 +413,14 @@ candidate/device cycle where possible, avoiding consecutive APK installations fo
 predictable fragments of the same feature. Cover happy and failure paths plus
 display toggle/reconnect, background/resume, context/modal
 restoration, stale/rapid input, and upper touch/controller regressions as applicable.
-Report `awaiting hardware validation` until the user confirms the checklist for the
-exact candidate SHA and checksum. Never infer, fabricate, or mark a device pass from
-CI, emulator, source review, or an older APK. Promote only the exact hardware-tested
-product/build tree as described in the playbook.
+Use the recorded device results for promotion when the user accepts them and the
+verified CI candidate matches the tested product and build inputs for the observed
+behavior. Carry completed TEST Thor checks across the standard signing and package
+differences. Check behavior affected by any
+intervening product changes or by the official package itself. Record the tested
+build identity, exact CI candidate, installation and untested cases. Report
+`awaiting hardware validation` while required device coverage is pending. Only
+record an official APK device pass for behavior observed on that exact APK.
 
 ## Documentation policy
 
@@ -510,8 +514,9 @@ status is reported or the exact candidate action is supplied. When the implement
 has been published and authenticated remote access is available, "CI status reported"
 includes advancing `ci/thor-candidate-validation` to the exact implementation SHA and
 reporting the triggered Thor workflow run; do not stop merely because a Codex branch
-or PR exists. Hardware-relevant work must include its checklist and honest
-`awaiting hardware validation` state until the exact candidate passes on-device.
+or PR exists. Hardware-relevant work must include its checklist and observed
+coverage under the hardware gate. Report `awaiting hardware validation` while
+required coverage is pending.
 
 Keep the final response concise and operational: selected/implemented feature,
 important architectural decisions, validation commands/results, CI run/link or next
