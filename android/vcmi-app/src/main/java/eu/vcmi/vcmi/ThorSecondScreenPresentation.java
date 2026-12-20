@@ -543,8 +543,7 @@ final class ThorSecondScreenPresentation extends Presentation
                 if (ThorContextIds.TAVERN.equals(contextId) || ThorContextIds.THIEVES_GUILD.equals(contextId)
                         || ThorContextIds.UNKNOWN.equals(contextId)) tavernDeck.withdraw();
                 else tavernDeck.reset();
-                if (contextId.equals(this.contextId)) marketDeck.withdraw();
-                else marketDeck.reset();
+                marketDeck.reset();
                 playerSetup.withdraw(!ThorContextIds.LOBBY_NEW_GAME_SCENARIO.equals(contextId));
             }
             if (saveNameEditor != null) saveNameEditor.update(contextId, revision, presentationSessionId);
@@ -1019,6 +1018,7 @@ final class ThorSecondScreenPresentation extends Presentation
 
             if (battleDashboard || ThorContextIds.TAVERN.equals(contextId) || ThorContextIds.TOWN_WINDOW.equals(contextId)
                     || ThorContextIds.SPELLBOOK.equals(contextId) || adventure || townServiceContext
+                    || ThorContextIds.RESOURCE_MARKET.equals(contextId)
                     || ThorContextIds.BATTLE_RESULT.equals(contextId))
             {
                 RectF inner = new RectF(frame);
@@ -1063,7 +1063,7 @@ final class ThorSecondScreenPresentation extends Presentation
             }
             else if (ThorContextIds.RESOURCE_MARKET.equals(contextId))
             {
-                marketDeck.draw(canvas, paint, getContext(), title, layout, density);
+                marketDeck.draw(canvas, paint, getContext(), title, layout, skin, this::drawVisualAsset, hapticsToggleBounds().left);
             }
             else if (ThorContextIds.TAVERN.equals(contextId))
             {
@@ -1478,7 +1478,7 @@ final class ThorSecondScreenPresentation extends Presentation
             final float width = Math.min(138f * density, frame.width() * 0.36f);
             final float height = ThorBattleControls.isBattle(contextId) || ThorContextIds.TAVERN.equals(contextId)
                     || ThorContextIds.BLACKSMITH.equals(contextId) || ThorContextIds.MAGE_GUILD.equals(contextId)
-                    || ThorContextIds.TOWN_WINDOW.equals(contextId) || dashboardTowns
+                    || ThorContextIds.RESOURCE_MARKET.equals(contextId) || ThorContextIds.TOWN_WINDOW.equals(contextId) || dashboardTowns
                     ? Math.min(36f * density, frame.height() * .075f) : 36f * density;
             return new RectF(frame.right - bevel * 3f - width, frame.top + bevel * 2f,
                     frame.right - bevel * 3f, frame.top + bevel * 2f + height);

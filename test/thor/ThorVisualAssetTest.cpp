@@ -2,6 +2,22 @@
 
 #include "../../lib/thor/ThorVisualAssetCache.h"
 
+TEST(ThorVisualAssetTest, marketOnlyReferencesVisibleResourcesAndSkin)
+{
+	ThorContextRecord context;
+	context.contextId = ThorContextIds::RESOURCE_MARKET;
+	context.market.emplace();
+	context.market->rows = {{6, 50, "Gold", true, true}, {0, 100, "Wood", true, true}};
+	const std::vector<std::uint64_t> expected{thorVisualAssetKey(ThorVisualAssetKind::INTERFACE, 0),
+		thorVisualAssetKey(ThorVisualAssetKind::RESOURCE, 6), thorVisualAssetKey(ThorVisualAssetKind::RESOURCE, 0)};
+	EXPECT_EQ(expected, collectThorContextVisualAssetKeys(context));
+	context.market->rows.front().balance = -1;
+	EXPECT_TRUE(collectThorContextVisualAssetKeys(context).empty());
+	context.market->rows.front().balance = 50;
+	context.contextId = ThorContextIds::TOWN_WINDOW;
+	EXPECT_TRUE(collectThorContextVisualAssetKeys(context).empty());
+}
+
 TEST(ThorVisualAssetTest, interfaceArtworkIsBounded)
 {
 	EXPECT_TRUE(isThorVisualAssetKey(thorVisualAssetKey(ThorVisualAssetKind::INTERFACE, 0)));

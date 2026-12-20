@@ -1,40 +1,34 @@
 {
   "schema_version": 1,
-  "feature_id": "thor-graphical-town-services",
-  "title": "Graphical Blacksmith and Mage Guild",
-  "summary": "Review the exact war machine, visiting hero, replacement and gold in Blacksmith. Find Mage Guild spells by level and read their details from illustrated cards.",
-  "preparation": "Verify the candidate APK checksum and open VCMI Thor. Use TEST Thor for a local build. Load disposable saves with a built Blacksmith, a visiting hero, and a Mage Guild with several spell levels. Have a hero with an existing compatible machine, a low-gold case and a hero without a spellbook available if possible. Note starting gold and equipment. Keep the original saves.",
-  "limitations": "Spell research and Aurora Borealis depend on game settings and map progress. Research cost, reroll and acceptance are handled on the upper screen. Record unavailable cases as untested.",
+  "feature_id": "thor-graphical-marketplace",
+  "title": "Graphical Marketplace and resource trading",
+  "summary": "Select both resources without paging, preview balances with the quantity slider and review the exact trade before spending.",
+  "preparation": "On the checksum-verified TEST Thor build, load a disposable copy of a save with a Marketplace. Record starting balances. Use the same checklist for any outstanding CI device checks. Preserve the original save.",
+  "limitations": "Carry forward accepted checks when product and build inputs match. Record both APK identities and any unavailable cases. On the verified official APK check installation, launch and save preservation. Repeat only affected or outstanding behavior. Rejection, missing art, additional resources and alternative modes depend on the setup.",
   "checks": [
     {
-      "id": "blacksmith-review",
-      "title": "Review an offer without spending",
-      "steps": "Open Town Services and select Blacksmith. Compare the offered machine, visiting hero and gold to the upper window. Tap Review twice at the same spot. Open Review again, drag off Buy, and use Back. Try an unaffordable or already owned machine and a town with no visitor.",
-      "expected": "Artwork and names identify the exact offer and visitor. Gold, cost and remaining balance or shortfall agree with the upper window. The second Review tap goes Back. Drag and Back spend nothing. Unavailable offers cannot enter Review. The no-visitor message closes back to Town."
+      "id": "resources",
+      "title": "Choose resources",
+      "steps": "Open Town Services and Marketplace. Compare all seven Give and Get cards to the upper window. Select the same resource twice across both sides, then different resources. Try zero stock and missing artwork if available.",
+      "expected": "All seven fit per side. Names, balances and selection marks remain legible. No invalid trade can be reviewed. Haptics stays clear of cards."
     },
     {
-      "id": "blacksmith-buy",
-      "title": "Buy or replace a war machine",
-      "steps": "Review an affordable offer and tap Buy rapidly. Compare the visitor's equipment and Town Services and Army balances. With a replacement offer, compare the two machine cards with the native question, decline once, then reopen and confirm.",
-      "expected": "The original Buy callback equips or replaces the correct machine and deducts the previewed charge once. Declining replacement preserves gold and equipment. Both Town tabs show the new balance without reopening Blacksmith."
+      "id": "quantity",
+      "title": "Preview and cancel",
+      "steps": "Compare the native rate. Drag to several quantities, leave the slider, then try ±1, ±10, Max and Reset. Choose an affordable amount. Tap Review twice in place. Review again and drag off Trade.",
+      "expected": "Preview shows both totals and resulting balances. Only a valid release moves the upper slider. Reset clears the quote. Review becomes Back. Cancellation and dragging spend nothing."
     },
     {
-      "id": "guild-browse",
-      "title": "Browse spells and return to the same page",
-      "steps": "Open Mage Guild and compare cards with the upper scrolls. Select All levels, a populated level and an empty level. Page through the list, open a card on a later page, read a longer description in the expanded text panel and use Spells to return. Check Aurora Borealis if available.",
-      "expected": "Names, art and levels match the visible scrolls. Text and level filters work with missing art. Descriptions use larger text and the full panel. Paging appears only when the rendered lines overflow, without clipping or splitting a line. Spells restores the current filtered list. Empty levels and Aurora Borealis show their own text and no stale spell targets."
+      "id": "commit",
+      "title": "Trade and return",
+      "steps": "Review a small trade and tap Trade rapidly. Check both balances. Make a second trade. If a request is rejected, check recovery. Open Other trades and return, then Close to Town Services and Army.",
+      "expected": "Each confirmed trade spends once. Pending blocks edits. Rejection permits a fresh quote without a false success. Modes keep their native navigation. Both Town tabs show the new balances."
     },
     {
-      "id": "guild-native",
-      "title": "Follow spellbook and research dialogs",
-      "steps": "Enter with a visiting hero without a spellbook, decline the prompt, then repeat and buy if possible. In a research-enabled game choose a spell, open Research, compare native costs and choices, cancel, then try an allowed research or reroll. Check a disabled setting or exhausted limit if available.",
-      "expected": "The existing spellbook prompt and Guild return work. Research opens the original upper confirmation or error. Cancelling returns to the same spell and its details. The updated visible spell list and balance agree with the upper window after a charge. Read-only spells remain inspectable."
-    },
-    {
-      "id": "lifecycle",
-      "title": "Interrupt a press and check both displays",
-      "steps": "Hold Buy, then background and resume, rotate or toggle the lower display, and release. Repeat with Research while changing the upper context. Try a second finger and display reconnection. Check upper touch and physical controls and open both services with the lower display off.",
-      "expected": "Cancelled and stale presses spend nothing. Review is cleared by interruption. The current service returns once with no obsolete buttons. Haptics, header and filters remain distinct. Upper controls and the single-display service paths still work."
+      "id": "interrupt",
+      "title": "Interrupt review and check upper input",
+      "steps": "During Review change the upper quote or window, background and resume, toggle or reconnect the lower display and try a second finger during Trade. Check upper touch and physical controls with the panel off.",
+      "expected": "Old presses spend nothing. Review clears on a changed quote or interruption. Only the current market returns. Upper touch, controller and Back remain usable."
     }
   ]
 }

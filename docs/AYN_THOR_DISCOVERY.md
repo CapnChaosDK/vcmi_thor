@@ -355,7 +355,7 @@ save-version guard reads the legacy refused-joining byte. The complete contract,
 validation status and exact-candidate checklist are maintained in the
 [Slice 55 backlog](../AYN_THOR_BACKLOG.md#slice-55--activity-and-question-lifecycle-migration).
 
-## Resource trading companion (Slice 56)
+## Resource trading companion (Slices 56 and 78)
 
 - CMarketWindow is the native owner; its existing CMarketResources widget retains
   selection, rates, slider and trade behavior. The Thor-only adapter publishes a
@@ -368,6 +368,11 @@ validation status and exact-candidate checklist are maintained in the
 - ThorMarketState/Controls/Gesture/Deck keep parsing, geometry, one-shot identity
   and rendering separate from the Presentation lifecycle owner. The activity caches
   only the current revision and restores its immutable quote after recreation.
+- Publish installed RESOURCE frames and the panel texture after the matching
+  market quote. Keep the row IDs aligned with the native resource panel on updates.
+  Both grids show up to nine rows without paging. A slider drag previews native
+  batches and submits one quantity on release. Review and Back are local to the
+  revision. Only a distinct Trade target invokes the native deal.
 - Future upstream updates must verify the market window, resource panel/slider and
   request observer APIs. No market widget, callback signature or server rule is forked.
 
