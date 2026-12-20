@@ -100,6 +100,22 @@ public class ThorSettingsDialogTest
     }
 
     @Test
+    public void twoChoicesShareOneBandBelowTheReadingArea()
+    {
+        for (float[] frame : new float[][]{{1150, 1000, 2.3f}, {980, 1140, 2.3f}, {480, 420, 1f}})
+        {
+            float w = frame[0], h = frame[1], d = frame[2];
+            float[] first = ThorBrowserState.encounterBounds(1, w, h, d, true, 2);
+            float[] second = ThorBrowserState.encounterBounds(2, w, h, d, true, 2);
+            assertTrue(first[1] > h * .45f && first[2] < second[0]);
+            assertEquals(first[1], second[1], .01f);
+            assertEquals(2, ThorBrowserState.encounterControlAt(second[0] + 1, second[1] + 1, w, h, d, 2, true));
+            assertEquals(0, ThorBrowserState.encounterControlAt(w / 2, h / 3, w, h, d, 2, true));
+            assertEquals(0, ThorBrowserState.encounterControlAt(second[0] + 1, second[1] + 1, w, h, d, 1, true));
+        }
+    }
+
+    @Test
     public void encounterRowsAndFooterHaveSeparateLargeHitRegions()
     {
         final int[] controls = {1, 2, 3, 4, ThorBrowserState.CONTROL_PREVIOUS,
@@ -109,7 +125,7 @@ public class ThorSettingsDialogTest
         final float width = 980f, height = 1140f, density = 2.3f;
         for (final int control : controls)
         {
-            final float[] bounds = ThorBrowserState.encounterBounds(control, width, height, density, true);
+            final float[] bounds = ThorBrowserState.encounterBounds(control, width, height, density, true, 4);
             assertTrue(bounds[2] - bounds[0] >= 48f * density - .001f);
             assertTrue(bounds[3] - bounds[1] >= 48f * density - .001f);
             assertEquals(control, ThorBrowserState.encounterControlAt(
@@ -118,7 +134,7 @@ public class ThorSettingsDialogTest
             for (final int other : controls)
             {
                 if (other == control) continue;
-                final float[] b = ThorBrowserState.encounterBounds(other, width, height, density, true);
+                final float[] b = ThorBrowserState.encounterBounds(other, width, height, density, true, 4);
                 assertTrue(bounds[2] <= b[0] || b[2] <= bounds[0] || bounds[3] <= b[1] || b[3] <= bounds[1]);
             }
         }

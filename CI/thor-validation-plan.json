@@ -1,34 +1,40 @@
 {
   "schema_version": 1,
-  "feature_id": "thor-graphical-marketplace",
-  "title": "Graphical Marketplace and resource trading",
-  "summary": "Select both resources without paging, preview balances with the quantity slider and review the exact trade before spending.",
-  "preparation": "On the checksum-verified TEST Thor build, load a disposable copy of a save with a Marketplace. Record starting balances. Use the same checklist for any outstanding CI device checks. Preserve the original save.",
-  "limitations": "Carry forward accepted checks when product and build inputs match. Record both APK identities and any unavailable cases. On the verified official APK check installation, launch and save preservation. Repeat only affected or outstanding behavior. Rejection, missing art, additional resources and alternative modes depend on the setup.",
+  "feature_id": "thor-playtest-fixes",
+  "title": "Adventure choices, inspection and recruitment",
+  "summary": "Read the reward or skill, inspect a dwelling and recruit troops from the map.",
+  "preparation": "Verify the APK checksum. Use disposable saves before a treasure chest, a level gain and a stocked owned Orc Tower. Enable UI enhancements and note army slots and gold.",
+  "limitations": "Inspection covers single-page text popups with readable component captions. Special hero and town popups remain upper-only. Stick speed is an upstream user preference and is separate from the APK.",
   "checks": [
     {
-      "id": "resources",
-      "title": "Choose resources",
-      "steps": "Open Town Services and Marketplace. Compare all seven Give and Get cards to the upper window. Select the same resource twice across both sides, then different resources. Try zero stock and missing artwork if available.",
-      "expected": "All seven fit per side. Names, balances and selection marks remain legible. No invalid trade can be reviewed. Haptics stays clear of cards."
+      "id": "chest",
+      "title": "Compare rewards",
+      "steps": "Switch between Gold and Experience. Page through the explanation. Try dragging off Confirm, then confirm Experience twice rapidly.",
+      "expected": "Cards and Confirm show the amount and reward. The explanation stays in the reading panel. Dragging off does nothing. Only one reward is granted."
     },
     {
-      "id": "quantity",
-      "title": "Preview and cancel",
-      "steps": "Compare the native rate. Drag to several quantities, leave the slider, then try ±1, ±10, Max and Reset. Choose an affordable amount. Tap Review twice in place. Review again and drag off Trade.",
-      "expected": "Preview shows both totals and resulting balances. Only a valid release moves the upper slider. Reset clears the quote. Review becomes Back. Cancellation and dragging spend nothing."
+      "id": "level",
+      "title": "Choose a skill",
+      "steps": "Compare Advanced Necromancy and the alternative. Switch with upper touch and lower cards. Confirm below.",
+      "expected": "Rank and skill are legible, with a check on the selected card. The header, haptics and description stay separate. The hero gains the chosen skill once."
     },
     {
-      "id": "commit",
-      "title": "Trade and return",
-      "steps": "Review a small trade and tap Trade rapidly. Check both balances. Make a second trade. If a request is rejected, check recovery. Open Other trades and return, then Close to Town Services and Army.",
-      "expected": "Each confirmed trade spends once. Pending blocks edits. Rejection permits a fresh quote without a false success. Modes keep their native navigation. Both Town tabs show the new balances."
+      "id": "inspect",
+      "title": "Hold Y over the Orc Tower",
+      "steps": "Inspect a stocked tower, release Y and repeat. Tap below while holding.",
+      "expected": "Text and visible troop count agree with the popup. No lower game command fires. Release restores Adventure."
     },
     {
-      "id": "interrupt",
-      "title": "Interrupt review and check upper input",
-      "steps": "During Review change the upper quote or window, background and resume, toggle or reconnect the lower display and try a second finger during Trade. Check upper touch and physical controls with the panel off.",
-      "expected": "Old presses spend nothing. Review clears on a changed quote or interruption. Only the current market returns. Upper touch, controller and Back remain usable."
+      "id": "recruit",
+      "title": "Recruit at a map dwelling",
+      "steps": "Visit the tower. Change quantity on each screen. Cancel, reopen, review Max and buy once with rapid taps. Check an unaffordable purchase and Town recruitment.",
+      "expected": "Both screens agree on creatures, amount and total cost. Cancel spends nothing. Invalid buys stay blocked. Army and gold update once and Town recruitment still works."
+    },
+    {
+      "id": "restore",
+      "title": "Interrupt and restore",
+      "steps": "During selection or recruitment try a second finger, background and resume, then toggle and reconnect the lower display. Check upper controller and touch.",
+      "expected": "No stale purchase or selection occurs. The current window and valid controls return. Upper input remains usable."
     }
   ]
 }

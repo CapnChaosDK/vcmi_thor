@@ -40,6 +40,22 @@ inline std::vector<ThorContextDetails> thorDialogPages(const std::string & text,
 	return pages;
 }
 
+/// Held inspection is informational only. The upper popup owns dismissal.
+inline ThorContextRecord thorInspectionContext(const std::string & message, const void * owner, const void * parent)
+{
+	const auto pages = thorDialogPages(message, 96, 12);
+	if(!owner || !parent || pages.size() != 1)
+		return {};
+	ThorContextRecord context;
+	context.contextId = ThorContextIds::DIALOG_INFORMATION;
+	context.menuModalType = ThorMenuModalType::INFORMATION;
+	context.nativeOwnerToken = owner;
+	context.nativeParentToken = parent;
+	context.details = pages.front();
+	context.browserPageCount = 1;
+	return context;
+}
+
 inline std::vector<ThorContextDetails> thorEncounterPages(const std::string & text)
 {
 	// The choice rows leave a shorter reading area than an ordinary dialog.

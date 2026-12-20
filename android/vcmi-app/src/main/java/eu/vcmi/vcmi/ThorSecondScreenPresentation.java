@@ -1017,6 +1017,7 @@ final class ThorSecondScreenPresentation extends Presentation
             canvas.drawLine(frame.left + bevel * 2f, dividerY, frame.right - bevel * 2f, dividerY, paint);
 
             if (battleDashboard || ThorContextIds.TAVERN.equals(contextId) || ThorContextIds.TOWN_WINDOW.equals(contextId)
+                    || ThorContextIds.ENCOUNTER_CHOICE.equals(contextId)
                     || ThorContextIds.SPELLBOOK.equals(contextId) || adventure || townServiceContext
                     || ThorContextIds.RESOURCE_MARKET.equals(contextId)
                     || ThorContextIds.BATTLE_RESULT.equals(contextId))
@@ -1577,7 +1578,7 @@ final class ThorSecondScreenPresentation extends Presentation
                     : ThorContextIds.KINGDOM_OVERVIEW.equals(contextId)
                     ? ThorBrowserState.kingdomBounds(control, frame.width(), frame.height())
                     : choice || ThorBrowserState.isDialog(contextId) ? ThorBrowserState.encounterBounds(control, frame.width(), frame.height(),
-                            getResources().getDisplayMetrics().density, choice)
+                            getResources().getDisplayMetrics().density, choice, browser.rowCount())
                     : ThorBrowserState.rowBounds(contextId, control, frame.width(), frame.height(), browser.rowCount());
             return new RectF(frame.left + bounds[0], frame.top + bounds[1],
                     frame.left + bounds[2], frame.top + bounds[3]);
@@ -2022,31 +2023,36 @@ final class ThorSecondScreenPresentation extends Presentation
         {
             if (browser.pageCount == 0) return;
             final RectF firstRow = browserControlBounds(ThorBrowserState.CONTROL_FIRST_ROW, frame);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(TEXT);
+            paint.setTextAlign(Paint.Align.CENTER);
             if (firstRow.isEmpty())
             {
-                paint.setTextAlign(Paint.Align.CENTER);
-                paint.setColor(PARCHMENT_DARK);
                 drawFittedText(canvas, getContext().getString(R.string.thor_encounter_use_upper),
                         frame.centerX(), frame.centerY(), frame.width() * .85f, 20f * density);
                 return;
             }
-            paint.setColor(TEXT);
-            paint.setTextAlign(Paint.Align.CENTER);
+
+            final float h = frame.height();
+            final float headerRight = hapticsToggleBounds().left - frame.width() * .02f;
             drawFittedText(canvas, getContext().getString(R.string.thor_encounter_pages, title,
                             browser.page + 1, browser.pageCount),
-                    frame.centerX(), frame.top + frame.height() * .045f, firstRow.width(), 17f * density);
-            drawDialogText(canvas, frame, density, frame.height() * .055f,
-                    firstRow.top - frame.top - frame.height() * .06f);
+                    (firstRow.left + headerRight) / 2, frame.top + h * .07f,
+                    headerRight - firstRow.left, Math.min(17f * density, h * .038f));
+            final RectF reading = new RectF(firstRow.left, frame.top + h * .13f,
+                    frame.right - (firstRow.left - frame.left), firstRow.top - h * .02f);
+            skin.panel(canvas, reading, 0xc0181009);
+            skin.rim(canvas, reading, GOLD);
+            drawDialogText(canvas, frame, density, h * .15f, reading.height() - h * .04f);
 
             if (browser.rowCount() == 0)
                 drawFittedText(canvas, getContext().getString(R.string.thor_encounter_empty),
-                        firstRow.centerX(), firstRow.centerY(), firstRow.width(), 20f * density);
+                        frame.centerX(), firstRow.centerY(), frame.width() * .85f, 20f * density);
             for (int row = 0; row < browser.rowCount(); ++row)
             {
                 final int control = ThorBrowserState.CONTROL_FIRST_ROW + row;
-                drawLobbyScenarioButton(canvas, browserControlBounds(control, frame),
-                        dialogText(browser.labels[row]).replace('\n', ' '), browserControlEnabled(control),
-                        browser.selected(row), density);
+                final String label = dialogText(browser.labels[row]).replace('\n', ' ');
+                drawChoiceButton(canvas, frame, control, label, browser.selected(row));
             }
 
             final int[] controls = {ThorBrowserState.CONTROL_TEXT_PREVIOUS, ThorBrowserState.CONTROL_TEXT_NEXT,
@@ -2067,9 +2073,21 @@ final class ThorSecondScreenPresentation extends Presentation
                     label = getContext().getString(R.string.thor_encounter_confirm_selection, dialogText(status));
                 else
                     label = getContext().getString(labels[i]);
-                drawLobbyScenarioButton(canvas, browserControlBounds(controls[i], frame), label,
-                        browserControlEnabled(controls[i]), false, density);
+                drawChoiceButton(canvas, frame, controls[i], label, false);
             }
+        }
+
+        private void drawChoiceButton(Canvas canvas, RectF frame, int control, String label, boolean selected)
+        {
+            RectF box = browserControlBounds(control, frame);
+            boolean enabled = browserControlEnabled(control);
+            skin.button(canvas, box, "", enabled, selected, 0, false);
+            paint.setTextAlign(Paint.Align.CENTER);
+            paint.setColor(enabled ? TEXT : MUTED_TEXT);
+            paint.setFakeBoldText(true);
+            drawEllipsizedText(canvas, (selected ? "\u2713 " : "") + label, box.centerX(), box.centerY(),
+                    box.width() * .92f, Math.min(box.height() * .32f, frame.height() * .042f));
+            paint.setFakeBoldText(false);
         }
 
         private static String dialogText(final String text)
@@ -2083,7 +2101,8 @@ final class ThorSecondScreenPresentation extends Presentation
             if (height <= 0f) return;
             final String message = dialogText(String.join("", detailLines));
             final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-            textPaint.setColor(ThorContextIds.BATTLE_RESULT.equals(contextId) ? TEXT : PARCHMENT_DARK);
+            textPaint.setColor(ThorContextIds.BATTLE_RESULT.equals(contextId)
+                    || ThorContextIds.ENCOUNTER_CHOICE.equals(contextId) ? TEXT : PARCHMENT_DARK);
             final int width = Math.max(1, (int) (frame.width() * .86f));
             StaticLayout textLayout;
             float size = Math.min(28f * density, frame.height() * .047f);
