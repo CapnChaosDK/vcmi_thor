@@ -27,13 +27,13 @@ enum Command : int
 	REFERENCE_SELECT = 30, REFERENCE_PREVIOUS = 31, REFERENCE_NEXT = 32,
 	REFERENCE_TEXT_PREVIOUS = 33, REFERENCE_TEXT_NEXT = 34, REFERENCE_QUESTS = 35,
 	REFERENCE_EVENTS = 36, REFERENCE_CENTER = 37, REFERENCE_CLOSE = 38,
-	MARKET_MODES = 39, ENTER_TOWN = 40, GAME_MENU = 41
+	MARKET_MODES = 39, ENTER_TOWN = 40, GAME_MENU = 41, TAVERN_PAGE = 42
 };
 
-inline bool known(int command) { return command >= AUTO_START && command <= GAME_MENU; }
+inline bool known(int command) { return command >= AUTO_START && command <= TAVERN_PAGE; }
 inline bool referenceCommand(int command) { return command >= REFERENCE_SELECT && command <= REFERENCE_CLOSE; }
 inline bool marketCommand(int command) { return (command >= MARKET_SELL && command <= MARKET_RESET) || command == MARKET_MODES; }
-inline bool tavernCommand(int command) { return command >= TAVERN_SELECT && command <= TAVERN_CLOSE; }
+inline bool tavernCommand(int command) { return (command >= TAVERN_SELECT && command <= TAVERN_CLOSE) || command == TAVERN_PAGE; }
 
 inline bool spellbookCommand(int command) { return command >= SPELLBOOK_CAST && command <= SPELLBOOK_CLOSE; }
 
@@ -46,7 +46,9 @@ inline bool validTarget(int command, int target)
 	if(command == REFERENCE_SELECT) return target >= 0 && target < 10000;
 	if(command == SPELLBOOK_CAST) return target >= 0;
 	if(command == BLACKSMITH_BUY || command == GUILD_RESEARCH) return target >= 0;
-	if(command == TAVERN_SELECT || command == TAVERN_INVITE) return target >= 0;
+	if(command == TAVERN_INVITE) return target >= -1;
+	if(command == TAVERN_PAGE) return target >= 0 && target < 64;
+	if(command == TAVERN_SELECT) return target >= 0;
 	if(command == MARKET_SELL || command == MARKET_BUY || command == MARKET_AMOUNT)
 		return target >= 0;
 	return known(command) && (playerCommand(command) ? target >= 0 && target < 8 : target == -1);

@@ -1,4 +1,5 @@
 #include "StdInc.h"
+#include "../../lib/thor/ThorVisualAssetCache.h"
 
 #include "../../lib/thor/ThorAction.h"
 #include "../../lib/thor/ThorBattleControls.h"
@@ -2008,7 +2009,7 @@ ThorTavern tavernOffers()
 	ThorTavern value;
 	value.selected = 12; value.cost = 2500; value.gold = 5000;
 	value.controllable = value.canRecruit = value.canGuild = true;
-	value.rows = {{12, 1, "First hero", "First details"}, {34, 1, "Second hero", "Second details"}, {87, 2, "Invited", ""}};
+	value.rows = {{12, 1, "First hero", "First details", 12, 0}, {34, 1, "Second hero", "Second details", 34, 1}, {87, 2, "Invited", ""}};
 	return value;
 }
 }
@@ -2090,12 +2091,51 @@ TEST(ThorActionTavern, MalformedPayloadsAndNamespaceIsolationFailClosed)
 	EXPECT_EQ(static_cast<int>(ThorExtended::TAVERN_CLOSE), 23);
 }
 
+TEST(ThorActionTavern, ReviewTracksArmyInvitationPageAndVisibleArtwork)
+{
+	auto value = tavernOffers();
+	value.rows[0].creatures = {22};
+	value.rows[0].stacks = {"15 Elves"};
+	for(int id = 88; id <= 91; ++id)
+		value.rows.push_back({id, 2, "Replacement", "", id});
+	EXPECT_TRUE(value.allows(ThorExtended::TAVERN_PAGE, 1));
+	EXPECT_FALSE(value.allows(ThorExtended::TAVERN_PAGE, 2));
+	EXPECT_FALSE(value.allows(ThorExtended::TAVERN_INVITE, -1));
+	value.invited = 88;
+	EXPECT_TRUE(value.allows(ThorExtended::TAVERN_INVITE, -1));
+	ThorContextStore store;
+	ThorContextRecord context;
+	context.contextId = ThorContextIds::TAVERN;
+	context.nativeOwnerToken = &store;
+	context.tavern = value;
+	const auto before = store.publishNext(context);
+	auto keys = collectThorContextVisualAssetKeys(before);
+	EXPECT_TRUE(std::count(keys.begin(), keys.end(), thorCreatureVisualAssetKey(22)));
+	EXPECT_FALSE(std::count(keys.begin(), keys.end(), thorHeroPortraitVisualAssetKey(91)));
+	context.tavern->page = 1;
+	auto after = store.publishNext(context);
+	EXPECT_GT(after.revision, before.revision);
+	keys = collectThorContextVisualAssetKeys(after);
+	EXPECT_TRUE(std::count(keys.begin(), keys.end(), thorHeroPortraitVisualAssetKey(91)));
+	EXPECT_TRUE(std::count(keys.begin(), keys.end(), thorHeroPortraitVisualAssetKey(88)));
+	EXPECT_FALSE(std::count(keys.begin(), keys.end(), thorHeroPortraitVisualAssetKey(89)));
+	context.tavern->rows[0].stacks[0] = "14 Elves";
+	EXPECT_GT(store.publishNext(context).revision, after.revision);
+	value.rows[0].stacks.clear();
+	EXPECT_FALSE(value.valid());
+	value = tavernOffers();
+	value.rows[1].position = 0;
+	EXPECT_FALSE(value.valid());
+}
+
 TEST(ThorActionTavern, BoundedInvitationRosterAndWithdrawal)
 {
 	ThorTavern value;
 	value.controllable = true;
 	for(int id = 0; id < 256; ++id) value.rows.push_back({id, 2, "Invited", ""});
 	ASSERT_TRUE(value.valid());
+	EXPECT_FALSE(value.allows(ThorExtended::TAVERN_INVITE, 255));
+	value.page = 63;
 	EXPECT_TRUE(value.allows(ThorExtended::TAVERN_INVITE, 255));
 	EXPECT_FALSE(value.allows(ThorExtended::TAVERN_INVITE, 256));
 	value.rows.push_back({256, 2, "Overflow", ""});

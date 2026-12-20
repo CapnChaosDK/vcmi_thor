@@ -1,52 +1,52 @@
 {
   "schema_version": 1,
-  "feature_id": "thor-recruitment-plan",
-  "title": "Recruitment and army preparation",
-  "summary": "Plan troops on portrait cards, check the receiving army, then review what fits and how much it will cost before buying.",
-  "preparation": "Install the checksum-verified candidate on AYN Thor with player-installed data. Use disposable saves with a stocked town, upgrades, a resource-costing creature, a visiting hero and an Adventure dwelling. Record starting stacks and balances.",
-  "limitations": "Native availability and purchase order apply. Up to 64 rows and 16 resources. Larger economies use the native cost summary. Missing art keeps labels. Use an appropriate save or mod for additional pages and special destinations.",
+  "feature_id": "thor-tavern-hiring",
+  "title": "Graphical Tavern and hero hiring",
+  "summary": "Compare both offers, choose a replacement when enabled and review the exact hire before spending gold.",
+  "preparation": "Verify the candidate checksum. Open VCMI Thor. TEST Thor is the separate local app. Use disposable saves with a free Town visitor slot, sufficient gold, two offers and a reachable Adventure Tavern. Note starting gold and roster. Do not overwrite your saves.",
+  "limitations": "Invitations depend on game settings and eligible heroes. Native hiring closes immediately. Check the roster and balance for acceptance. Record unavailable scenarios as untested.",
   "checks": [
     {
-      "id": "cards",
-      "title": "Compare the roster",
-      "steps": "Open Town Services and quick recruitment. Compare seven tiers, long names, a shorter list and missing art. Try additional pages if available.",
-      "expected": "Cards identify creatures, stock, quantities and prices. Selection has two cues. Header, haptics, pages and footer stay separate."
+      "id": "compare",
+      "title": "Compare heroes",
+      "steps": "Open Town → Services → Tavern. Compare the cards with upper hero inspection. Select the second hero below and check Details, Rumor and Guild, then return.",
+      "expected": "Both screens agree on the selection. Portrait, name, class, level, specialty, skills and stacks match. Check and gold rim identify the selection. Guild and inspection restore the Tavern."
     },
     {
-      "id": "edit",
-      "title": "Prepare troops",
-      "steps": "Clear the quick plan. Select an upgraded tier, cycle variants and use Min, Max, step buttons and slider. Change another stack. Drag off the slider and try a second finger.",
-      "expected": "Upper sliders and lower portraits, unit prices, stack costs and maximums agree. Cancelled gestures change nothing. Editing one stack preserves the others within native limits."
+      "id": "invite",
+      "title": "Choose a replacement",
+      "steps": "When enabled, page forward, choose a replacement and page back. Try Random, then choose a named replacement again. Tap an empty row.",
+      "expected": "The hire stays visible. Only current rows respond. Random hides its result. The replacement persists across pages and matches the upper picker."
     },
     {
-      "id": "army",
-      "title": "Check capacity",
-      "steps": "Compare the seven slots against Town Army. Plan a matching stack and a new one. Repeat with one free slot and several choices, then a full army.",
-      "expected": "Existing and incoming counts are distinct. No-space choices explain the restriction. Review identifies skipped stacks and excludes their price from Spend. No fitting troops means no purchase."
+      "id": "review",
+      "title": "Review without spending",
+      "steps": "Note gold. Tap Review twice rapidly at the same spot. Try Back and reopen. Hold Hire while changing the upper selection, then release. Drag away and try a second finger.",
+      "expected": "Review shows the exact hero, army, destination, replacement when available, price and remaining gold. Back restores the page. No cancelled, repeated Review or stale tap hires anyone."
     },
     {
-      "id": "ledger",
-      "title": "Review resources",
-      "steps": "Inspect a multi-resource plan and an unaffordable choice. Compare Have, Plan, Spend and Left. Try extra pages. Tap Review twice, drag off Buy, then tap Edit.",
-      "expected": "The second Review tap and drag spend nothing. Native limits hold. The same plan and editing page return. Each balance subtracts only fitting troops."
+      "id": "resume",
+      "title": "Interrupt Review",
+      "steps": "During Review, toggle the panel, reconnect the display and background/resume. Try upper touch and controller input. Test with the lower display disabled.",
+      "expected": "Only one live deck returns, with current choices and no pending Hire. Upper controls and single-screen play remain usable."
     },
     {
-      "id": "purchase",
-      "title": "Complete one purchase",
-      "steps": "Review a multi-stack plan and rapidly tap Buy. Compare all balances and stacks with the preview. Return to Town Army, transfer a stack and return it.",
-      "expected": "One purchase occurs. Actual charges and troops match Spend and incoming counts. Town services and transfers remain usable."
+      "id": "town",
+      "title": "Hire once in Town",
+      "steps": "Review again and tap Hire rapidly. Compare gold and visiting army in Town. Reopen the Tavern with the visitor present and inspect the replacement.",
+      "expected": "The chosen hero joins once with the shown army. Gold falls once by the stated cost. Town controls return. An occupied town blocks another hire. Offers refresh under native rules."
     },
     {
-      "id": "dwellings",
-      "title": "Recruit individually",
-      "steps": "Open a Town dwelling and an Adventure dwelling. Change choices and amounts, cancel review and reopen. Buy in each. Check a war machine or automatic merge where offered.",
-      "expected": "Only the current selection is purchased. Clear is reserved for quick recruitment. Special destinations are identified. The normal owner resumes."
+      "id": "adventure",
+      "title": "Hire on the Adventure map",
+      "steps": "Use a reachable map Tavern. Compare offers, cancel once, reopen and hire. Check the Adventure roster, army and gold.",
+      "expected": "The destination says Adventure map. Cancel spends nothing. Success returns to Adventure with the correct hero and one deduction. No old Tavern controls remain."
     },
     {
-      "id": "lifecycle",
-      "title": "Interrupt and resume",
-      "steps": "While touching a control, change the upper selection or open a modal. Toggle or reconnect the display, background and resume. Try upper touch and physical controls, then construction and both Adventure layouts.",
-      "expected": "No stale edit or buy fires. The live owner and army return. Upper input, construction, zoom, layout and single-display play still work."
+      "id": "blocked",
+      "title": "Check restrictions and fallback",
+      "steps": "Use available saves with low gold, hero limit or missing offers. Try long names, missing artwork and a compact frame where possible.",
+      "expected": "The native reason or shortfall is readable. Empty slots stay fixed and inert. Blocked hires cannot enter Review. Labels remain usable without art, overlap or clipped controls."
     }
   ]
 }

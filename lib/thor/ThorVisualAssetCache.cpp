@@ -103,6 +103,25 @@ std::vector<std::uint64_t> collectThorContextVisualAssetKeys(const ThorContextRe
 		return collectThorHeroMeetingVisualAssetKeys(*context.heroMeetingArmies,
 			context.heroMeetingArtifacts.value_or(ThorHeroMeetingArtifacts{}));
 	}
+	if(context.contextId == ThorContextIds::TAVERN && context.tavern && context.tavern->valid())
+	{
+		std::vector<std::uint64_t> result;
+		const auto append = [&](std::uint64_t key)
+		{
+			if(isThorVisualAssetKey(key) && std::find(result.begin(), result.end(), key) == result.end())
+				result.push_back(key);
+		};
+		int invitation = 0;
+		for(const auto & row : context.tavern->rows)
+		{
+			const bool visible = (row.flags & 2) && invitation++ / 4 == context.tavern->page;
+			if((row.flags & 1) || visible || row.id == context.tavern->invited)
+				append(thorHeroPortraitVisualAssetKey(row.portrait));
+			for(int creature : row.creatures)
+				append(thorCreatureVisualAssetKey(creature));
+		}
+		return result;
+	}
 	if((context.contextId == ThorContextIds::TOWN_RECRUITMENT_QUICK
 		|| context.contextId == ThorContextIds::TOWN_RECRUITMENT_DWELLING
 		|| context.contextId == ThorContextIds::ADVENTURE_RECRUITMENT) && context.recruitment)

@@ -267,15 +267,19 @@ void CAndroidVMHelper::publishThorMarket(std::uint64_t revision, const ThorMarke
 void CAndroidVMHelper::publishThorTavern(std::uint64_t revision, const ThorTavern & tavern)
 {
 	if(!tavern.valid()) return;
-	std::vector<jint> data{1, tavern.selected, tavern.invited, tavern.cost, tavern.gold,
+	std::vector<jint> data{2, tavern.selected, tavern.invited, tavern.cost, tavern.gold,
 		tavern.reason, tavern.controllable ? 1 : 0, tavern.canRecruit ? 1 : 0,
-		tavern.canGuild ? 1 : 0, static_cast<int>(tavern.rows.size())};
-	std::vector<std::string> labels{tavern.rumor};
+		tavern.canGuild ? 1 : 0, static_cast<int>(tavern.rows.size()), tavern.page};
+	std::vector<std::string> labels{tavern.rumor, tavern.town};
 	for(const auto & row : tavern.rows)
 	{
-		data.insert(data.end(), {row.id, row.flags});
-		labels.push_back(row.name);
-		labels.push_back(row.description);
+		data.insert(data.end(), {row.id, row.flags, row.portrait, row.position, static_cast<int>(row.stacks.size())});
+		labels.insert(labels.end(), {row.name, row.description, row.levelClass, row.specialty, row.skills});
+	}
+	for(const auto & row : tavern.rows)
+	{
+		data.insert(data.end(), row.creatures.begin(), row.creatures.end());
+		labels.insert(labels.end(), row.stacks.begin(), row.stacks.end());
 	}
 	callCustomMethod(NATIVE_METHODS_DEFAULT_CLASS, "publishThorTavern", "(J[I[Ljava/lang/String;)V",
 		[&](JNIEnv * env, jclass cls, jmethodID methodId)

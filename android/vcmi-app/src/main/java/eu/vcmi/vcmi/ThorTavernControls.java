@@ -5,6 +5,7 @@ final class ThorTavernControls
 {
     static final int OFFERS = 1, DETAILS = 2, INVITATIONS = 3, RUMOR = 4;
     static final int PREVIOUS = 5, NEXT = 6, RECRUIT = 7, GUILD = 8, CLOSE = 9;
+    static final int REVIEW = 10, BACK = 11, RANDOM = 12, CONFIRM = 13;
     static final int ROW_FIRST = 100, ROW_LAST = 103, PAGE_SIZE = 4, TEXT_PAGE = 160;
 
     static int count(ThorTavernState state, int tab)
@@ -16,6 +17,12 @@ final class ThorTavernControls
     static int row(ThorTavernState state, int tab, int page, int control)
     {
         if ((tab != OFFERS && tab != INVITATIONS) || control < ROW_FIRST || control > ROW_LAST || page < 0) return -1;
+        if (tab == OFFERS)
+        {
+            if (page != 0 || control > ROW_FIRST + 1) return -1;
+            for (int i = 0; i < state.count(); ++i) if (state.position(i) == control - ROW_FIRST) return i;
+            return -1;
+        }
         long target = (long) page * PAGE_SIZE + control - ROW_FIRST;
         int flag = tab == INVITATIONS ? 2 : 1;
         for (int row = 0; row < state.count(); ++row)
@@ -46,28 +53,47 @@ final class ThorTavernControls
     {
         if (control >= ROW_FIRST && control <= ROW_LAST)
             return tab == INVITATIONS ? ThorExtendedCommands.TAVERN_INVITE : ThorExtendedCommands.TAVERN_SELECT;
-        if (control == RECRUIT) return ThorExtendedCommands.TAVERN_RECRUIT;
+        if (control == RECRUIT && tab == CONFIRM) return ThorExtendedCommands.TAVERN_RECRUIT;
+        if (tab == INVITATIONS && control == RANDOM) return ThorExtendedCommands.TAVERN_INVITE;
+        if (tab == INVITATIONS && (control == PREVIOUS || control == NEXT)) return ThorExtendedCommands.TAVERN_PAGE;
         if (control == GUILD) return ThorExtendedCommands.TAVERN_GUILD;
         if (control == CLOSE) return ThorExtendedCommands.TAVERN_CLOSE;
         return 0;
     }
     static int target(ThorTavernState state, int tab, int page, int control)
     {
+        if (tab == INVITATIONS && (control == PREVIOUS || control == NEXT))
+            return page + (control == NEXT ? 1 : -1);
         int row = row(state, tab, page, control);
         return row < 0 ? -1 : state.id(row);
     }
     static boolean enabled(ThorTavernState state, int tab, int page, int control)
     {
         if (state == ThorTavernState.EMPTY) return false;
+        if (tab == CONFIRM) return control == BACK || control == RECRUIT && state.allows(ThorExtendedCommands.TAVERN_RECRUIT, -1);
+        if (control == REVIEW) return state.allows(ThorExtendedCommands.TAVERN_RECRUIT, -1);
+        if (control == RECRUIT || control == BACK) return false;
+        if (control == INVITATIONS) return count(state, INVITATIONS) > 0;
+        if (control == DETAILS) return state.selected() >= 0;
         if (control >= OFFERS && control <= RUMOR) return true;
+        if (control >= ROW_FIRST && control <= ROW_LAST && row(state, tab, page, control) < 0) return false;
         if (control == PREVIOUS) return page > 0;
         if (control == NEXT) return page + 1 < pages(state, tab);
         return state.allows(command(control, tab), target(state, tab, page, control));
     }
-    static float[] bounds(int control, ThorPresentationLayout layout)
+    static float[] bounds(int control, ThorPresentationLayout layout, int tab)
     {
         float left = layout.margin + layout.bevel * 3, width = layout.right - layout.bevel * 3 - left;
         float top = layout.margin, height = layout.contentHeight;
+        if (tab == CONFIRM)
+        {
+            if (control != BACK && control != RECRUIT) return null;
+            float x = left + (control == BACK ? 0 : width * .68f);
+            return new float[]{x, top + height * .87f, x + width * .32f, top + height * .97f};
+        }
+        if (control == REVIEW) return new float[]{left, top + height * .87f, left + width * .32f, top + height * .97f};
+        if (control == RANDOM && tab == INVITATIONS)
+            return new float[]{left + width * .26f, top + height * .75f, left + width * .74f, top + height * .84f};
         if (control >= OFFERS && control <= RUMOR)
         {
             float x = left + (control - OFFERS) * width / 4;
@@ -75,15 +101,21 @@ final class ThorTavernControls
         }
         if (control >= ROW_FIRST && control <= ROW_LAST)
         {
+            if (tab == OFFERS && control <= ROW_FIRST + 1)
+            {
+                float x = left + (control - ROW_FIRST) * width * .51f;
+                return new float[]{x, top + height * .29f, x + width * .49f, top + height * .705f};
+            }
+            if (tab != INVITATIONS) return null;
             float y = top + height * (.29f + (control - ROW_FIRST) * .105f);
             return new float[]{left, y, left + width, y + height * .095f};
         }
-        if (control == PREVIOUS || control == NEXT)
+        if (tab != OFFERS && (control == PREVIOUS || control == NEXT))
         {
             float x = left + (control == PREVIOUS ? 0 : width * .76f);
             return new float[]{x, top + height * .75f, x + width * .24f, top + height * .84f};
         }
-        if (control >= RECRUIT && control <= CLOSE)
+        if (control >= GUILD && control <= CLOSE)
         {
             float x = left + (control - RECRUIT) * width / 3;
             return new float[]{x, top + height * .87f, x + width * .32f, top + height * .97f};
@@ -92,9 +124,9 @@ final class ThorTavernControls
     }
     static int at(float x, float y, ThorPresentationLayout layout, int tab)
     {
-        for (int control = OFFERS; control <= CLOSE; ++control) if (inside(x, y, bounds(control, layout))) return control;
+        for (int control = OFFERS; control <= RANDOM; ++control) if (inside(x, y, bounds(control, layout, tab))) return control;
         if (tab == OFFERS || tab == INVITATIONS)
-            for (int control = ROW_FIRST; control <= ROW_LAST; ++control) if (inside(x, y, bounds(control, layout))) return control;
+            for (int control = ROW_FIRST; control <= ROW_LAST; ++control) if (inside(x, y, bounds(control, layout, tab))) return control;
         return 0;
     }
     private static boolean inside(float x, float y, float[] b)
