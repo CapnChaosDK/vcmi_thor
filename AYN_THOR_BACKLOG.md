@@ -59,7 +59,9 @@ Status values: `planned`, `proposed`, `approved`, `in progress`, `awaiting CI`, 
 
 ## Current state
 
-- [Slice 76](#slice-76--graphical-tavern-and-hero-hiring) is the accepted gameplay baseline. The user accepted focused Town coverage on the official candidate.
+- The user accepted the focused [Slice 77 coverage](#slice-77-acceptance-and-promotion) for merge. The verified official candidate includes graphical Blacksmith and Mage Guild with the larger description layout.
+
+- The user accepted focused [Slice 76 Town Tavern coverage](#slice-76-official-validation) on its official candidate.
 
 - The user accepted [Slice 75](#slice-75-acceptance) on the official AYN Thor build. [PR #76](https://github.com/CapnChaosDK/vcmi_thor/pull/76) delivers graphical recruitment and army preparation.
 - The user accepted [Slice 74](#slice-74-acceptance) on the official AYN Thor build. [PR #75](https://github.com/CapnChaosDK/vcmi_thor/pull/75) delivers graphical construction and direct game menu access.
@@ -3675,7 +3677,7 @@ GitHub digest, and the APK matched receipt SHA-256
 
 ## Slice 76 — Graphical Tavern and hero hiring
 
-- **Hardware validated for the tested Town journey.** Town and Adventure share the [Tavern companion](docs/AYN_THOR_DISCOVERY.md#tavern-companion-slice-58) and [one guided candidate checklist](CI/thor-validation-plan.json).
+- **Hardware validated for the tested Town journey.** Town and Adventure share the [Tavern companion](docs/AYN_THOR_DISCOVERY.md#tavern-companion-slice-58) and [Slice 76 candidate checklist](https://github.com/CapnChaosDK/vcmi_thor/blob/a27dbd5bd8d419e49488c89a2bce50595f4dfb42/CI/thor-validation-plan.json).
 - Two fixed portrait cards compare class, level, specialty and starting armies. The selected hero shows skills, with paged Details and Rumor. Text remains available without installed art. The Guild and upper inspection retain their native owners.
 - Invitations show four portraits per page. The current hire stays separate from the replacement. Random hides its result. Review repeats the hero, army, destination, replacement when enabled and gold calculation. Back restores the previous page. Only Hire spends through the native route.
 - Completeness review covered disabled and empty slots, transient input, modal return, interrupted Review, stale pool entries, upper changes, parent roster refresh and the existing server rejection route. Release review tightened visible-page checks and improved contrast. The final candidate includes the corrections below.
@@ -3695,3 +3697,24 @@ GitHub digest, and the APK matched receipt SHA-256
 - The user accepted this focused coverage for merge. Adventure Tavern hiring, enabled invitations, controller input, low gold, hero limits, missing offers and layout or artwork fallback cases remain unverified on this APK. The display cycle occurred with Review disabled.
 
 The official launcher remains **VCMI Thor** (`is.xyz.vcmi.thor`). Local release builds show **TEST Thor** (`is.xyz.vcmi.thor.local`) after an in-place update. Their data stays separate.
+
+## Slice 77 — Graphical Blacksmith and Mage Guild
+
+- Blacksmith shows the exact visiting hero and war machine, the current replacement when applicable, and the starting gold, charge and remaining balance or shortfall. Review is local. Back occupies the Review position and Buy has its own target. The original upper replacement confirmation and the native purchase callback handle commitment.
+- Mage Guild shows the visible spells on four-card pages with direct All levels and level 1–5 filters. A card opens the same spell artwork and paged native description. Spells restores the filter and page. Existing native spellbook, research, reroll and error dialogs retain their owners. Empty levels and Aurora Borealis remain readable without spell cards.
+- The [service integration](docs/AYN_THOR_DISCOVERY.md#blacksmith-and-mage-guild-companions-slices-6061-and-77) covers bounded data, installed artwork and action ownership. The [candidate checklist](CI/thor-validation-plan.json) covers both journeys and their regressions. Use it for the combined candidate.
+- Completeness and release review covered both native owner paths, artwork and text fallback, enabled and blocked actions, the local review and return to Town, Guild modal and page restoration, and stale gestures across context, revision and session changes. The device review corrected status contrast, removed the duplicated native spell heading and blocked a repeat Buy tap from reaching Town navigation or native confirmation.
+- Thor-Dev passed 207 native tests and 222 Android tests. The verified local ARM64 test package matched installed SHA-256 `ac252b75a31ac4387716618fc422f45f2a9d8851c2a9a85ca3b95ab9e14757b5`. The upstream overlay, validation plan and diff checks passed.
+- On the connected Thor, Reclamation at Richmond showed the Mage Guild artwork, Lightning Bolt details and the read-only research state. The local walkthrough checked populated and empty filters, page restoration and return from the upper information dialog. Blacksmith showed Thant and the Ammo Cart. Background and resume discarded Review. After the repeat-tap fix, drag cancellation and rapid Buy left Richmond open and reduced gold once from 21,400 to 20,400. The original save checksum matched.
+### Slice 77 description readability follow-up
+
+- On official candidate `8e0b7db0fe1220feb2e1967abf40b693bda4a026`, the user confirmed review cancellation and one 1,000-gold Ammo Cart purchase for Thant. Both Richmond tabs showed 20,400 gold and the cart was equipped. The user found that Guild descriptions used small text and split before filling the panel.
+- The revised Guild has a compact spell header and more room for larger description text. Android wraps the full text and paginates at complete lines only when needed. The Android suite covers a description fitting exactly, overflow and reflow to one page.
+- Thor-Dev rebuilt the ARM64 package and passed all 223 Android tests. On the connected Thor, installed TEST Thor SHA-256 `fd0808fd66efde117c78783adc44fdc15e223152cacccbe7fed3b17bb07f5e37` showed Lightning Bolt and Disrupting Ray on one page in larger text. Spells restored page two and the empty Level 5 filter cleared the cards.
+
+### Slice 77 acceptance and promotion
+
+- [Thor CI 50648150424](https://github.com/CapnChaosDK/vcmi_thor/actions/runs/50648150424) passed preflight, upstream regressions, Android tests and ARM64 packaging for candidate `68d53cfe9d0c986fbe4c83c9620f6ebb6990366f` in [PR #78](https://github.com/CapnChaosDK/vcmi_thor/pull/78). [Artifact 17375790240](https://github.com/CapnChaosDK/vcmi_thor/actions/runs/50648150424/artifacts/17375790240) matched ZIP SHA-256 `1ce66dc0ec24444894205ba0ed03bb95a32cbfa637ec1ad2692f2921a2668a6b`. The downloaded and USB-installed `is.xyz.vcmi.thor` APK matched SHA-256 `80bea2b5337f7e56bf7218752fbc8ea7922d664abebcc0303a763dad6f9ca11d` in the receipt, checksum file and packaged plan. The signing certificate matched the previous official install. The launcher opened. The backup `NEWGAMEBeforeSlice77Update` and 11 other save files retained their checksums across installation.
+- On the revised TEST Thor APK, the user confirmed the full spell description fit on one page and the larger text was easier to read. Spells restored page two, Level 2 showed only Level 2 cards, and Level 5 cleared the cards. Declining a spellbook cost nothing. Buying one cost 500 gold, equipped the book, and returned both displays to the Guild.
+- The user also confirmed the already-owned and no-visitor Blacksmith states, background and display-toggle recovery during Review, stale and two-finger Buy cancellation, and upper touch and physical Back for both services with the lower display off. The Ammo Cart charge and equipment were confirmed on the original official APK.
+- **Untested:** war machine replacement, low gold, enabled spell research and Aurora Borealis. The user accepted the recorded coverage for merge and requested no repeat gameplay walkthrough on the revised official APK. The revised official APK was verified, installed and launched.

@@ -1,4 +1,5 @@
 #include "ThorVisualAssetCache.h"
+#include "../constants/EntityIdentifiers.h"
 
 #include <algorithm>
 #include <iterator>
@@ -99,6 +100,32 @@ std::vector<std::uint64_t> collectThorContextVisualAssetKeys(const ThorContextRe
 			for(const auto & turn : context.battlePanel->turns)
 				append(thorCreatureVisualAssetKey(turn.creatureId));
 		return keys;
+	}
+	if(context.servicePanel && context.servicePanel->valid())
+	{
+		const auto & service = *context.servicePanel;
+		if(context.contextId == ThorContextIds::BLACKSMITH && service.kind == 1)
+		{
+			std::vector<std::uint64_t> keys{
+				thorVisualAssetKey(ThorVisualAssetKind::ARTIFACT, service.rows.front().id),
+				thorVisualAssetKey(ThorVisualAssetKind::RESOURCE, GameResID(EGameResID::GOLD).getNum())};
+			if(service.visitorPortrait >= 0)
+				keys.push_back(thorHeroPortraitVisualAssetKey(service.visitorPortrait));
+			if(service.replacement >= 0)
+				keys.push_back(thorVisualAssetKey(ThorVisualAssetKind::ARTIFACT, service.replacement));
+			return keys;
+		}
+		if(context.contextId == ThorContextIds::MAGE_GUILD && service.kind == 2)
+		{
+			std::vector<std::uint64_t> keys;
+			for(const auto & row : service.rows)
+			{
+				if(keys.size() == THOR_VISUAL_ASSET_CACHE_MAX_ENTRIES)
+					break;
+				keys.push_back(thorVisualAssetKey(ThorVisualAssetKind::SPELL_EFFECT, row.id));
+			}
+			return keys;
+		}
 	}
 	if(context.contextId == ThorContextIds::HERO_MEETING)
 	{

@@ -380,8 +380,9 @@ void CAndroidVMHelper::publishThorSpellbook(std::uint64_t revision, const ThorSp
 void CAndroidVMHelper::publishThorServicePanel(std::uint64_t revision, const ThorTownServicePanel & panel)
 {
 	if(!panel.valid()) return;
-	std::vector<jint> data{1, panel.kind, panel.owner, panel.cost, panel.gold, static_cast<int>(panel.rows.size())};
-	std::vector<std::string> labels{panel.summary};
+	std::vector<jint> data{2, panel.kind, panel.owner, panel.cost, panel.gold, static_cast<int>(panel.rows.size()),
+		panel.visitorPortrait, panel.replacement, panel.alreadyOwned ? 1 : 0};
+	std::vector<std::string> labels{panel.summary, panel.replacementName};
 	for(const auto & row : panel.rows)
 	{
 		data.insert(data.end(), {row.id, row.level, row.actionable ? 1 : 0});

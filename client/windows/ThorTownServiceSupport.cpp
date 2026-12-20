@@ -13,6 +13,7 @@
 #include "../gui/WindowHandler.h"
 #include "../widgets/Buttons.h"
 #include "../widgets/TextControls.h"
+#include "../thor/ThorVisualAssetPublisher.h"
 #include "../../lib/CAndroidVMHelper.h"
 #include "../../lib/CConfigHandler.h"
 #include "../../lib/IGameSettings.h"
@@ -53,7 +54,11 @@ namespace
 		if(state.revision == previous.revision) return;
 		CAndroidVMHelper bridge;
 		bridge.publishThorContext(state.revision, state.contextId, {}, {});
-		if(state.servicePanel) bridge.publishThorServicePanel(state.revision, *state.servicePanel);
+		if(state.servicePanel)
+		{
+			bridge.publishThorServicePanel(state.revision, *state.servicePanel);
+			publishThorVisualAssets(state);
+		}
 	}
 }
 
@@ -87,8 +92,16 @@ void CBlacksmithDialog::refreshThorService(bool invalidate)
 		panel.cost = thorBlacksmithArtifact.toArtifact()->getPrice();
 		panel.gold = cb->getResourceAmount(EGameResID::GOLD);
 		panel.summary = thorBoundedText(GAME->translator().translate(hero->getNameTextID()), 2048);
+		panel.visitorPortrait = hero->getPortraitSource().getNum();
+		panel.alreadyOwned = hero->hasArt(thorBlacksmithArtifact);
+		const auto existing = hero->getReplacedWarMachine(thorBlacksmithArtifact);
+		if(existing.hasValue() && existing != thorBlacksmithArtifact)
+		{
+			panel.replacement = existing.getNum();
+			panel.replacementName = thorBoundedText(existing.toArtifact()->getNameTranslated(), 256);
+		}
 		const bool available = controlsTown(town) && hero->getOwner() == GAME->interface()->playerID
-			&& hero->getReplacedWarMachine(thorBlacksmithArtifact) == thorBlacksmithExisting
+			&& existing == thorBlacksmithExisting
 			&& hero->canRecruitWarMachine(thorBlacksmithArtifact) && panel.gold >= panel.cost && !buy->isBlocked();
 		panel.rows.push_back({thorBlacksmithArtifact.getNum(), 0, available,
 			thorBoundedText(thorBlacksmithArtifact.toArtifact()->getNameTranslated(), 256),

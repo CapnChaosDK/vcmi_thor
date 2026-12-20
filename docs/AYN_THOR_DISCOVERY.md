@@ -422,21 +422,35 @@ validation status and exact-candidate checklist are maintained in the
   [Slice 59 contract](../AYN_THOR_BACKLOG.md#slice-59--complete-hero-management-presentation-extraction)
   for current validation status and the single candidate checklist.
 
-## Blacksmith and Mage Guild companions (Slices 60/61)
+## Blacksmith and Mage Guild companions (Slices 60/61 and 77)
 
 - `ThorTownServiceSupport.cpp` adapts the exact active `CBlacksmithDialog` and
   `CMageGuildScreen` on MainGUI. Native publication re-resolves Town/hero identities,
   checks offer/current-scroll membership and owner/turn, and uses the original Buy
   button or research scroll callback. The normal upper replacement, spellbook and
   research dialogs retain their original behavior and lifecycle.
-- `ThorTownServicePanel` is a bounded plain-data value, with unique artifact/spell
-  row IDs and availability. Extended commands 24–26 remain outside legacy masks.
-  The existing Town service launcher gains Blacksmith target 5 and six-row bounds.
-- `ThorTownServiceState/Journey/Deck` own immutable parsing, local level/list/detail
-  paging, disjoint controls and pointer/revision/session cancellation. The activity
-  restores only the current snapshot. Context/child transitions withdraw controls;
-  native activation restores the current service. No gameplay or server rule moves
-  to Android. See the backlog contract and current structured validation plan.
+- The version 2 service panel sends kind, town ID, price, gold, row count,
+  visiting hero portrait source, replaced artifact ID and already-owned flag
+  before the three integers per row. Its strings start with visitor or special Guild summary
+  and replacement name, then spell or offer name and description per row.
+  Guild leaves the Blacksmith artwork fields empty. Commands 24–26 retain their
+  existing targets. Keep the payload indices aligned across JNI and Android.
+- Blacksmith Review is local and clears on a new snapshot or presentation
+  interruption. The same offer, visitor and replacement cards stay visible.
+  Buy has a distinct target and dispatches the existing callback only after
+  native revalidation. The presentation consumes a rapid repeat at the same
+  purchase position during return to Town or replacement confirmation. Gold
+  and replacement state participate in the revision.
+- Guild shows four cards per page with direct level filters. Details use a
+  compact spell header and a tall, larger-text reading area. Android wraps the
+  full description and adds page controls only when complete lines exceed
+  the available height. The list position survives details and the Guild's
+  native modal return. A Town return or a different service clears the browse state.
+  The original upper research dialog owns preview costs, research and reroll.
+- The visual cache uses installed Artifact, PortraitsSmall, RESOURCE and
+  SpellInt frames. Only assets referenced by the accepted service revision
+  are eligible. The first 64 Guild rows can request artwork and later rows
+  retain text. Missing artwork keeps the cards and controls usable.
 
 ## Spellbook companion (Slice 62)
 

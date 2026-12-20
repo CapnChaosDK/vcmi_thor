@@ -289,3 +289,36 @@ TEST(ThorVisualAssetTest, TownCardsSharePortraitsAndTownServicesAreFactionSpecif
 	EXPECT_EQ(keys[7], thorVisualAssetKey(ThorVisualAssetKind::TOWN_SERVICE, 27));
 	EXPECT_EQ(keys.back(), thorCreatureVisualAssetKey(9));
 }
+
+TEST(ThorVisualAssetTest, serviceArtworkMatchesVisibleOffersAndScrollsWithinBudget)
+{
+	ThorContextRecord context;
+	context.contextId = ThorContextIds::BLACKSMITH;
+	auto & panel = context.servicePanel.emplace();
+	panel.kind = 1;
+	panel.owner = 3;
+	panel.rows = {{4, 0, true, "Ballista", ""}};
+	panel.visitorPortrait = 7;
+	panel.replacement = 9;
+	panel.replacementName = "Old machine";
+	EXPECT_EQ(collectThorContextVisualAssetKeys(context), (std::vector<std::uint64_t>{
+		thorVisualAssetKey(ThorVisualAssetKind::ARTIFACT, 4),
+		thorVisualAssetKey(ThorVisualAssetKind::RESOURCE, 6),
+		thorHeroPortraitVisualAssetKey(7),
+		thorVisualAssetKey(ThorVisualAssetKind::ARTIFACT, 9)}));
+	panel.replacement = 4;
+	EXPECT_FALSE(panel.valid());
+	EXPECT_TRUE(collectThorContextVisualAssetKeys(context).empty());
+
+	panel = {};
+	panel.kind = 2;
+	panel.owner = 3;
+	for(int id = 0; id < panel.MAX_ROWS; ++id)
+		panel.rows.push_back({id, 1, false, "Visible spell", ""});
+	EXPECT_TRUE(collectThorContextVisualAssetKeys(context).empty()); // Context mismatch.
+	context.contextId = ThorContextIds::MAGE_GUILD;
+	const auto keys = collectThorContextVisualAssetKeys(context);
+	ASSERT_EQ(keys.size(), THOR_VISUAL_ASSET_CACHE_MAX_ENTRIES);
+	for(std::size_t id = 0; id < keys.size(); ++id)
+		EXPECT_EQ(keys[id], thorVisualAssetKey(ThorVisualAssetKind::SPELL_EFFECT, static_cast<int>(id)));
+}

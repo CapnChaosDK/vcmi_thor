@@ -420,6 +420,8 @@ final class ThorSecondScreenController implements DisplayManager.DisplayListener
 
     private boolean referencesVisualAsset(final long revision, final long key)
     {
+        if (revision == contextRevision && revision == servicePanel.revision && servicePanel.context().equals(contextId))
+            return servicePanel.references(key);
         if (revision == contextRevision && revision == tavern.revision && ThorContextIds.TAVERN.equals(contextId))
             return tavern.references(key);
         if (revision == contextRevision && construction != null && construction.matches(revision, contextId, browser)
