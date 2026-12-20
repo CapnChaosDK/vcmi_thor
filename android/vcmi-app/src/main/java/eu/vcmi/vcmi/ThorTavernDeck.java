@@ -101,28 +101,77 @@ final class ThorTavernDeck
                     b.width() * .9f, b.height() * .065f, TEXT);
             return;
         }
-        float h = b.height(), w = b.width(), size = Math.min(w * .29f, h * (invitation ? .84f : .30f));
-        float x = b.left + w * .025f, y = b.top + (invitation ? (h - size) / 2 : h * .03f);
+        int n = state.stacks(row);
+        float h = b.height(), w = b.width();
+        float split = n <= 2 ? .54f : n <= 4 ? .43f : .32f;
+        float size = Math.min(w * .40f, h * (invitation ? .84f : split - .06f));
+        float x = b.left + w * .035f, y = b.top + ((invitation ? 1 : split) * h - size) / 2;
         boolean portrait = art.draw(c, state.portrait(row), new RectF(x, y, x + size, y + size));
         float start = portrait ? x + size + .02f * w : x;
         float center = (start + b.right) / 2, span = b.right - start - .04f * w;
         skin.rim(c, b, chosen ? GOLD : STONE_LIGHT);
-        text(c, p, (chosen ? "✓ " : "") + state.name(row), center, b.top + h * (invitation ? .5f : .092f),
-                span, h * (invitation ? .32f : .078f), chosen ? GOLD : TEXT);
+        float head = split * h;
+        text(c, p, (chosen ? "✓ " : "") + state.name(row), center, b.top + (invitation ? .5f*h : .23f*head),
+                span, invitation ? .32f*h : Math.min(.25f*head, .096f*h), chosen ? GOLD : TEXT);
         if (invitation) return;
-        text(c, p, state.levelClass(row), center, b.top + .19f * h, span, .06f * h, TEXT);
-        text(c, p, state.specialty(row), center, b.top + .278f * h, span, .054f * h, GOLD);
-        int n = state.stacks(row);
-        float step = Math.min(.156f, .625f / Math.max(1, n)) * h;
+        text(c, p, state.levelClass(row), center, b.top + .51f*head, span, Math.min(.19f*head, .076f*h), TEXT);
+        text(c, p, state.specialty(row), center, b.top + .77f*head, span, Math.min(.17f*head, .068f*h), GOLD);
+        float step = (h - head - .04f*h) / Math.max(1, n);
         for (int i = 0; i < n; ++i)
         {
-            float cy = b.top + .35f * h + (i + .5f) * step;
-            float icon = Math.min(.86f * step, .18f * w);
+            float cy = b.top + head + (i + .5f) * step;
+            float icon = Math.min(.9f * step, .29f * w);
             boolean drawn = art.draw(c, state.creature(row, i), new RectF(x, cy - icon/2, x + icon, cy + icon/2));
             float offset = drawn ? icon : 0;
-            text(c, p, state.stack(row, i), b.centerX() + offset/2, cy, w * .92f - offset,
-                    Math.min(.069f * h, .67f * step), TEXT);
+            text(c, p, state.stack(row, i), b.centerX() + offset/2, cy, w * .90f - offset,
+                    Math.min(.09f * h, .67f * step), TEXT);
         }
+    }
+
+    private void profile(Canvas c, Paint p, Context context, ThorSkin skin, ThorRecruitmentDeck.Artwork art,
+                         RectF box, int row)
+    {
+        float w = box.width(), h = box.height();
+        skin.panel(c, box, 0xee261e19);
+        RectF description = new RectF(box.left + .04f*w, box.top + .025f*h, box.right - .04f*w, box.top + .24f*h);
+        drawParagraph(c, paragraph(state.description(row), TEXT, .071f*h, description.width()), description, 0);
+        text(c, p, context.getString(R.string.thor_tavern_specialty, state.specialty(row)),
+                box.centerX(), box.top + .29f*h, .92f*w, .071f*h, GOLD);
+        text(c, p, context.getString(R.string.thor_tavern_skills),
+                box.centerX(), box.top + .41f*h, .92f*w, .073f*h, GOLD);
+        int first = page * PAGE_SIZE, count = Math.min(PAGE_SIZE, state.skillCount(row) - first);
+        float step = .50f*h / Math.max(1, count);
+        for (int i = 0; i < count; ++i)
+        {
+            float cy = box.top + .47f*h + step*(i + .5f), size = Math.min(.85f*step, .17f*w);
+            float x = box.left + .04f*w;
+            boolean icon = art.draw(c, state.skillIcon(row, first + i), new RectF(x, cy-size/2, x+size, cy+size/2));
+            float offset = icon ? size : 0;
+            text(c, p, state.skill(row, first + i), box.centerX() + offset/2, cy, .9f*w - offset, .068f*h, TEXT);
+        }
+    }
+
+    private void payment(Canvas c, Paint p, Context context, ThorSkin skin, ThorRecruitmentDeck.Artwork art, RectF b)
+    {
+        skin.panel(c, b, 0xee261e19);
+        float w = b.width(), h = b.height();
+        text(c, p, destination(context), b.centerX(), b.top + .10f*h, .92f*w, .063f*h, GOLD);
+        int[] labels = {R.string.thor_tavern_balance, R.string.thor_tavern_price, R.string.thor_tavern_after};
+        int[] values = {state.gold(), -state.cost(), state.gold() - state.cost()};
+        boolean replacement = count(state, INVITATIONS) > 0;
+        for (int i = 0; i < 3; ++i)
+        {
+            float y = b.top + h * (.29f + i * (replacement ? .15f : .24f));
+            int color = i == 2 ? GOLD : TEXT;
+            text(c, p, context.getString(labels[i]), b.left + .32f*w, y, .56f*w, .061f*h, color);
+            text(c, p, Integer.toString(values[i]), b.left + .80f*w, y, .32f*w, .076f*h, color);
+        }
+        if (!replacement) return;
+        int invited = state.find(state.invited());
+        float size = Math.min(.22f*h, .25f*w), x = b.left + .04f*w, y = b.top + .81f*h;
+        boolean icon = invited >= 0 && art.draw(c, state.portrait(invited), new RectF(x, y-size/2, x+size, y+size/2));
+        float offset = icon ? size : 0;
+        text(c, p, replacement(context), b.centerX() + offset/2, y, .90f*w - offset, .06f*h, TEXT);
     }
 
     void draw(Canvas canvas, Paint paint, Context context, String title, ThorPresentationLayout layout,
@@ -132,13 +181,14 @@ final class ThorTavernDeck
         float top = layout.margin, h = layout.contentHeight, mid = left + width / 2;
         float header = Math.max(1, headerRight - left - layout.bevel);
         int selected = state.find(state.selected());
-        String heading = selected < 0 ? title : context.getString(R.string.thor_tavern_hire,
+        String heading = tab == CONFIRM ? context.getString(R.string.thor_plan_review) : selected < 0 ? title : context.getString(R.string.thor_tavern_hire,
                 state.name(selected), destination(context));
         text(canvas, paint, heading, left + header/2, top + .046f*h, header, .032f*h, TEXT);
         if (state == ThorTavernState.EMPTY) return;
-        text(canvas, paint, ledger(context), left + header/2, top + .091f*h, header, .026f*h, GOLD);
+        if (tab != CONFIRM)
+            text(canvas, paint, ledger(context), left + header/2, top + .091f*h, header, .026f*h, GOLD);
         text(canvas, paint, submitted ? context.getString(R.string.thor_tavern_pending)
-                        : state.reason() != 0 ? context.getString(reason(state.reason())) : replacement(context),
+                        : state.reason() != 0 ? context.getString(reason(state.reason())) : tab == CONFIRM ? "" : replacement(context),
                 mid, top + .137f*h, width, .025f*h, state.reason() == 0 ? TEXT : 0xffffb69b);
         for (int control = OFFERS; control <= RANDOM; ++control)
         {
@@ -169,25 +219,23 @@ final class ThorTavernDeck
         {
             card(canvas, paint, context, skin, art, new RectF(left, top + .19f*h, left + .54f*width, top + .82f*h),
                     selected, false);
-            float x = left + .78f*width, span = .41f*width;
-            text(canvas, paint, context.getString(R.string.thor_plan_review), x, top + .245f*h, span, .04f*h, GOLD);
-            text(canvas, paint, state.name(selected), x, top + .327f*h, span, .038f*h, TEXT);
-            text(canvas, paint, destination(context), x, top + .39f*h, span, .027f*h, TEXT);
-            text(canvas, paint, ledger(context), x, top + .475f*h, span, .027f*h, GOLD);
-            int invited = state.find(state.invited());
-            if (invited >= 0)
-            {
-                float r = Math.min(.09f*h, span/3);
-                art.draw(canvas, state.portrait(invited), new RectF(x-r, top+.63f*h-r, x+r, top+.63f*h+r));
-            }
-            text(canvas, paint, replacement(context), x, top + .77f*h, span, .027f*h, TEXT);
+            payment(canvas, paint, context, skin, art,
+                    new RectF(left + .56f*width, top + .19f*h, left + width, top + .82f*h));
+        }
+        else if (tab == DETAILS && selected >= 0 && page < skillPages(state))
+        {
+            card(canvas, paint, context, skin, art, new RectF(left, top + .29f*h, left + .49f*width, top + .72f*h),
+                    selected, false);
+            profile(canvas, paint, context, skin, art,
+                    new RectF(left + .51f*width, top + .29f*h, left + width, top + .72f*h), selected);
+            text(canvas, paint, (page + 1) + "/" + pages(state, tab), mid, top + .795f*h, width * .4f, .024f*h, TEXT);
         }
         else
         {
             RectF area = new RectF(left, top + .29f*h, left + width, top + .72f*h);
             skin.panel(canvas, area, 0xee261e19);
             area.inset(.025f*width, .018f*h);
-            drawParagraph(canvas, paragraph(pageText(state, tab, page), TEXT, .026f*h, area.width()), area, 0);
+            drawParagraph(canvas, paragraph(pageText(state, tab, tab == DETAILS ? page - skillPages(state) : page), TEXT, .026f*h, area.width()), area, 0);
             text(canvas, paint, (page + 1) + "/" + pages(state, tab), mid, top + .795f*h, width * .4f, .024f*h, TEXT);
         }
     }
@@ -231,7 +279,7 @@ final class ThorTavernDeck
             result.append(". ").append(state.name(selected)).append(". ").append(state.details(selected));
             for (int i = 0; i < state.stacks(selected); ++i) result.append(". ").append(state.stack(selected, i));
         }
-        if (tab == DETAILS || tab == RUMOR)
+        if (tab == RUMOR)
             result.append(". ").append(pageText(state, tab, page));
         else
             for (int c = ROW_FIRST; c <= ROW_LAST; ++c)

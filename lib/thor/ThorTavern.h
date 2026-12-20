@@ -10,7 +10,9 @@ struct DLL_LINKAGE ThorTavernRow
 	int flags = 0; // 1 offered, 2 inviteable
 	std::string name, description;
 	int portrait = -1, position = -1;
-	std::string levelClass{}, specialty{}, skills{};
+	std::string levelClass{}, specialty{};
+	std::vector<int> skillFrames{};
+	std::vector<std::string> skills{};
 	std::vector<int> creatures{};
 	std::vector<std::string> stacks{};
 	bool operator==(const ThorTavernRow &) const = default;
@@ -46,10 +48,13 @@ struct DLL_LINKAGE ThorTavern
 			const auto & row = rows[i];
 			if(row.id < 0 || row.flags < 1 || row.flags > 3 || row.name.empty() || row.name.size() > 256
 				|| row.portrait < -1 || row.position < -1 || row.position > 1
-				|| row.levelClass.size() > 256 || row.specialty.size() > 256 || row.skills.size() > 1024
+				|| row.levelClass.size() > 256 || row.specialty.size() > 256 || row.skills.size() > 32
+				|| row.skills.size() != row.skillFrames.size()
+				|| std::any_of(row.skillFrames.begin(), row.skillFrames.end(), [](int frame) { return frame < 0; })
+				|| std::any_of(row.skills.begin(), row.skills.end(), [](const auto & label) { return label.empty() || label.size() > 256; })
 				|| row.creatures.size() > 7 || row.creatures.size() != row.stacks.size()
 				|| ((row.flags & 1) && row.position < 0)
-				|| (!(row.flags & 1) && (row.position != -1 || !row.stacks.empty()))
+				|| (!(row.flags & 1) && (row.position != -1 || !row.stacks.empty() || !row.skills.empty()))
 				|| std::any_of(row.creatures.begin(), row.creatures.end(), [](int id) { return id < 0; })
 				|| std::any_of(row.stacks.begin(), row.stacks.end(), [](const auto & label) { return label.empty() || label.size() > 256; })
 				|| row.description.size() > 1024 || std::any_of(rows.begin(), rows.begin() + i,

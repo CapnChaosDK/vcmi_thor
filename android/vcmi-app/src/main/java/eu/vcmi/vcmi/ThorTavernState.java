@@ -4,7 +4,7 @@ package eu.vcmi.vcmi;
 final class ThorTavernState
 {
     static final int MAX_ROWS = 258;
-    static final ThorTavernState EMPTY = new ThorTavernState(0, new int[]{2,-1,-1,0,0,5,0,0,0,0,0}, new String[]{"",""});
+    static final ThorTavernState EMPTY = new ThorTavernState(0, new int[]{3,-1,-1,0,0,5,0,0,0,0,0}, new String[]{"",""});
     final long revision;
     private final int[] data;
     private final String[] text;
@@ -15,14 +15,14 @@ final class ThorTavernState
     private static boolean bounded(String value, int maximum)
     { return value != null && value.getBytes(java.nio.charset.StandardCharsets.UTF_8).length <= maximum; }
 
-    // V2 has a fixed header, five numbers and strings per row, then paired creature IDs and labels.
-    private static final int HEADER = 11, STRIDE = 5;
+    // V3 rows have six numbers and four labels. Army and skill pairs follow in row order.
+    private static final int HEADER = 11, STRIDE = 6, LABELS = 4;
     static ThorTavernState copyOf(long revision, int[] data, String[] text)
     {
-        if (revision <= 0 || data == null || data.length < HEADER || data[0] != 2
+        if (revision <= 0 || data == null || data.length < HEADER || data[0] != 3
                 || data[9] < 0 || data[9] > MAX_ROWS || data.length < HEADER + data[9] * STRIDE
-                || data.length > HEADER + data[9] * STRIDE + 14
-                || text == null || text.length != data.length - HEADER + 2
+                || data.length > HEADER + data[9] * STRIDE + 2 * (7 + 32)
+                || text == null || text.length != 2 + data.length - HEADER - (STRIDE - LABELS) * data[9]
                 || !bounded(text[0], 1024) || !bounded(text[1], 256)
                 || data[1] < -1 || data[2] < -1 || data[3] < 0 || data[4] < 0
                 || data[5] < 0 || data[5] > 6 || data[10] < 0 || data[10] >= 64) return EMPTY;
@@ -31,12 +31,12 @@ final class ThorTavernState
         boolean selected = data[1] == -1, invited = data[2] == -1;
         for (int row = 0; row < data[9]; ++row)
         {
-            int at = HEADER + row * STRIDE, label = 2 + row * STRIDE, flags = data[at + 1];
-            int position = data[at + 3], stacks = data[at + 4];
+            int at = HEADER + row * STRIDE, label = 2 + row * LABELS, flags = data[at + 1];
+            int position = data[at + 3], stacks = data[at + 4], skills = data[at + 5];
             if (data[at] < 0 || flags < 1 || flags > 3 || data[at + 2] < -1
                     || !bounded(text[label], 256) || text[label].isEmpty() || !bounded(text[label + 1], 1024)
                     || !bounded(text[label + 2], 256) || !bounded(text[label + 3], 256)
-                    || !bounded(text[label + 4], 1024) || stacks < 0 || stacks > 7) return EMPTY;
+                    || skills < 0 || skills > 32 || stacks < 0 || stacks > 7) return EMPTY;
             for (int j = 0; j < row; ++j) if (data[HEADER + j * STRIDE] == data[at]) return EMPTY;
             if ((flags & 1) != 0)
             {
@@ -44,11 +44,11 @@ final class ThorTavernState
                 positions |= 1 << position;
                 selected |= data[at] == data[1];
             }
-            else if (position != -1 || stacks != 0) return EMPTY;
+            else if (position != -1 || stacks != 0 || skills != 0) return EMPTY;
             if ((flags & 2) != 0) { ++invitations; invited |= data[at] == data[2]; }
-            for (int i = 0; i < stacks; ++i, ++stack)
-                if (stack >= data.length || data[stack] < 0 || !bounded(text[stack - HEADER + 2], 256)
-                        || text[stack - HEADER + 2].isEmpty()) return EMPTY;
+            for (int i = 0; i < stacks + skills; ++i, ++stack)
+                if (stack >= data.length || data[stack] < 0 || !bounded(text[text.length - data.length + stack], 256)
+                        || text[text.length - data.length + stack].isEmpty()) return EMPTY;
         }
         if (stack != data.length || invitations > 256 || !selected || !invited
                 || data[10] > 0 && data[10] * 4 >= invitations
@@ -60,24 +60,38 @@ final class ThorTavernState
     String town() { return text[1]; }
     int id(int row) { return data[HEADER + row * STRIDE]; }
     int flags(int row) { return data[HEADER + row * STRIDE + 1]; }
-    long portrait(int row) { return ThorVisualAssetKey.forHeroPortrait(data[HEADER + row * STRIDE + 2]); }
+    long portrait(int row) { return ThorVisualAssetKey.forTavernPortrait(data[HEADER + row * STRIDE + 2]); }
     int position(int row) { return data[HEADER + row * STRIDE + 3]; }
     int stacks(int row) { return data[HEADER + row * STRIDE + 4]; }
-    private int stackOffset(int row, int slot)
+    int skillCount(int row) { return data[HEADER + row * STRIDE + 5]; }
+    private int pair(int row, int slot)
     {
-        int at = STRIDE * count() + slot;
-        for (int i = 0; i < row; ++i) at += stacks(i);
+        int at = HEADER + STRIDE * count() + slot;
+        for (int i = 0; i < row; ++i) at += stacks(i) + skillCount(i);
         return at;
     }
-    long creature(int row, int slot) { return ThorVisualAssetKey.forCreature(data[HEADER + stackOffset(row, slot)]); }
-    String stack(int row, int slot) { return text[2 + stackOffset(row, slot)]; }
-    String name(int row) { return text[2 + row * STRIDE]; }
-    String levelClass(int row) { return text[4 + row * STRIDE]; }
-    String specialty(int row) { return text[5 + row * STRIDE]; }
-    String skills(int row) { return text[6 + row * STRIDE]; }
+    private String pairLabel(int index) { return text[text.length - data.length + index]; }
+    long creature(int row, int slot) { return ThorVisualAssetKey.forCreature(data[pair(row, slot)]); }
+    String stack(int row, int slot) { return pairLabel(pair(row, slot)); }
+    long skillIcon(int row, int i) { return ThorVisualAssetKey.forSecondarySkill(data[pair(row, stacks(row) + i)]); }
+    String skill(int row, int i) { return pairLabel(pair(row, stacks(row) + i)); }
+    String name(int row) { return text[2 + row * LABELS]; }
+    String levelClass(int row) { return text[4 + row * LABELS]; }
+    String specialty(int row) { return text[5 + row * LABELS]; }
+    String skills(int row)
+    {
+        StringBuilder names = new StringBuilder();
+        for (int i = 0; i < skillCount(row); ++i)
+        {
+            if (i > 0) names.append(" · ");
+            names.append(skill(row, i));
+        }
+        return names.toString();
+    }
+    String description(int row) { return text[3 + row * LABELS]; }
     String details(int row)
     {
-        return text[3 + row * STRIDE] + "\n" + specialty(row) + "\n" + skills(row);
+        return description(row) + "\n" + specialty(row) + "\n" + skills(row);
     }
     int find(int hero)
     {
@@ -93,6 +107,8 @@ final class ThorTavernState
             boolean visible = (flags(row) & 2) != 0 && invitation++ / 4 == page();
             if ((visible || position(row) >= 0 || id(row) == invited()) && portrait(row) == key) return true;
             for (int i = 0; i < stacks(row); ++i) if (creature(row, i) == key) return true;
+            if (id(row) == selected())
+                for (int i = 0; i < skillCount(row); ++i) if (skillIcon(row, i) == key) return true;
         }
         return false;
     }

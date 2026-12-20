@@ -82,11 +82,13 @@ void CTavernWindow::refreshThorTavern(bool invalidate)
 					row.specialty = thorBoundedText(hero->getHeroType()->getSpecialtyNameTranslated(), 256);
 					for(const auto & [skill, level] : hero->secSkills)
 					{
-						if(!row.skills.empty()) row.skills += " · ";
-						row.skills += skill.toEntity(LIBRARY)->getNameTranslated() + " "
-							+ GAME->translator().translate("core.skilllev", hero->getSecSkillLevel(skill) - 1);
+						const auto mastery = hero->getSecSkillLevel(skill);
+						if(mastery < 1 || mastery > 3) continue;
+						const auto * entry = skill.toSkill();
+						row.skillFrames.push_back(entry->getIconIndex(mastery - 1));
+						row.skills.push_back(thorBoundedText(GAME->translator().translate("core.skilllev", mastery - 1)
+							+ " " + entry->getNameTranslated(), 256));
 					}
-					row.skills = thorBoundedText(row.skills, 1024);
 					for(const auto & [slot, stack] : hero->Slots())
 					{
 						const auto type = stack->getType();

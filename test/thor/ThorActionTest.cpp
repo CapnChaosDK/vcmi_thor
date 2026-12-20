@@ -2094,6 +2094,8 @@ TEST(ThorActionTavern, MalformedPayloadsAndNamespaceIsolationFailClosed)
 TEST(ThorActionTavern, ReviewTracksArmyInvitationPageAndVisibleArtwork)
 {
 	auto value = tavernOffers();
+	value.rows[0].skillFrames = {5};
+	value.rows[0].skills = {"Expert Archery"};
 	value.rows[0].creatures = {22};
 	value.rows[0].stacks = {"15 Elves"};
 	for(int id = 88; id <= 91; ++id)
@@ -2111,14 +2113,16 @@ TEST(ThorActionTavern, ReviewTracksArmyInvitationPageAndVisibleArtwork)
 	const auto before = store.publishNext(context);
 	auto keys = collectThorContextVisualAssetKeys(before);
 	EXPECT_TRUE(std::count(keys.begin(), keys.end(), thorCreatureVisualAssetKey(22)));
-	EXPECT_FALSE(std::count(keys.begin(), keys.end(), thorHeroPortraitVisualAssetKey(91)));
+	EXPECT_TRUE(std::count(keys.begin(), keys.end(), thorVisualAssetKey(ThorVisualAssetKind::SECONDARY_SKILL, 5)));
+	EXPECT_TRUE(std::count(keys.begin(), keys.end(), thorVisualAssetKey(ThorVisualAssetKind::TAVERN_PORTRAIT, 12)));
+	EXPECT_FALSE(std::count(keys.begin(), keys.end(), thorVisualAssetKey(ThorVisualAssetKind::TAVERN_PORTRAIT, 91)));
 	context.tavern->page = 1;
 	auto after = store.publishNext(context);
 	EXPECT_GT(after.revision, before.revision);
 	keys = collectThorContextVisualAssetKeys(after);
-	EXPECT_TRUE(std::count(keys.begin(), keys.end(), thorHeroPortraitVisualAssetKey(91)));
-	EXPECT_TRUE(std::count(keys.begin(), keys.end(), thorHeroPortraitVisualAssetKey(88)));
-	EXPECT_FALSE(std::count(keys.begin(), keys.end(), thorHeroPortraitVisualAssetKey(89)));
+	EXPECT_TRUE(std::count(keys.begin(), keys.end(), thorVisualAssetKey(ThorVisualAssetKind::TAVERN_PORTRAIT, 91)));
+	EXPECT_TRUE(std::count(keys.begin(), keys.end(), thorVisualAssetKey(ThorVisualAssetKind::TAVERN_PORTRAIT, 88)));
+	EXPECT_FALSE(std::count(keys.begin(), keys.end(), thorVisualAssetKey(ThorVisualAssetKind::TAVERN_PORTRAIT, 89)));
 	context.tavern->rows[0].stacks[0] = "14 Elves";
 	EXPECT_GT(store.publishNext(context).revision, after.revision);
 	value.rows[0].stacks.clear();

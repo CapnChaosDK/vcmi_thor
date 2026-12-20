@@ -2476,7 +2476,7 @@ final class ThorSecondScreenPresentation extends Presentation
             paint.setTextAlign(Paint.Align.CENTER);
             paint.setFakeBoldText(true);
             paint.setColor(TEXT);
-            drawFittedText(canvas, getContext().getString(R.string.thor_town_garrison),
+            drawFittedText(canvas, detailLines[3].isEmpty() ? getContext().getString(R.string.thor_town_garrison) : detailLines[3],
                     left + columnWidth * 0.5f, listTop - frame.height() * .018f, columnWidth * 0.92f,
                     Math.min(20f * density, rowHeight * 0.56f));
             drawFittedText(canvas, visitingTitle, left + columnWidth + gap + columnWidth * 0.5f,

@@ -23,6 +23,10 @@ std::string_view thorVisualAssetAnimationName(ThorVisualAssetKind kind)
 		return "CPRSMALL";
 	case ThorVisualAssetKind::ARTIFACT:
 		return "Artifact";
+	case ThorVisualAssetKind::TAVERN_PORTRAIT:
+		return "PortraitsLarge";
+	case ThorVisualAssetKind::SECONDARY_SKILL:
+		return "SECSKILL";
 	case ThorVisualAssetKind::HERO:
 		return "PortraitsSmall";
 	case ThorVisualAssetKind::SPELL_EFFECT:
@@ -116,7 +120,10 @@ std::vector<std::uint64_t> collectThorContextVisualAssetKeys(const ThorContextRe
 		{
 			const bool visible = (row.flags & 2) && invitation++ / 4 == context.tavern->page;
 			if((row.flags & 1) || visible || row.id == context.tavern->invited)
-				append(thorHeroPortraitVisualAssetKey(row.portrait));
+				append(thorVisualAssetKey(ThorVisualAssetKind::TAVERN_PORTRAIT, row.portrait));
+			if(row.id == context.tavern->selected)
+				for(int frame : row.skillFrames)
+					append(thorVisualAssetKey(ThorVisualAssetKind::SECONDARY_SKILL, frame));
 			for(int creature : row.creatures)
 				append(thorCreatureVisualAssetKey(creature));
 		}

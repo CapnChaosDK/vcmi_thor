@@ -3678,7 +3678,14 @@ GitHub digest, and the APK matched receipt SHA-256
 - **Implemented, awaiting CI and hardware validation.** Town and Adventure share the [Tavern companion](docs/AYN_THOR_DISCOVERY.md#tavern-companion-slice-58) and [one guided candidate checklist](CI/thor-validation-plan.json).
 - Two fixed portrait cards compare class, level, specialty and starting armies. The selected hero shows skills, with paged Details and Rumor. Text remains available without installed art. The Guild and upper inspection retain their native owners.
 - Invitations show four portraits per page. The current hire stays separate from the replacement. Random hides its result. Review repeats the hero, army, destination, replacement when enabled and gold calculation. Back restores the previous page. Only Hire spends through the native route.
-- Completeness review covered disabled and empty slots, transient input, modal return, interrupted Review, stale pool entries, upper changes, parent roster refresh and the existing server rejection route. Release review tightened visible-page checks and improved contrast. Device behaviour remains unverified.
+- Completeness review covered disabled and empty slots, transient input, modal return, interrupted Review, stale pool entries, upper changes, parent roster refresh and the existing server rejection route. Release review tightened visible-page checks and improved contrast. The original candidate does not include the local corrections below.
 - Thor-Dev passed 205 native and 220 Android tests. The debug-signed local ARM64 APK matched SHA-256 e6418ad5c380384ae15765acd79296c1bc73ef1df7d0503bcb59daff546654fb. The upstream overlay and validation plan checks passed.
+
+### Slice 76 local device follow-up
+
+- The first local build showed 19,900 on both Town tabs after the upper balance reached 17,400. Reopening and closing Tavern restored it. The Town now republishes on the separate resource notification. Army names both heroes.
+- The revised cards use full portraits and larger stack art. Details pairs the army with labelled skills and installed icons. Review lists the starting gold, charge and remaining balance once.
+- Local ARM64 SHA-256 93a84bc7d2195802c187ca79bf9d28d85d4185cd7eebebd2309cb6a929eceef9 passed 206 native and 220 Android tests. On the connected Thor, Reclamation at Agoura went from 22,400 to 19,900 after Halon and 17,400 after Clavius. Services and Army matched without reopening Tavern. Halon retained 39 Gremlins in the garrison and Clavius visited with one Skeleton. The revised portraits, skill icons and Review were inspected on the local app.
+- Awaiting local review and a new official candidate. These checks do not establish official hardware acceptance, invitation coverage or Adventure Tavern behaviour.
 
 The official launcher remains **VCMI Thor** (`is.xyz.vcmi.thor`). Local release builds show **TEST Thor** (`is.xyz.vcmi.thor.local`) after an in-place update. Their data stays separate.

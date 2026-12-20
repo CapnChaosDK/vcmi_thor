@@ -61,7 +61,7 @@ namespace
 			const auto typeId = static_cast<int>((key & 0xffffffffULL) - 1);
 			AnimationPath path;
 			int frame = -1;
-			if(kind == ThorVisualAssetKind::RESOURCE)
+			if(kind == ThorVisualAssetKind::RESOURCE || kind == ThorVisualAssetKind::SECONDARY_SKILL)
 				frame = typeId;
 			else if(kind == ThorVisualAssetKind::CREATURE)
 			{
@@ -79,7 +79,7 @@ namespace
 					return result;
 				frame = LIBRARY->arth->objects[typeId]->getIconIndex();
 			}
-			else if(kind == ThorVisualAssetKind::HERO)
+			else if(kind == ThorVisualAssetKind::HERO || kind == ThorVisualAssetKind::TAVERN_PORTRAIT)
 			{
 				if(!LIBRARY->heroh || typeId >= static_cast<int>(LIBRARY->heroh->objects.size())
 					|| !LIBRARY->heroh->objects[typeId])

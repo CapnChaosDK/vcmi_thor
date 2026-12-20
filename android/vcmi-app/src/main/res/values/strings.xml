@@ -357,6 +357,11 @@
     <string name="thor_tavern_details">Details</string>
     <string name="thor_tavern_invite">Invitations</string>
     <string name="thor_tavern_rumor">Rumor</string>
+    <string name="thor_tavern_skills">Secondary skills</string>
+    <string name="thor_tavern_specialty">Specialty · %1$s</string>
+    <string name="thor_tavern_balance">Gold available</string>
+    <string name="thor_tavern_price">Hiring cost</string>
+    <string name="thor_tavern_after">Gold after hire</string>
     <string name="thor_tavern_recruit">Hire</string>
     <string name="thor_tavern_back">Back</string>
     <string name="thor_tavern_random">Random</string>

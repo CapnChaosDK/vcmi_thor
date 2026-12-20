@@ -3,14 +3,14 @@
   "feature_id": "thor-tavern-hiring",
   "title": "Graphical Tavern and hero hiring",
   "summary": "Compare both offers, choose a replacement when enabled and review the exact hire before spending gold.",
-  "preparation": "Verify the candidate checksum. Open VCMI Thor. TEST Thor is the separate local app. Use disposable saves with a free Town visitor slot, sufficient gold, two offers and a reachable Adventure Tavern. Note starting gold and roster. Do not overwrite your saves.",
+  "preparation": "Verify the candidate checksum. Open VCMI Thor. TEST Thor is the separate local app. Use disposable saves with free Town visitor and garrison slots, enough gold for two hires, two offers and a reachable Adventure Tavern. Note starting gold and roster. Do not overwrite your saves.",
   "limitations": "Invitations depend on game settings and eligible heroes. Native hiring closes immediately. Check the roster and balance for acceptance. Record unavailable scenarios as untested.",
   "checks": [
     {
       "id": "compare",
       "title": "Compare heroes",
       "steps": "Open Town → Services → Tavern. Compare the cards with upper hero inspection. Select the second hero below and check Details, Rumor and Guild, then return.",
-      "expected": "Both screens agree on the selection. Portrait, name, class, level, specialty, skills and stacks match. Check and gold rim identify the selection. Guild and inspection restore the Tavern."
+      "expected": "Both screens agree on the selection. Full portraits, names, classes, levels, specialties, skill icons and stacks match. Review shows the charge and remaining balance once. Check and gold rim identify the selection. Guild and inspection restore the Tavern."
     },
     {
       "id": "invite",
@@ -33,8 +33,8 @@
     {
       "id": "town",
       "title": "Hire once in Town",
-      "steps": "Review again and tap Hire rapidly. Compare gold and visiting army in Town. Reopen the Tavern with the visitor present and inspect the replacement.",
-      "expected": "The chosen hero joins once with the shown army. Gold falls once by the stated cost. Town controls return. An occupied town blocks another hire. Offers refresh under native rules."
+      "steps": "Review again and tap Hire rapidly. Compare gold and visiting army in Town. Move the visitor into an empty garrison and hire again. Check Services and Army immediately, before reopening any window. Reopen the Tavern with the visitor present and inspect the replacement.",
+      "expected": "Each hire adds one hero. Both Town tabs show the new balance immediately after each charge. The first hero and army remain in the garrison. Town controls return. An occupied town blocks another hire. Offers refresh under native rules."
     },
     {
       "id": "adventure",

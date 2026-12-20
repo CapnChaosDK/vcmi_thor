@@ -7,11 +7,11 @@ import static eu.vcmi.vcmi.ThorTavernControls.*;
 public class ThorTavernTest
 {
     private static int[] data()
-    { return new int[]{2, 12, -1, 2500, 5000, 0, 1, 1, 1, 3, 0,
-            12, 1, 17, 0, 1, 34, 1, 34, 1, 0, 87, 2, 87, -1, 0, 22}; }
+    { return new int[]{3, 12, -1, 2500, 5000, 0, 1, 1, 1, 3, 0,
+            12, 1, 17, 0, 1, 1, 34, 1, 34, 1, 0, 1, 87, 2, 87, -1, 0, 0, 22, 5, 6}; }
     private static String[] text()
-    { return new String[]{"A rumor", "Agoura", "First hero", "First details", "1 Knight", "Speed", "Wisdom",
-            "Second hero", "Second details", "2 Ranger", "Elves", "Archery", "Invited hero", "", "", "", "", "15 Elves"}; }
+    { return new String[]{"A rumor", "Agoura", "First hero", "First details", "1 Knight", "Speed",
+            "Second hero", "Second details", "2 Ranger", "Elves", "Invited hero", "", "", "", "15 Elves", "Wisdom", "Archery"}; }
     private static ThorTavernState state() { return ThorTavernState.copyOf(7, data(), text()); }
 
     @Test public void completeSelectionInvitationRecruitAndCloseJourney()
@@ -44,7 +44,7 @@ public class ThorTavernTest
         assertSame(ThorTavernState.EMPTY, ThorTavernState.copyOf(7, data(), null));
         int[][] invalid = {data(), data(), data(), data(), data(), data(), data(), data(), data(), data()};
         invalid[0][0] = 1; invalid[1][9] = 259; invalid[2][1] = 87; invalid[3][2] = 34;
-        invalid[4][11] = 34; invalid[5][12] = 4; invalid[6][22] = 1;
+        invalid[4][11] = 34; invalid[5][12] = 4; invalid[6][24] = 1;
         invalid[7][6] = 0; invalid[8][4] = 1; invalid[9][8] = 2;
         for (int[] packet : invalid) assertSame(ThorTavernState.EMPTY, ThorTavernState.copyOf(7, packet, text()));
         for (int index : new int[]{0,1,2})
@@ -81,19 +81,19 @@ public class ThorTavernTest
 
     @Test public void invitationPagesUseStableIdsAndTextPagesPreserveUnicode()
     {
-        int n = 256; int[] d = new int[11 + n * 5]; String[] t = new String[2 + n * 5];
-        java.util.Arrays.fill(t, ""); d[0] = 2; d[1] = d[2] = -1; d[6] = 1; d[9] = n; t[0] = "😀".repeat(200);
-        for (int i = 0; i < n; ++i) { d[11+i*5] = 1000+i; d[12+i*5] = 2; d[13+i*5] = i; d[14+i*5] = -1; t[2+i*5] = "Hero "+i; }
+        int n = 256; int[] d = new int[11 + n * 6]; String[] t = new String[2 + n * 4];
+        java.util.Arrays.fill(t, ""); d[0] = 3; d[1] = d[2] = -1; d[6] = 1; d[9] = n; t[0] = "😀".repeat(200);
+        for (int i = 0; i < n; ++i) { d[11+i*6] = 1000+i; d[12+i*6] = 2; d[13+i*6] = i; d[14+i*6] = -1; t[2+i*4] = "Hero "+i; }
         ThorTavernState current = ThorTavernState.copyOf(7,d,t);
         assertEquals(64, ThorTavernControls.pages(current,3));
         assertTrue(current.allows(ThorExtendedCommands.TAVERN_PAGE, 63));
         assertFalse(current.allows(ThorExtendedCommands.TAVERN_PAGE, 64));
-        assertFalse(current.references(ThorVisualAssetKey.forHeroPortrait(255)));
+        assertFalse(current.references(ThorVisualAssetKey.forTavernPortrait(255)));
         assertFalse(current.allows(ThorExtendedCommands.TAVERN_INVITE, 1255));
         d[10] = 63;
         current = ThorTavernState.copyOf(8,d,t);
-        assertTrue(current.references(ThorVisualAssetKey.forHeroPortrait(255)));
-        assertFalse(current.references(ThorVisualAssetKey.forHeroPortrait(0)));
+        assertTrue(current.references(ThorVisualAssetKey.forTavernPortrait(255)));
+        assertFalse(current.references(ThorVisualAssetKey.forTavernPortrait(0)));
         assertEquals(62, target(current, INVITATIONS, 63, PREVIOUS));
         int row = ThorTavernControls.row(current,3,63,ThorTavernControls.ROW_LAST);
         assertEquals(1255,current.id(row));
@@ -124,9 +124,15 @@ public class ThorTavernTest
         assertEquals(0, command(REVIEW, OFFERS));
         assertTrue(enabled(s, CONFIRM, 0, RECRUIT));
         assertEquals(ThorExtendedCommands.TAVERN_RECRUIT, command(RECRUIT, CONFIRM));
-        assertTrue(s.references(ThorVisualAssetKey.forHeroPortrait(17)));
+        assertTrue(s.references(ThorVisualAssetKey.forTavernPortrait(17)));
         assertTrue(s.references(ThorVisualAssetKey.forCreature(22)));
         assertEquals("15 Elves", s.stack(0, 0));
+        assertEquals("Archery", s.skill(1, 0));
+        assertTrue(s.references(ThorVisualAssetKey.forSecondarySkill(5)));
+        assertFalse(s.references(ThorVisualAssetKey.forSecondarySkill(6)));
+        assertFalse(s.references(ThorVisualAssetKey.forHeroPortrait(17)));
+        int[] oversized = data(); oversized[16] = 33;
+        assertSame(ThorTavernState.EMPTY, ThorTavernState.copyOf(8, oversized, text()));
         assertFalse(enabled(s, INVITATIONS, 0, RANDOM));
         int[] d = data(); d[2] = 87;
         s = ThorTavernState.copyOf(8, d, text());
@@ -143,9 +149,9 @@ public class ThorTavernTest
             assertNull(bounds(RECRUIT,l,OFFERS));
             assertNull(bounds(CLOSE,l,CONFIRM));
         }
-        for (int i : new int[]{10,14,15,19,25,26})
+        for (int i : new int[]{10,14,15,20,27,29})
         {
-            d = data(); d[i] = i == 19 ? 0 : i == 26 ? -1 : 8;
+            d = data(); d[i] = i == 20 ? 0 : i == 29 ? -1 : 8;
             assertSame(ThorTavernState.EMPTY, ThorTavernState.copyOf(9,d,text()));
         }
     }

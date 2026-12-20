@@ -35,11 +35,19 @@ final class ThorTavernControls
         for (int row = 0; row < state.count(); ++row) if (state.id(row) == state.selected()) return state.details(row);
         return "";
     }
+    static int skillPages(ThorTavernState state)
+    {
+        int row = state.find(state.selected());
+        return row < 0 ? 0 : Math.max(1, (state.skillCount(row) + PAGE_SIZE - 1) / PAGE_SIZE);
+    }
     static int pages(ThorTavernState state, int tab)
     {
         if (tab == OFFERS || tab == INVITATIONS) return Math.max(1, (count(state, tab) + PAGE_SIZE - 1) / PAGE_SIZE);
         String text = text(state, tab);
-        return Math.max(1, (text.codePointCount(0, text.length()) + TEXT_PAGE - 1) / TEXT_PAGE);
+        int length = text.codePointCount(0, text.length());
+        int textPages = Math.max(1, (length + TEXT_PAGE - 1) / TEXT_PAGE);
+        if (tab == DETAILS) return skillPages(state) + (length > TEXT_PAGE ? textPages : 0);
+        return textPages;
     }
     static String pageText(ThorTavernState state, int tab, int page)
     {
