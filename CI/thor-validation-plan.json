@@ -1,52 +1,40 @@
 {
   "schema_version": 1,
-  "feature_id": "thor-tavern-hiring",
-  "title": "Graphical Tavern and hero hiring",
-  "summary": "Compare both offers, choose a replacement when enabled and review the exact hire before spending gold.",
-  "preparation": "Verify the candidate checksum. Open VCMI Thor. TEST Thor is the separate local app. Use disposable saves with free Town visitor and garrison slots, enough gold for two hires, two offers and a reachable Adventure Tavern. Note starting gold and roster. Do not overwrite your saves.",
-  "limitations": "Invitations depend on game settings and eligible heroes. Native hiring closes immediately. Check the roster and balance for acceptance. Record unavailable scenarios as untested.",
+  "feature_id": "thor-graphical-town-services",
+  "title": "Graphical Blacksmith and Mage Guild",
+  "summary": "Review the exact war machine, visiting hero, replacement and gold in Blacksmith. Find Mage Guild spells by level and read their details from illustrated cards.",
+  "preparation": "Verify the candidate APK checksum and open VCMI Thor. Use TEST Thor for a local build. Load disposable saves with a built Blacksmith, a visiting hero, and a Mage Guild with several spell levels. Have a hero with an existing compatible machine, a low-gold case and a hero without a spellbook available if possible. Note starting gold and equipment. Keep the original saves.",
+  "limitations": "Spell research and Aurora Borealis depend on game settings and map progress. Research cost, reroll and acceptance are handled on the upper screen. Record unavailable cases as untested.",
   "checks": [
     {
-      "id": "compare",
-      "title": "Compare heroes",
-      "steps": "Open Town → Services → Tavern. Compare the cards with upper hero inspection. Select the second hero below and check Details, Rumor and Guild, then return.",
-      "expected": "Both screens agree on the selection. Full portraits, names, classes, levels, specialties, skill icons and stacks match. Review shows the charge and remaining balance once. Check and gold rim identify the selection. Guild and inspection restore the Tavern."
+      "id": "blacksmith-review",
+      "title": "Review an offer without spending",
+      "steps": "Open Town Services and select Blacksmith. Compare the offered machine, visiting hero and gold to the upper window. Tap Review twice at the same spot. Open Review again, drag off Buy, and use Back. Try an unaffordable or already owned machine and a town with no visitor.",
+      "expected": "Artwork and names identify the exact offer and visitor. Gold, cost and remaining balance or shortfall agree with the upper window. The second Review tap goes Back. Drag and Back spend nothing. Unavailable offers cannot enter Review. The no-visitor message closes back to Town."
     },
     {
-      "id": "invite",
-      "title": "Choose a replacement",
-      "steps": "When enabled, page forward, choose a replacement and page back. Try Random, then choose a named replacement again. Tap an empty row.",
-      "expected": "The hire stays visible. Only current rows respond. Random hides its result. The replacement persists across pages and matches the upper picker."
+      "id": "blacksmith-buy",
+      "title": "Buy or replace a war machine",
+      "steps": "Review an affordable offer and tap Buy rapidly. Compare the visitor's equipment and Town Services and Army balances. With a replacement offer, compare the two machine cards with the native question, decline once, then reopen and confirm.",
+      "expected": "The original Buy callback equips or replaces the correct machine and deducts the previewed charge once. Declining replacement preserves gold and equipment. Both Town tabs show the new balance without reopening Blacksmith."
     },
     {
-      "id": "review",
-      "title": "Review without spending",
-      "steps": "Note gold. Tap Review twice rapidly at the same spot. Try Back and reopen. Hold Hire while changing the upper selection, then release. Drag away and try a second finger.",
-      "expected": "Review shows the exact hero, army, destination, replacement when available, price and remaining gold. Back restores the page. No cancelled, repeated Review or stale tap hires anyone."
+      "id": "guild-browse",
+      "title": "Browse spells and return to the same page",
+      "steps": "Open Mage Guild and compare cards with the upper scrolls. Select All levels, a populated level and an empty level. Page through the list, open a card on a later page, read a long description and use Spells to return. Check Aurora Borealis if available.",
+      "expected": "Names, art and levels match the visible scrolls. Text and level filters work with missing art. Long details can be paged and Spells restores the current filtered list. Empty levels and Aurora Borealis show their own text and no stale spell targets."
     },
     {
-      "id": "resume",
-      "title": "Interrupt Review",
-      "steps": "During Review, toggle the panel, reconnect the display and background/resume. Try upper touch and controller input. Test with the lower display disabled.",
-      "expected": "Only one live deck returns, with current choices and no pending Hire. Upper controls and single-screen play remain usable."
+      "id": "guild-native",
+      "title": "Follow spellbook and research dialogs",
+      "steps": "Enter with a visiting hero without a spellbook, decline the prompt, then repeat and buy if possible. In a research-enabled game choose a spell, open Research, compare native costs and choices, cancel, then try an allowed research or reroll. Check a disabled setting or exhausted limit if available.",
+      "expected": "The existing spellbook prompt and Guild return work. Research opens the original upper confirmation or error. Cancelling returns to the same spell and its details. The updated visible spell list and balance agree with the upper window after a charge. Read-only spells remain inspectable."
     },
     {
-      "id": "town",
-      "title": "Hire once in Town",
-      "steps": "Review again and tap Hire rapidly. Compare gold and visiting army in Town. Move the visitor into an empty garrison and hire again. Check Services and Army immediately, before reopening any window. Reopen the Tavern with the visitor present and inspect the replacement.",
-      "expected": "Each hire adds one hero. Both Town tabs show the new balance immediately after each charge. The first hero and army remain in the garrison. Town controls return. An occupied town blocks another hire. Offers refresh under native rules."
-    },
-    {
-      "id": "adventure",
-      "title": "Hire on the Adventure map",
-      "steps": "Use a reachable map Tavern. Compare offers, cancel once, reopen and hire. Check the Adventure roster, army and gold.",
-      "expected": "The destination says Adventure map. Cancel spends nothing. Success returns to Adventure with the correct hero and one deduction. No old Tavern controls remain."
-    },
-    {
-      "id": "blocked",
-      "title": "Check restrictions and fallback",
-      "steps": "Use available saves with low gold, hero limit or missing offers. Try long names, missing artwork and a compact frame where possible.",
-      "expected": "The native reason or shortfall is readable. Empty slots stay fixed and inert. Blocked hires cannot enter Review. Labels remain usable without art, overlap or clipped controls."
+      "id": "lifecycle",
+      "title": "Interrupt a press and check both displays",
+      "steps": "Hold Buy, then background and resume, rotate or toggle the lower display, and release. Repeat with Research while changing the upper context. Try a second finger and display reconnection. Check upper touch and physical controls and open both services with the lower display off.",
+      "expected": "Cancelled and stale presses spend nothing. Review is cleared by interruption. The current service returns once with no obsolete buttons. Haptics, header and filters remain distinct. Upper controls and the single-display service paths still work."
     }
   ]
 }

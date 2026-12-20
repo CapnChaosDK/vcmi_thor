@@ -3,21 +3,39 @@ package eu.vcmi.vcmi;
 /** Local list/level/detail navigation and one-shot revision/session-bound input. */
 final class ThorTownServiceJourney
 {
-    static final int LEVEL_PREVIOUS = 1, LEVEL_NEXT = 2, PREVIOUS = 3, NEXT = 4,
-            ACT = 5, LIST = 6, CLOSE = 7, ROW_FIRST = 100, ROW_LAST = 103;
+    static final int PREVIOUS = 3, NEXT = 4, ACT = 5, LIST = 6, CLOSE = 7,
+            LEVEL_FIRST = 10, LEVEL_LAST = 15, ROW_FIRST = 100, ROW_LAST = 103;
     static final int PAGE_SIZE = 4, TEXT_PAGE = 160;
     private final ThorControlGesture gesture = new ThorControlGesture(0);
     ThorTownServiceState state = ThorTownServiceState.EMPTY;
     int level, page, selected = -1, textPage;
     private int owner = -1, kind;
-    boolean submitted;
+    boolean submitted, reviewing;
+    private long purchaseReleaseTime = -1;
+    private static final long PURCHASE_REPEAT_MS = 600;
 
-    void cancel() { gesture.cancel(); submitted = false; }
+    void recordPurchaseRelease(long time) { purchaseReleaseTime = time; }
+
+    boolean suppressPurchaseRepeat(long time, boolean atPurchasePosition, boolean returningFromPurchase)
+    {
+        if (purchaseReleaseTime < 0) return false;
+        long elapsed = time - purchaseReleaseTime;
+        if (!atPurchasePosition || elapsed < 0 || elapsed > PURCHASE_REPEAT_MS)
+        {
+            purchaseReleaseTime = -1;
+            return false;
+        }
+        // Keep suppressing repeats until the original Buy release times out.
+        return returningFromPurchase;
+    }
+
+    void cancelInput() { gesture.cancel(); }
+    void cancel() { cancelInput(); submitted = reviewing = false; }
     void withdraw() { cancel(); state = ThorTownServiceState.EMPTY; }
     void reset() { withdraw(); level = page = textPage = kind = 0; selected = owner = -1; }
     void update(ThorTownServiceState next)
     {
-        cancel(); submitted = false;
+        cancel();
         if (next == ThorTownServiceState.EMPTY || kind != next.kind() || owner != next.owner()) reset();
         state = next;
         kind = next.kind(); owner = next.owner();
@@ -49,7 +67,13 @@ final class ThorTownServiceJourney
     String details()
     {
         int row = selectedRow();
-        return (row < 0 ? state.summary() : state.details(row)).replaceAll("\\s+", " ");
+        if (row < 0) return state.summary().replaceAll("\\s+", " ");
+        String text = state.details(row).trim();
+        // The native spell popup uses a highlighted heading already shown on the card.
+        String heading = "{" + state.name(row) + "}";
+        if (state.kind() == ThorTownServiceState.GUILD && text.startsWith(heading))
+            text = text.substring(heading.length()).trim();
+        return text.replaceAll("\\s+", " ");
     }
     int textPages() { return Math.max(1, (details().codePointCount(0, details().length()) + TEXT_PAGE - 1) / TEXT_PAGE); }
     String pageText()
@@ -65,14 +89,15 @@ final class ThorTownServiceJourney
     {
         if (state == ThorTownServiceState.EMPTY || submitted) return false;
         if (control >= ROW_FIRST && control <= ROW_LAST) return row(control) >= 0;
+        if (control >= LEVEL_FIRST && control <= LEVEL_LAST)
+            return state.kind() == ThorTownServiceState.GUILD && selected < 0 && level != control - LEVEL_FIRST;
         switch (control)
         {
-            case LEVEL_PREVIOUS: return state.kind() == ThorTownServiceState.GUILD && selected < 0 && level > 0;
-            case LEVEL_NEXT: return state.kind() == ThorTownServiceState.GUILD && selected < 0 && level < 5;
             case PREVIOUS: return selected >= 0 || count() == 0 ? textPage > 0 : page > 0;
             case NEXT: return selected >= 0 || count() == 0 ? textPage + 1 < textPages() : page + 1 < pages();
-            case ACT: return selected >= 0 && state.allows(command(), selected);
-            case LIST: return state.kind() == ThorTownServiceState.GUILD && selected >= 0;
+            case ACT: return reviewing || selected >= 0 && state.allows(command(), selected);
+            case LIST: return state.kind() == ThorTownServiceState.BLACKSMITH ? reviewing
+                    && state.allows(command(), selected) : selected >= 0;
             case CLOSE: return state.allows(ThorExtendedCommands.SERVICE_CLOSE, -1);
             default: return false;
         }
@@ -85,9 +110,11 @@ final class ThorTownServiceJourney
         if (!gesture.finish(state.context(), control, pointers, pointer, revision, session,
                 revision == state.revision && enabled(control), current)) return null;
         if (control >= ROW_FIRST && control <= ROW_LAST) { selected = state.id(row(control)); textPage = 0; }
+        else if (state.kind() == ThorTownServiceState.BLACKSMITH && control == ACT) reviewing = !reviewing;
+        else if (state.kind() == ThorTownServiceState.BLACKSMITH && control == LIST) return new int[]{command(), selected};
         else if (control == LIST) { selected = -1; textPage = 0; }
-        else if (control == LEVEL_PREVIOUS || control == LEVEL_NEXT)
-        { level += control == LEVEL_PREVIOUS ? -1 : 1; page = textPage = 0; }
+        else if (control >= LEVEL_FIRST && control <= LEVEL_LAST)
+        { level = control - LEVEL_FIRST; page = textPage = 0; }
         else if (control == PREVIOUS || control == NEXT)
         {
             int delta = control == PREVIOUS ? -1 : 1;

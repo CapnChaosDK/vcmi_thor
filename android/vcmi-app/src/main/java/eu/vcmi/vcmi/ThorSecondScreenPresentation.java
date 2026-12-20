@@ -536,7 +536,9 @@ final class ThorSecondScreenPresentation extends Presentation
                 else spellbookDeck.reset();
                 if (contextId.equals(this.contextId)) referenceDeck.withdraw();
                 else referenceDeck.reset();
-                if (contextId.equals(this.contextId)) serviceDeck.withdraw();
+                if (ThorContextIds.BLACKSMITH.equals(contextId) || ThorContextIds.MAGE_GUILD.equals(contextId)
+                        || ThorContextIds.UNKNOWN.equals(contextId) || ThorContextIds.DIALOG_CONFIRMATION.equals(contextId)
+                        || ThorContextIds.DIALOG_INFORMATION.equals(contextId)) serviceDeck.withdraw();
                 else serviceDeck.reset();
                 if (ThorContextIds.TAVERN.equals(contextId) || ThorContextIds.THIEVES_GUILD.equals(contextId)
                         || ThorContextIds.UNKNOWN.equals(contextId)) tavernDeck.withdraw();
@@ -998,6 +1000,7 @@ final class ThorSecondScreenPresentation extends Presentation
                     || ThorContextIds.LOBBY_LOAD_GAME_SCENARIO.equals(contextId)
                     || ThorContextIds.TOWN_HALL.equals(contextId);
             final boolean recruitmentContext = isRecruitmentContext(contextId);
+            final boolean townServiceContext = ThorContextIds.BLACKSMITH.equals(contextId) || ThorContextIds.MAGE_GUILD.equals(contextId);
             final float dividerY = frame.top + contentHeight * (ThorReferenceState.context(contextId) ? .235f
                     : ThorContextIds.TAVERN.equals(contextId) ? .28f : battleDashboard ? 0.55f
                     : adventure ? (isMapFirst() ? ThorMapControls.MAP_FIRST_DIVIDER : ThorAdventureLayout.DIVIDER)
@@ -1015,7 +1018,7 @@ final class ThorSecondScreenPresentation extends Presentation
             canvas.drawLine(frame.left + bevel * 2f, dividerY, frame.right - bevel * 2f, dividerY, paint);
 
             if (battleDashboard || ThorContextIds.TAVERN.equals(contextId) || ThorContextIds.TOWN_WINDOW.equals(contextId)
-                    || ThorContextIds.SPELLBOOK.equals(contextId) || adventure
+                    || ThorContextIds.SPELLBOOK.equals(contextId) || adventure || townServiceContext
                     || ThorContextIds.BATTLE_RESULT.equals(contextId))
             {
                 RectF inner = new RectF(frame);
@@ -1054,9 +1057,9 @@ final class ThorSecondScreenPresentation extends Presentation
             {
                 spellbookDeck.draw(canvas, paint, getContext(), layout, skin);
             }
-            else if (ThorContextIds.BLACKSMITH.equals(contextId) || ThorContextIds.MAGE_GUILD.equals(contextId))
+            else if (townServiceContext)
             {
-                serviceDeck.draw(canvas, paint, getContext(), layout, density);
+                serviceDeck.draw(canvas, paint, getContext(), layout, density, skin, visualAssets, hapticsToggleBounds().left);
             }
             else if (ThorContextIds.RESOURCE_MARKET.equals(contextId))
             {
@@ -1191,6 +1194,7 @@ final class ThorSecondScreenPresentation extends Presentation
         public boolean onTouchEvent(final android.view.MotionEvent event)
         {
             final int action = event.getActionMasked();
+            if (serviceDeck.suppressPurchaseRepeat(event, contextId)) return true;
             if (action == MotionEvent.ACTION_DOWN)
             {
                 townTap.cancel();
@@ -1473,6 +1477,7 @@ final class ThorSecondScreenPresentation extends Presentation
             final float bevel = adventureBevel();
             final float width = Math.min(138f * density, frame.width() * 0.36f);
             final float height = ThorBattleControls.isBattle(contextId) || ThorContextIds.TAVERN.equals(contextId)
+                    || ThorContextIds.BLACKSMITH.equals(contextId) || ThorContextIds.MAGE_GUILD.equals(contextId)
                     || ThorContextIds.TOWN_WINDOW.equals(contextId) || dashboardTowns
                     ? Math.min(36f * density, frame.height() * .075f) : 36f * density;
             return new RectF(frame.right - bevel * 3f - width, frame.top + bevel * 2f,
@@ -1484,7 +1489,9 @@ final class ThorSecondScreenPresentation extends Presentation
             if (hasGameMenu()) drawGameMenu(canvas);
             final RectF button = hapticsToggleBounds();
             if (ThorBattleControls.isBattle(contextId) || ThorContextIds.ADVENTURE_MAP.equals(contextId)
-                    || ThorContextIds.TOWN_WINDOW.equals(contextId) || ThorContextIds.SPELLBOOK.equals(contextId) || ThorContextIds.BATTLE_RESULT.equals(contextId))
+                    || ThorContextIds.TOWN_WINDOW.equals(contextId) || ThorContextIds.SPELLBOOK.equals(contextId)
+                    || ThorContextIds.BATTLE_RESULT.equals(contextId) || ThorContextIds.BLACKSMITH.equals(contextId)
+                    || ThorContextIds.MAGE_GUILD.equals(contextId))
             {
                 skin.button(canvas, button, getContext().getString(hapticsEnabled
                         ? R.string.thor_haptics_on : R.string.thor_haptics_off), true, hapticsEnabled, 0, false);
