@@ -340,6 +340,8 @@
     <string name="thor_setup_unavailable">Choose a standard scenario on the Scenario tab.</string>
     <string name="thor_setup_readonly">Read-only: this mode or player does not permit edits.</string>
     <string name="thor_army_stack_value">%1$s × %2$d</string>
+    <string name="thor_market_review">Review trade</string>
+    <string name="thor_market_unavailable">No batches available</string>
     <string name="thor_market_give">Give</string>
     <string name="thor_market_get">Get</string>
     <string name="thor_market_max">Max</string>

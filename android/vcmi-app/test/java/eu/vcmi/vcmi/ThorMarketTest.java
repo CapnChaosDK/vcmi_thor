@@ -1,6 +1,7 @@
 package eu.vcmi.vcmi;
 
 import org.junit.Test;
+import static eu.vcmi.vcmi.ThorMarketControls.*;
 import static org.junit.Assert.*;
 
 public class ThorMarketTest
@@ -66,8 +67,8 @@ public class ThorMarketTest
         assertTrue(ThorMarketControls.enabled(24,state));
         assertTrue(ThorMarketControls.enabled(26,state));
         assertFalse(ThorMarketControls.enabled(0,state));
-        assertFalse(ThorMarketControls.enabled(27,state,0));
-        assertFalse(ThorMarketControls.enabled(28,state,0));
+        assertTrue(available(REVIEW,state,false));
+        assertTrue(available(SLIDER,state,false));
         assertEquals(0,ThorMarketControls.command(27));
         assertEquals(0,ThorMarketControls.command(28));
         assertEquals(-1,ThorMarketControls.target(28,state));
@@ -77,36 +78,85 @@ public class ThorMarketTest
         assertArrayEquals(new int[]{1,13,6},ThorExtendedCommands.encode(1,13,6));
         assertSame(ThorExtendedCommands.EMPTY,ThorExtendedCommands.copyOf(1,new int[]{13},new int[0]));
     }
-    @Test public void pagedControlsAreTouchSizedAndDoNotOverlap()
+    @Test public void allResourcesAndFootersFitTogether()
     {
-        final ThorPresentationLayout layout = new ThorPresentationLayout(1080,1240,2.3f);
-        for (int page = 0; page < 3; ++page)
-            for (int control = 1; control <= 28; ++control)
+        for (ThorPresentationLayout layout : new ThorPresentationLayout[]{
+                new ThorPresentationLayout(1080,1240,2.3f), new ThorPresentationLayout(1240,1080,2.3f),
+                new ThorPresentationLayout(720,840,1.5f)})
+        for (int count = 1; count <= 9; count++)
+        for (int control = 1; control <= MODES; control++)
+        {
+            float[] b = bounds(control, layout, count);
+            if (control < LESS_TEN && (control - 1) % 9 >= count)
             {
-                final float[] b = ThorMarketControls.bounds(control,layout,9,page);
-                if (b == null) continue;
-                assertTrue("width " + control,(b[2]-b[0])/2.3f >= 48);
-                assertTrue("height " + control,(b[3]-b[1])/2.3f >= 48);
-                assertEquals(control,ThorMarketControls.at((b[0]+b[2])/2,(b[1]+b[3])/2,layout,9,page));
-                for (int other = control+1; other <= 28; ++other)
-                {
-                    final float[] c = ThorMarketControls.bounds(other,layout,9,page);
-                    if (c != null) assertFalse("overlap " + control + "/" + other,
-                            b[0] < c[2] && c[0] < b[2] && b[1] < c[3] && c[1] < b[3]);
-                }
+                assertNull(b);
+                continue;
             }
-        assertNull(ThorMarketControls.bounds(1,layout,9,1));
-        final int[] data = new int[10 + 9 * 4];
-        System.arraycopy(quote(),0,data,0,10); data[9] = 9;
-        final String[] names = new String[9];
-        for (int i = 0; i < 9; ++i)
-        { data[10+i*4] = i; data[11+i*4] = 100; data[12+i*4] = data[13+i*4] = 1; names[i] = "Resource " + i; }
-        final ThorMarketState paged = ThorMarketState.copyOf(7,data,names);
-        assertTrue(ThorMarketControls.enabled(28,paged,0));
-        assertTrue(ThorMarketControls.enabled(27,paged,1));
-        assertFalse(ThorMarketControls.enabled(28,paged,2));
-        assertEquals(0,ThorMarketControls.at(0,0,layout,9,0));
+            assertNotNull(b);
+            float minimum = layout.right > 1100 ? 41 * 2.3f : layout.right > 900 ? 48 * 2.3f : 48 * 1.5f;
+            assertTrue(b[2]-b[0] >= minimum && b[3]-b[1] >= minimum);
+            assertTrue(b[0] >= layout.margin && b[2] <= layout.right && b[3] <= layout.bottom);
+            assertEquals(control, at((b[0]+b[2])/2, (b[1]+b[3])/2, layout, count));
+            for (int other = control+1; other <= MODES; other++)
+            {
+                float[] c = bounds(other, layout, count);
+                if (c != null) assertFalse("overlap " + control + "/" + other,
+                        b[0] < c[2] && c[0] < b[2] && b[1] < c[3] && c[1] < b[3]);
+            }
+        }
     }
+
+    @Test public void previewReviewCommitAndServerFeedback()
+    {
+        int[] data = quote();
+        ThorMarketState s = state(data);
+        assertEquals(-20, s.change(0, 2));
+        assertEquals(2, s.change(1, 2));
+        assertEquals(0, s.balance(0) + s.change(0, 10));
+        assertEquals(60, s.balance(1) + s.change(1, 10));
+        assertFalse(available(TRADE, s, false));
+        for (int i = 1; i <= MODES; i++)
+            assertEquals(i == TRADE || i == REVIEW, available(i, s, true));
+        data[1] = 1;
+        assertFalse(available(TRADE, state(data), true));
+        assertFalse(available(SLIDER, state(data), false));
+        data[1] = 2;
+        assertFalse(available(TRADE, state(data), false));
+        assertTrue(available(RESET, state(data), false));
+        data[1] = 3;
+        data[7] = 0;
+        assertFalse(available(REVIEW, state(data), false));
+        data[15] = Integer.MAX_VALUE;
+        assertSame(ThorMarketState.EMPTY, state(data));
+    }
+
+    @Test public void artworkFollowsTheLiveQuote()
+    {
+        ThorMarketState s = state(quote());
+        assertTrue(s.references(7, ThorVisualAssetKey.forResource(6)));
+        assertTrue(s.references(7, ThorVisualAssetKey.forInterface(0)));
+        assertFalse(s.references(8, ThorVisualAssetKey.forResource(6)));
+        assertFalse(s.references(7, ThorVisualAssetKey.forResource(2)));
+        assertFalse(s.references(7, ThorVisualAssetKey.forInterface(1)));
+    }
+
+    @Test public void sliderAllowsLongDragsButRequiresTheSameLiveGesture()
+    {
+        float[] box = {10, 0, 110, 30};
+        assertEquals(0, sliderAmount(11, box, 10));
+        assertEquals(5, sliderAmount(60, box, 10));
+        assertEquals(Integer.MAX_VALUE, sliderAmount(105, box, Integer.MAX_VALUE));
+        ThorMarketGesture g = new ThorMarketGesture();
+        g.begin(SLIDER,7,1,0,true,10,10,100);
+        g.move(90,10,1500,8);
+        assertTrue(g.finish(SLIDER,7,1,1,0,true,true,90,10,1600,8));
+        assertFalse(g.finish(SLIDER,7,1,1,0,true,true,90,10,1600,8));
+        g.begin(SLIDER,7,1,0,true,10,10,100);
+        assertFalse(g.finish(SLIDER,8,1,1,0,true,true,90,10,200,8));
+        g.begin(SLIDER,7,1,0,true,10,10,100);
+        assertFalse(g.finish(TRADE,7,1,1,0,true,true,90,10,200,8));
+    }
+
     @Test public void staleHeldDraggedAndMultiplePointersNeverSubmit()
     {
         final ThorMarketGesture gesture = new ThorMarketGesture();

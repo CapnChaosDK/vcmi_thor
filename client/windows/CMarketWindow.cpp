@@ -14,6 +14,7 @@
 #if defined(VCMI_ANDROID) && defined(TARGET_AYN_THOR)
 #include "../../lib/CAndroidVMHelper.h"
 #include "../thor/ThorRequestTracker.h"
+#include "../thor/ThorVisualAssetPublisher.h"
 #include "../gui/WindowHandler.h"
 #include "../../lib/json/JsonNode.h"
 #include "../../lib/CConfigHandler.h"
@@ -427,7 +428,11 @@ void CMarketWindow::refreshThorMarket(bool invalidate)
 	if(state.revision == previous.revision) return;
 	CAndroidVMHelper bridge;
 	bridge.publishThorContext(state.revision, state.contextId, state.title, {});
-	if(state.market) bridge.publishThorMarket(state.revision, *state.market);
+	if(state.market)
+	{
+		bridge.publishThorMarket(state.revision, *state.market);
+		publishThorVisualAssets(state);
+	}
 }
 
 bool CMarketWindow::executeThorMarket(const ThorActionRequest & request)

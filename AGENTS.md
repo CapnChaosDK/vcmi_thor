@@ -51,7 +51,17 @@ The [scope audit](docs/AYN_THOR_FORK_SCOPE_AUDIT.md) describes the superseded tr
 An upstream-base update is a distinct maintenance task, not an autonomous next
 feature. Preserve product history and user data, review the Thor-only overlay and
 save/network compatibility, and run the existing CI/device gates before promotion.
-For “implement the next feature”, select only an incomplete second-screen journey
+
+### Release cutoff after Slice 78
+
+Graphical Marketplace (Slice 78) is the final planned feature before release
+stabilization. Finish its existing validation and handoff first. Then default to
+release preparation. Fix demonstrated crashes, regressions and usability blockers,
+verify the affected journeys and prepare the release. When no blocker remains,
+report readiness and outstanding gates. Do not invent a Slice 79, redesign more
+services or start another feature without an explicit user decision to reopen scope.
+
+If feature development is explicitly reopened, select only an incomplete second-screen journey
 in the current code. Historical engine, save, AI or primary-input roadmap entries
 are not eligible. Keep the integration small enough for normal future upstream merges.
 
@@ -100,7 +110,8 @@ does not override an explicit product contract recorded for a slice.
 
 ## Interpreting “Implement the next feature”
 
-Unless the user identifies a slice, perform this decision procedure and normally
+The release cutoff above takes precedence. Only when feature development is open
+and the user has not identified a slice, perform this decision procedure and normally
 continue without asking them to choose among reasonable options:
 
 1. Inspect the backlog, current-state hand-off, roadmap, latest slice records, and
@@ -415,9 +426,10 @@ display toggle/reconnect, background/resume, context/modal
 restoration, stale/rapid input, and upper touch/controller regressions as applicable.
 Use the recorded device results for promotion when the user accepts them and the
 verified CI candidate matches the tested product and build inputs for the observed
-behavior. Carry completed TEST Thor checks across the standard signing and package
-differences. Check behavior affected by any
-intervening product changes or by the official package itself. Record the tested
+behavior. Do not repeat matching accepted gameplay checks on the CI APK.
+Verify its checksum, install, launch and save preservation. Carry completed
+TEST Thor checks across the standard signing and package differences. Check
+behavior affected by intervening product changes or by the official package itself. Record the tested
 build identity, exact CI candidate, installation and untested cases. Report
 `awaiting hardware validation` while required device coverage is pending. Only
 record an official APK device pass for behavior observed on that exact APK.
@@ -524,7 +536,9 @@ action, hardware checklist/status, and unresolved issues.
 
 ## Short-prompt semantics
 
-- **“Implement the next feature.”** Discover the next logical backlog slice, announce
+- **“Implement the next feature.”** Apply the release cutoff first. During
+  stabilization, address a demonstrated release blocker or report readiness.
+  For an explicitly authorized feature, announce
   it briefly, design, implement, test, run the connected Thor local device loop
   when applicable, independently review, remediate, document,
   publish the normal implementation branch/PR when supported, then hand the exact

@@ -59,6 +59,8 @@ Status values: `planned`, `proposed`, `approved`, `in progress`, `awaiting CI`, 
 
 ## Current state
 
+- **Release stabilization.** The user accepted [Slice 78](#slice-78-acceptance-and-promotion), the final feature. Feature development is closed. Limit work to demonstrated release blockers, affected regression checks and release preparation. No Slice 79.
+
 - The user accepted the focused [Slice 77 coverage](#slice-77-acceptance-and-promotion) for merge. The verified official candidate includes graphical Blacksmith and Mage Guild with the larger description layout.
 
 - The user accepted focused [Slice 76 Town Tavern coverage](#slice-76-official-validation) on its official candidate.
@@ -395,9 +397,8 @@ activity, AI or general controller rewrite is queued as the next Thor feature.
 
 The [accepted upstream overlay](docs/AYN_THOR_UPSTREAM_OVERLAY.md) uses fresh upstream,
 removes custom redistribution and isolates new saves under user-approved scope.
-Its implementation, review, CI and reported device gates are complete. Select the
-next complete lower-screen gap only after checking the current owners, tests and
-existing journeys. Do not restart completed milestones or select general engine
+Its implementation, review, CI and reported device gates are complete.
+The feature roadmap closed with Slice 78. Follow the [release cutoff](AGENTS.md#release-cutoff-after-slice-78). Do not restart completed milestones or select general engine
 maintenance as a feature. Product history and old saves remain preserved. Earlier proposed/next-slice
 headings and selective compatibility priorities below are historical records.
 Completed haptics and other old milestones must not be selected again without
@@ -3702,7 +3703,7 @@ The official launcher remains **VCMI Thor** (`is.xyz.vcmi.thor`). Local release 
 
 - Blacksmith shows the exact visiting hero and war machine, the current replacement when applicable, and the starting gold, charge and remaining balance or shortfall. Review is local. Back occupies the Review position and Buy has its own target. The original upper replacement confirmation and the native purchase callback handle commitment.
 - Mage Guild shows the visible spells on four-card pages with direct All levels and level 1–5 filters. A card opens the same spell artwork and paged native description. Spells restores the filter and page. Existing native spellbook, research, reroll and error dialogs retain their owners. Empty levels and Aurora Borealis remain readable without spell cards.
-- The [service integration](docs/AYN_THOR_DISCOVERY.md#blacksmith-and-mage-guild-companions-slices-6061-and-77) covers bounded data, installed artwork and action ownership. The [candidate checklist](CI/thor-validation-plan.json) covers both journeys and their regressions. Use it for the combined candidate.
+- The [service integration](docs/AYN_THOR_DISCOVERY.md#blacksmith-and-mage-guild-companions-slices-6061-and-77) covers bounded data, installed artwork and action ownership. The [candidate checklist](docs/validation/thor-graphical-town-services-validation-plan.json) covers both journeys and their regressions. Use it for the combined candidate.
 - Completeness and release review covered both native owner paths, artwork and text fallback, enabled and blocked actions, the local review and return to Town, Guild modal and page restoration, and stale gestures across context, revision and session changes. The device review corrected status contrast, removed the duplicated native spell heading and blocked a repeat Buy tap from reaching Town navigation or native confirmation.
 - Thor-Dev passed 207 native tests and 222 Android tests. The verified local ARM64 test package matched installed SHA-256 `ac252b75a31ac4387716618fc422f45f2a9d8851c2a9a85ca3b95ab9e14757b5`. The upstream overlay, validation plan and diff checks passed.
 - On the connected Thor, Reclamation at Richmond showed the Mage Guild artwork, Lightning Bolt details and the read-only research state. The local walkthrough checked populated and empty filters, page restoration and return from the upper information dialog. Blacksmith showed Thant and the Ammo Cart. Background and resume discarded Review. After the repeat-tap fix, drag cancellation and rapid Buy left Richmond open and reduced gold once from 21,400 to 20,400. The original save checksum matched.
@@ -3718,3 +3719,19 @@ The official launcher remains **VCMI Thor** (`is.xyz.vcmi.thor`). Local release 
 - On the revised TEST Thor APK, the user confirmed the full spell description fit on one page and the larger text was easier to read. Spells restored page two, Level 2 showed only Level 2 cards, and Level 5 cleared the cards. Declining a spellbook cost nothing. Buying one cost 500 gold, equipped the book, and returned both displays to the Guild.
 - The user also confirmed the already-owned and no-visitor Blacksmith states, background and display-toggle recovery during Review, stale and two-finger Buy cancellation, and upper touch and physical Back for both services with the lower display off. The Ammo Cart charge and equipment were confirmed on the original official APK.
 - **Untested:** war machine replacement, low gold, enabled spell research and Aurora Borealis. The user accepted the recorded coverage for merge and requested no repeat gameplay walkthrough on the revised official APK. The revised official APK was verified, installed and launched.
+
+## Slice 78 — Graphical Marketplace and resource trading
+
+- **Accepted.** The [device checklist](CI/thor-validation-plan.json) and [acceptance receipt](#slice-78-acceptance-and-promotion) close the final feature before release stabilization.
+- Give and Get show all seven standard resources together, with up to nine supported on each side. Installed artwork supplements names, balances and selection marks. Dragging previews batches, costs and resulting balances. Release updates the native slider once. Precise adjustments, Max and Reset remain available. Review becomes Back, with Trade on a separate target.
+- The [market adapter](docs/AYN_THOR_DISCOVERY.md#resource-trading-companion-slices-56-and-78) publishes visible resource artwork after the current quote. The existing MainGUI owner rechecks the trade, tracks the server response and restores the ordinary Town window. Other trades retain their native routes. No new gameplay, protocol or save changes.
+- On AYN Thor `42d0284`, installed TEST Thor SHA-256 `34c437b4d7d0de4cacbc5713e4e7b7a73b761d8fef1d999372bea17247fdd1f1`, Reclamation at Richmond showed all seven resources per side. The slider matched the upper quote. Back and dragging off Trade spent nothing. Rapid Trade taps exchanged 5,000 gold for two wood once. After cancelling Other trades, Services and Army both showed 16,900 gold and 28 wood. Upper selection changed the lower quote. The light background reduced preview contrast.
+- Revised TEST Thor SHA-256 `9a360173a2f0741eb2753da9173312b1270d75dd4f5ddaf9d157721ebcd05d8c` matched the installed ARM64 APK. The dark panel restored preview contrast on the 1240 × 1080 display. Same-resource Review was disabled. Leaving the slider cancelled the drag. Home and Recents restored the live quote with Review cleared. Rapid Trade followed by a second reviewed trade exchanged 5,000 gold for one wood and one ore, leaving 16,900 gold, 27 wood and 21 ore.
+- A separate explicit ADB start of ActivityLauncher after Home created a second launcher above VcmiSDLActivity and Android reported an input timeout in ActivityLauncher. Restarting TEST Thor and resuming through Recents succeeded. The mixed cold-start and resume intents match the [documented ADB issue](docs/AYN_THOR_BUILD_PLAYBOOK.md#ayn-thor-installation-and-smoke-check). This did not establish a failure of ordinary launcher-icon reentry. The original Reclamation save retained SHA-256 `3e09cd973f08bbf22915004963279d532a650c66484f3b88f4c2c56b6a6fd79a`.
+- Completeness review covered trade and return, disabled and pending controls, rejection, cancellation, revision and session changes, and unchanged upper and server ownership. Thor-Dev passed 208 native and 226 Android tests, including portrait, landscape and smaller layout checks. The user confirmed that toggling the lower display cleared Review and a second finger during Trade cancelled submission. Both left 16,900 gold. With the panel off, the user confirmed upper touch and physical Back returned to Town. Zero stock, absent artwork, extra resources and server rejection were not observed on device.
+
+### Slice 78 acceptance and promotion
+
+- The user accepted Slice 78 and authorized merging [PR #79](https://github.com/CapnChaosDK/vcmi_thor/pull/79). [Thor CI 50666534745](https://github.com/CapnChaosDK/vcmi_thor/actions/runs/50666534745) passed preflight and ARM64 packaging for candidate `33e0fa3c5efebd26516ddc02c0c1c42a8c102de0`, including focused native and Android tests and upstream native regressions.
+- [Artifact 17382791152](https://github.com/CapnChaosDK/vcmi_thor/actions/runs/50666534745/artifacts/17382791152) matched ZIP SHA-256 `c8a1be283a44d84cf69e648417b2280c4226e4489c26055491a38ae6e02844e4`. The downloaded and USB-installed `is.xyz.vcmi.thor` APK matched SHA-256 `41a0456473b5d59e8f5761ef4dacb139c2f25d4704451fad6f731c2a7f85727d` in the checksum file, receipt and packaged plan. The signing certificate matched the previous official installation.
+- On AYN Thor `42d0284`, the official launcher cold-started after the in-place update. All 10 files in `Saves-upstream` were backed up and retained their paths and checksums after launch. The accepted TEST Thor gameplay and physical checks above carried forward under the [hardware gate](AGENTS.md#hardware-gate). No gameplay walkthrough was repeated on the official APK.

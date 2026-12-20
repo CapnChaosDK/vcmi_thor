@@ -35,8 +35,27 @@ final class ThorMarketState
         if (data[8] > 0)
             for (int i = 0; i < names.length; ++i)
                 if (data[10 + i * 4] == data[3] && data[8] > data[11 + i * 4] / data[5]) return EMPTY;
+        for (int i = 0; i < names.length; ++i)
+            if (data[10 + i * 4] == data[4] && data[11 + i * 4] + (long) data[8] * data[6] > Integer.MAX_VALUE)
+                return EMPTY;
         return new ThorMarketState(revision, data.clone(), names.clone());
     }
+    boolean references(long current, long key)
+    {
+        if (this == EMPTY || revision != current || !ThorVisualAssetKey.isValid(key)) return false;
+        if (key == ThorVisualAssetKey.forInterface(0)) return true;
+        for (int i = 0; i < count(); i++)
+            if (key == ThorVisualAssetKey.forResource(id(i))) return true;
+        return false;
+    }
+
+    long change(int row, int batches)
+    {
+        if (id(row) == selling()) return -(long) bid() * batches;
+        if (id(row) == buying()) return (long) offer() * batches;
+        return 0;
+    }
+
     int count() { return names.length; }
     int id(final int row) { return data[10 + row * 4]; }
     int balance(final int row) { return data[11 + row * 4]; }

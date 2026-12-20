@@ -84,6 +84,13 @@ std::vector<std::uint64_t> collectThorHeroMeetingVisualAssetKeys(
 
 std::vector<std::uint64_t> collectThorContextVisualAssetKeys(const ThorContextRecord & context)
 {
+	if(context.contextId == ThorContextIds::RESOURCE_MARKET && context.market && context.market->valid())
+	{
+		std::vector<std::uint64_t> keys{thorVisualAssetKey(ThorVisualAssetKind::INTERFACE, 0)};
+		for(const auto & row : context.market->rows)
+			keys.push_back(thorVisualAssetKey(ThorVisualAssetKind::RESOURCE, row.id));
+		return keys;
+	}
 	if((context.contextId == ThorContextIds::BATTLE || context.contextId == ThorContextIds::BATTLE_TACTICS)
 		&& context.battlePanel && context.battlePanel->valid())
 	{

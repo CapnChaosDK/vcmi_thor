@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "feature_id": "thor-graphical-town-services",
+  "title": "Graphical Blacksmith and Mage Guild",
+  "summary": "Review the exact war machine, visiting hero, replacement and gold in Blacksmith. Find Mage Guild spells by level and read their details from illustrated cards.",
+  "preparation": "Verify the candidate APK checksum and open VCMI Thor. Use TEST Thor for a local build. Load disposable saves with a built Blacksmith, a visiting hero, and a Mage Guild with several spell levels. Have a hero with an existing compatible machine, a low-gold case and a hero without a spellbook available if possible. Note starting gold and equipment. Keep the original saves.",
+  "limitations": "Spell research and Aurora Borealis depend on game settings and map progress. Research cost, reroll and acceptance are handled on the upper screen. Record unavailable cases as untested.",
+  "checks": [
+    {
+      "id": "blacksmith-review",
+      "title": "Review an offer without spending",
+      "steps": "Open Town Services and select Blacksmith. Compare the offered machine, visiting hero and gold to the upper window. Tap Review twice at the same spot. Open Review again, drag off Buy, and use Back. Try an unaffordable or already owned machine and a town with no visitor.",
+      "expected": "Artwork and names identify the exact offer and visitor. Gold, cost and remaining balance or shortfall agree with the upper window. The second Review tap goes Back. Drag and Back spend nothing. Unavailable offers cannot enter Review. The no-visitor message closes back to Town."
+    },
+    {
+      "id": "blacksmith-buy",
+      "title": "Buy or replace a war machine",
+      "steps": "Review an affordable offer and tap Buy rapidly. Compare the visitor's equipment and Town Services and Army balances. With a replacement offer, compare the two machine cards with the native question, decline once, then reopen and confirm.",
+      "expected": "The original Buy callback equips or replaces the correct machine and deducts the previewed charge once. Declining replacement preserves gold and equipment. Both Town tabs show the new balance without reopening Blacksmith."
+    },
+    {
+      "id": "guild-browse",
+      "title": "Browse spells and return to the same page",
+      "steps": "Open Mage Guild and compare cards with the upper scrolls. Select All levels, a populated level and an empty level. Page through the list, open a card on a later page, read a longer description in the expanded text panel and use Spells to return. Check Aurora Borealis if available.",
+      "expected": "Names, art and levels match the visible scrolls. Text and level filters work with missing art. Descriptions use larger text and the full panel. Paging appears only when the rendered lines overflow, without clipping or splitting a line. Spells restores the current filtered list. Empty levels and Aurora Borealis show their own text and no stale spell targets."
+    },
+    {
+      "id": "guild-native",
+      "title": "Follow spellbook and research dialogs",
+      "steps": "Enter with a visiting hero without a spellbook, decline the prompt, then repeat and buy if possible. In a research-enabled game choose a spell, open Research, compare native costs and choices, cancel, then try an allowed research or reroll. Check a disabled setting or exhausted limit if available.",
+      "expected": "The existing spellbook prompt and Guild return work. Research opens the original upper confirmation or error. Cancelling returns to the same spell and its details. The updated visible spell list and balance agree with the upper window after a charge. Read-only spells remain inspectable."
+    },
+    {
+      "id": "lifecycle",
+      "title": "Interrupt a press and check both displays",
+      "steps": "Hold Buy, then background and resume, rotate or toggle the lower display, and release. Repeat with Research while changing the upper context. Try a second finger and display reconnection. Check upper touch and physical controls and open both services with the lower display off.",
+      "expected": "Cancelled and stale presses spend nothing. Review is cleared by interruption. The current service returns once with no obsolete buttons. Haptics, header and filters remain distinct. Upper controls and the single-display service paths still work."
+    }
+  ]
+}
