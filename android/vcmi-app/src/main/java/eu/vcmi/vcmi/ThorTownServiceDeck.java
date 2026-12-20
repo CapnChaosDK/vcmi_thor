@@ -5,6 +5,7 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.text.StaticLayout;
 import android.view.MotionEvent;
 
 /** Graphical Blacksmith and Mage Guild decks for the current native service. */
@@ -210,8 +211,14 @@ final class ThorTownServiceDeck
         int selected = journey.selectedRow();
         if (selected >= 0)
         {
-            card(canvas, paint, skin, assets, region(box, .1f, .105f, .8f, .245f), state.rowArt(selected),
-                    state.name(selected), context.getString(R.string.thor_service_level, state.level(selected)), true, size);
+            RectF heading = region(box, 0, .107f, 1, .158f);
+            skin.panel(canvas, heading, 0xb0583a12);
+            boolean hasArt = artwork(canvas, paint, assets, state.rowArt(selected), region(heading, .035f, .095f, .25f, .81f));
+            float textLeft = hasArt ? .30f : .045f;
+            text(canvas, paint, state.name(selected), region(heading, textLeft, .16f, .95f - textLeft, .38f),
+                    size, ThorDeckDrawing.TEXT);
+            text(canvas, paint, context.getString(R.string.thor_service_level, state.level(selected)),
+                    region(heading, textLeft, .59f, .95f - textLeft, .29f), size * .82f, ThorDeckDrawing.MUTED_TEXT);
         }
         else if (journey.count() != 0)
         {
@@ -233,12 +240,30 @@ final class ThorTownServiceDeck
             return;
         }
 
-        RectF description = region(box, 0, selected >= 0 ? .375f : .275f, 1, .29f);
+        float top = selected >= 0 ? .29f : .255f;
+        RectF description = region(box, 0, top, 1, .817f - top);
+        RectF area = descriptionArea(description);
+        float bodySize = Math.min(box.height() * .044f, area.width() / 20f);
+        StaticLayout body = ThorDeckDrawing.paragraph(journey.details(), ThorDeckDrawing.TEXT, bodySize, area.width());
+
+        // Reserve the paging row only for content that cannot use a single full-height page.
+        if (body.getHeight() > area.height())
+        {
+            description.bottom = box.top + box.height() * .718f;
+            area = descriptionArea(description);
+        }
+        int[] starts = ThorTownServiceJourney.textPageLines(body.getLineCount(), area.height(), body::getLineTop);
+        journey.setTextPages(starts.length - 1);
+        int start = body.getLineTop(starts[journey.textPage]);
+        int end = body.getLineTop(starts[journey.textPage + 1]);
         skin.panel(canvas, description, 0xd4251d12);
-        RectF area = region(description, .035f, .105f, .93f, .83f);
-        float bodySize = Math.min(size, Math.min(area.width() / 34f, area.height() / 9f));
-        ThorDeckDrawing.drawParagraph(canvas, ThorDeckDrawing.paragraph(journey.pageText(), ThorDeckDrawing.TEXT,
-                bodySize, area.width()), area, 0);
+        area.bottom = Math.min(area.bottom, area.top + end - start);
+        ThorDeckDrawing.drawParagraph(canvas, body, area, start);
+    }
+
+    private static RectF descriptionArea(RectF description)
+    {
+        return region(description, .035f, .045f, .93f, .91f);
     }
 
     void draw(Canvas canvas, Paint paint, Context context, ThorPresentationLayout layout, float density,
@@ -273,7 +298,10 @@ final class ThorTownServiceDeck
         }
 
         String status = status(context);
-        text(canvas, paint, status, region(box, 0, .67f, 1, .055f), size * .82f, ThorDeckDrawing.TEXT);
+        float statusTop = !blacksmith && journey.selected >= 0 ? .831f : .67f;
+        float statusHeight = !blacksmith && journey.selected >= 0 ? .027f : .055f;
+        text(canvas, paint, status, region(box, .02f, statusTop, .96f, statusHeight),
+                Math.min(size * .82f, box.height() * statusHeight * .8f), ThorDeckDrawing.TEXT);
         for (int control = ThorTownServiceJourney.PREVIOUS; control <= ThorTownServiceJourney.CLOSE; ++control)
         {
             if (!visible(control)) continue;
@@ -350,7 +378,7 @@ final class ThorTownServiceDeck
         else if (journey.selected >= 0 || journey.count() == 0)
         {
             if (journey.selected >= 0) text.append(". ").append(state.name(journey.selectedRow()));
-            text.append(". ").append(journey.pageText());
+            text.append(". ").append(journey.details());
         }
         else for (int c = ThorTownServiceJourney.ROW_FIRST; c <= ThorTownServiceJourney.ROW_LAST; ++c)
         {

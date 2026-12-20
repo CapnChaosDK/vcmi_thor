@@ -441,9 +441,11 @@ validation status and exact-candidate checklist are maintained in the
   native revalidation. The presentation consumes a rapid repeat at the same
   purchase position during return to Town or replacement confirmation. Gold
   and replacement state participate in the revision.
-- Guild shows four cards per page with direct level filters and paged details.
-  The list position survives details and the current Guild's native modal
-  return. A Town return or a different service clears the browse state.
+- Guild shows four cards per page with direct level filters. Details use a
+  compact spell header and a tall, larger-text reading area. Android wraps the
+  full description and adds page controls only when complete lines exceed
+  the available height. The list position survives details and the Guild's
+  native modal return. A Town return or a different service clears the browse state.
   The original upper research dialog owns preview costs, research and reroll.
 - The visual cache uses installed Artifact, PortraitsSmall, RESOURCE and
   SpellInt frames. Only assets referenced by the accepted service revision

@@ -21,8 +21,8 @@
     {
       "id": "guild-browse",
       "title": "Browse spells and return to the same page",
-      "steps": "Open Mage Guild and compare cards with the upper scrolls. Select All levels, a populated level and an empty level. Page through the list, open a card on a later page, read a long description and use Spells to return. Check Aurora Borealis if available.",
-      "expected": "Names, art and levels match the visible scrolls. Text and level filters work with missing art. Long details can be paged and Spells restores the current filtered list. Empty levels and Aurora Borealis show their own text and no stale spell targets."
+      "steps": "Open Mage Guild and compare cards with the upper scrolls. Select All levels, a populated level and an empty level. Page through the list, open a card on a later page, read a longer description in the expanded text panel and use Spells to return. Check Aurora Borealis if available.",
+      "expected": "Names, art and levels match the visible scrolls. Text and level filters work with missing art. Descriptions use larger text and the full panel. Paging appears only when the rendered lines overflow, without clipping or splitting a line. Spells restores the current filtered list. Empty levels and Aurora Borealis show their own text and no stale spell targets."
     },
     {
       "id": "guild-native",

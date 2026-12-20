@@ -20,10 +20,14 @@ public class ThorTownServiceTest
         assertEquals(2, j.pages());
         tap(j, ThorTownServiceJourney.NEXT); assertEquals(14, j.state.id(j.row(100)));
         tap(j, ThorTownServiceJourney.PREVIOUS); tap(j, 100);
-        assertEquals(10, j.selected); assertEquals(3, j.textPages());
-        String first = j.pageText(); tap(j, ThorTownServiceJourney.NEXT);
-        String second = j.pageText(); tap(j, ThorTownServiceJourney.NEXT);
-        assertEquals("A".repeat(340), first + second + j.pageText());
+        assertEquals(10, j.selected);
+        assertEquals("A".repeat(340), j.details());
+        assertFalse(j.enabled(ThorTownServiceJourney.NEXT));
+        j.setTextPages(3);
+        tap(j, ThorTownServiceJourney.NEXT);
+        tap(j, ThorTownServiceJourney.NEXT);
+        assertEquals(2, j.textPage);
+        assertFalse(j.enabled(ThorTownServiceJourney.NEXT));
         assertArrayEquals(new int[]{25,10}, tap(j, ThorTownServiceJourney.ACT));
         j.submitted = true; assertFalse(j.enabled(ThorTownServiceJourney.CLOSE));
         j.update(guild(10)); assertFalse(j.submitted);
@@ -87,18 +91,34 @@ public class ThorTownServiceTest
         j.begin(ThorTownServiceJourney.ACT,9,8,4,1); j.reset(); assertNull(j.release(5,9,8,4,1,true));
         j.update(guild(9)); tap(j,100); assertNotNull(tap(j,5)); assertNull(j.release(5,9,8,4,1,true));
     }
-    @Test public void emptySpecialGuildSummaryAndUnicodeAreFullyPageable()
+    @Test public void emptySpecialGuildKeepsTheCompleteUnicodeSummary()
     {
         String summary = "\uD83D\uDC09".repeat(350);
         ThorTownServiceJourney j = new ThorTownServiceJourney();
         j.update(ThorTownServiceState.copyOf(1,new int[]{2,2,4,0,0,0, -1, -1,0},new String[]{summary,""}));
         assertEquals(0,j.count()); assertFalse(j.enabled(100)); assertFalse(j.enabled(5)); assertTrue(j.enabled(7));
-        StringBuilder all = new StringBuilder(j.pageText());
-        while(j.enabled(4)) { tap(j,4); all.append(j.pageText()); }
-        assertEquals(summary,all.toString());
+        assertEquals(summary, j.details());
+        assertFalse(j.enabled(ThorTownServiceJourney.NEXT));
         assertEquals(-1,j.row(7)); assertEquals(-1,j.row(104));
         assertArrayEquals(new int[]{26,-1},tap(j,7));
     }
+    @Test public void descriptionsPageOnlyAfterUsingAllAvailableLines()
+    {
+        int[] lineTops = {0, 30, 66, 96, 142, 172, 202};
+        assertArrayEquals(new int[]{0,6}, ThorTownServiceJourney.textPageLines(6, 202, line -> lineTops[line]));
+        assertArrayEquals(new int[]{0,3,6}, ThorTownServiceJourney.textPageLines(6, 106, line -> lineTops[line]));
+
+        ThorTownServiceJourney j = new ThorTownServiceJourney();
+        j.update(guild(9));
+        tap(j, 100);
+        j.setTextPages(2);
+        tap(j, ThorTownServiceJourney.NEXT);
+        assertEquals(1, j.textPage);
+        j.setTextPages(1);
+        assertEquals(0, j.textPage);
+        assertFalse(j.enabled(ThorTownServiceJourney.NEXT));
+    }
+
     @Test public void everyLevelAndLastPageRemainBounded()
     {
         ThorTownServiceJourney j = new ThorTownServiceJourney(); j.update(guild(9));
@@ -128,13 +148,13 @@ public class ThorTownServiceTest
 
     @Test public void sameOwnerRefreshRetainsBrowseWhileLifecycleCancelsInputAndPending()
     {
-        ThorTownServiceJourney j = new ThorTownServiceJourney(); j.update(guild(9)); tap(j,100); tap(j,4);
+        ThorTownServiceJourney j = new ThorTownServiceJourney(); j.update(guild(9)); tap(j,100); j.setTextPages(2); tap(j,4);
         j.begin(5,9,8,4,1); j.withdraw(); j.update(guild(10));
         assertEquals(10,j.selected); assertEquals(1,j.textPage); assertNull(j.release(5,10,8,4,1,true));
         j.submitted=true; j.cancel(); assertFalse(j.submitted);
         j.reset(); j.update(guild(11)); assertEquals(-1,j.selected); assertEquals(0,j.page); assertEquals(0,j.level);
         j.update(ThorTownServiceState.copyOf(12,new int[]{2,2,99,0,0,0, -1, -1,0},new String[]{"Special\n\nsummary",""}));
-        assertEquals(-1,j.selected); assertEquals("Special summary",j.pageText());
+        assertEquals(-1,j.selected); assertEquals("Special summary",j.details());
     }
 
 
