@@ -153,6 +153,35 @@ public class ThorSettingsDialogTest
     }
 
     @Test
+    public void singleConfirmationSpansBothColumnsWithoutInvisiblePagingTargets()
+    {
+        for (float x : new float[]{180, 600, 980})
+            assertEquals(ThorBrowserState.CONTROL_PRIMARY,
+                    ThorBrowserState.encounterControlAt(x, 890, 1150, 1000, 2.3f, 2, true, true));
+        // The card ends at 751.6 and the confirmation starts at 799.44.
+        assertEquals(2, ThorBrowserState.encounterControlAt(600, 750, 1150, 1000, 2.3f, 2, true, true));
+        assertEquals(0, ThorBrowserState.encounterControlAt(600, 770, 1150, 1000, 2.3f, 2, true, true));
+        assertEquals(ThorBrowserState.CONTROL_BACK,
+                ThorBrowserState.encounterControlAt(980, 950, 1150, 1000, 2.3f, 2, true, false));
+    }
+
+    @Test
+    public void twoChoicesShareOneBandBelowTheReadingArea()
+    {
+        for (float[] frame : new float[][]{{1150, 1000, 2.3f}, {980, 1140, 2.3f}, {480, 420, 1f}})
+        {
+            float w = frame[0], h = frame[1], d = frame[2];
+            float[] first = ThorBrowserState.encounterBounds(1, w, h, d, true, 2);
+            float[] second = ThorBrowserState.encounterBounds(2, w, h, d, true, 2);
+            assertTrue(first[1] > h * .45f && first[2] < second[0]);
+            assertEquals(first[1], second[1], .01f);
+            assertEquals(2, ThorBrowserState.encounterControlAt(second[0] + 1, second[1] + 1, w, h, d, 2, true, false));
+            assertEquals(0, ThorBrowserState.encounterControlAt(w / 2, h / 3, w, h, d, 2, true, false));
+            assertEquals(0, ThorBrowserState.encounterControlAt(second[0] + 1, second[1] + 1, w, h, d, 1, true, false));
+        }
+    }
+
+    @Test
     public void encounterRowsAndFooterHaveSeparateLargeHitRegions()
     {
         final int[] controls = {1, 2, 3, 4, ThorBrowserState.CONTROL_PREVIOUS,
@@ -162,20 +191,20 @@ public class ThorSettingsDialogTest
         final float width = 980f, height = 1140f, density = 2.3f;
         for (final int control : controls)
         {
-            final float[] bounds = ThorBrowserState.encounterBounds(control, width, height, density, true);
+            final float[] bounds = ThorBrowserState.encounterBounds(control, width, height, density, true, 4);
             assertTrue(bounds[2] - bounds[0] >= 48f * density - .001f);
             assertTrue(bounds[3] - bounds[1] >= 48f * density - .001f);
             assertEquals(control, ThorBrowserState.encounterControlAt(
                     (bounds[0] + bounds[2]) / 2, (bounds[1] + bounds[3]) / 2,
-                    width, height, density, 4, true));
+                    width, height, density, 4, true, false));
             for (final int other : controls)
             {
                 if (other == control) continue;
-                final float[] b = ThorBrowserState.encounterBounds(other, width, height, density, true);
+                final float[] b = ThorBrowserState.encounterBounds(other, width, height, density, true, 4);
                 assertTrue(bounds[2] <= b[0] || b[2] <= bounds[0] || bounds[3] <= b[1] || b[3] <= bounds[1]);
             }
         }
-        assertEquals(0, ThorBrowserState.encounterControlAt(150, 130, 300, 200, 2, 4, true));
+        assertEquals(0, ThorBrowserState.encounterControlAt(150, 130, 300, 200, 2, 4, true, false));
         assertEquals(ThorActionIds.WINDOW_CONFIRM, ThorBrowserState.actionForControl(
                 ThorContextIds.ENCOUNTER_CHOICE, ThorBrowserState.CONTROL_PRIMARY));
         assertEquals(ThorActionIds.WINDOW_NEXT, ThorBrowserState.actionForControl(

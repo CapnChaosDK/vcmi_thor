@@ -100,9 +100,9 @@ wsl.exe -d Thor-Dev --exec bash -lc 'cd ~/thor && ./build && ./verify'
   status and `~/thor/logs/` before using the output. A failed run can leave an
   older APK in place. Run applicable native tests separately.
 - The debug-signed `is.xyz.vcmi.thor.local` package uses separate game data.
-  Use it for development smoke tests only. Keep candidate credentials in GitHub
-  Actions. Hardware acceptance requires the checksum-verified CI artifact for
-  `is.xyz.vcmi.thor` at the exact candidate SHA.
+  Use it for development and record device checks against the local APK checksum.
+  Keep candidate credentials in GitHub Actions. Promotion uses the checksum-verified
+  CI artifact at the exact candidate SHA and the recorded device coverage.
 
 If Thor-Dev is unavailable, run the focused checks supported by the current
 environment and record any gaps. Diagnose build or test failures before handoff.
@@ -185,7 +185,7 @@ permanent Thor CI preflight
     ↓
 cached ARM64 build, Android tests, package/checksum/receipt
     ↓
-manual AYN Thor hardware validation
+verified candidate installation and accepted AYN Thor device results
     ↓
 PASS
     ↓
@@ -226,7 +226,7 @@ The first run on the permanent branch can be cold when no compatible entry exist
 
 After CI succeeds, download the artifact into an ignored or explicitly excluded directory. Verify the GitHub artifact digest and the APK SHA-256 inside it, inspect the package ID, and retain the receipt with the candidate commit and run ID before installation. Install with `adb install -r -d` to preserve Thor package data.
 
-Manual AYN Thor hardware validation remains mandatory. CI is not a substitute for visual, focus, touch, controller, panel-toggle, or pause/resume checks.
+Use the recorded AYN Thor results for visual, focus, touch, controller, panel-toggle and pause/resume checks. When the verified CI candidate matches the locally tested product and build inputs for those behaviors and the user accepts the coverage, skip the repeated gameplay walkthrough on the official APK. Record the local and official build identities and confirm the candidate install. Retest behavior affected by changes since the local test or by the official package itself.
 
 ### Hero Meeting lessons from Slices 20 and 21
 
@@ -238,7 +238,7 @@ Manual AYN Thor hardware validation remains mandatory. CI is not a substitute fo
 
 For Slice 20 and later native transport work, avoid identifiers that collide with Qt keyword macros in headers included by Qt translation units. In particular, the C++ Hero Meeting collection is `armySlots`; the Java/JNI transport may continue to call its array `slots` because that wire-facing name is not processed by the C++ preprocessor. Keep lifecycle-only `wasActive` snapshots under the same `VCMI_ANDROID && TARGET_AYN_THOR` guard as their Thor publication uses so generic Android and desktop warning-as-error builds do not see unused declarations.
 
-Before promotion, compare the candidate against the proposed implementation tip. This reports every product/build change after the hardware-tested commit while allowing only validation-documentation changes:
+Before promotion, compare the verified CI candidate against the proposed implementation tip. If using local hardware results, verify the local source and pinned inputs against that candidate as well. This reports product/build changes after the candidate while allowing validation documentation:
 
 ```powershell
 $candidate = '<validated-candidate-sha>'
@@ -248,7 +248,7 @@ git diff --name-only "$candidate..ayn-thor-dual-screen" -- . `
   ':(exclude)**/*.md'
 ```
 
-The command must produce no output before promoting. If it does, do not promote until the hardware-tested candidate and final product/build tree are reconciled. Then fast-forward or cherry-pick the exact validated product commit where possible; never recreate it manually. Documentation-only receipt updates are allowed after the candidate because they do not change the tested product/build tree. Confirm `git status --short` is clean and do not push `ayn-thor-dual-screen` unless explicitly asked.
+The command must produce no output before promoting. Resolve any product/build differences and validate affected behavior before merging. Preserve the verified candidate commit in the product history. Documentation-only receipt updates can follow the candidate. Confirm `git status --short` is clean and obtain explicit merge authorization.
 
 ## Window-lifecycle regression rule
 

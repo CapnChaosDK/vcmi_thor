@@ -1267,6 +1267,26 @@ TEST(ThorContextStoreTest, EncounterSelectionRequiresLiveOwnerAndOfferedTarget)
 	EXPECT_TRUE(malformed.browserEntries.empty());
 }
 
+TEST(ThorContextStoreTest, HeldInspectionRetainsOwnerWithoutActionsUntilRelease)
+{
+	ThorContextStore store;
+	int owner, parent;
+	const std::string message = "Orc Tower\nOwned by red player\n7 Orcs";
+	const auto held = store.publishNext(thorInspectionContext(message, &owner, &parent));
+	EXPECT_EQ(held.contextId, ThorContextIds::DIALOG_INFORMATION);
+	EXPECT_EQ(held.nativeOwnerToken, &owner);
+	EXPECT_EQ(held.nativeParentToken, &parent);
+	EXPECT_EQ(held.enabledActionMask, 0);
+	EXPECT_EQ(held.browserPageCount, 1);
+	EXPECT_EQ(held.details.front(), message);
+	const auto released = store.publishNext({});
+	EXPECT_GT(released.revision, held.revision);
+	EXPECT_EQ(released.nativeOwnerToken, nullptr);
+	EXPECT_TRUE(released.details.front().empty());
+	EXPECT_FALSE(thorInspectionContext(message, &owner, nullptr).nativeOwnerToken);
+	EXPECT_FALSE(thorInspectionContext(std::string(8193, 'x'), &owner, &parent).nativeOwnerToken);
+}
+
 TEST(ThorContextStoreTest, EncounterQuestionAndDetailsSurviveTextPaging)
 {
 	std::string message = "Choose an artifact\n";

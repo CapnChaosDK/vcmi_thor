@@ -51,7 +51,17 @@ The [scope audit](docs/AYN_THOR_FORK_SCOPE_AUDIT.md) describes the superseded tr
 An upstream-base update is a distinct maintenance task, not an autonomous next
 feature. Preserve product history and user data, review the Thor-only overlay and
 save/network compatibility, and run the existing CI/device gates before promotion.
-For “implement the next feature”, select only an incomplete second-screen journey
+
+### Release cutoff after Slice 78
+
+Graphical Marketplace (Slice 78) is the final planned feature before release
+stabilization. Finish its existing validation and handoff first. Then default to
+release preparation. Fix demonstrated crashes, regressions and usability blockers,
+verify the affected journeys and prepare the release. When no blocker remains,
+report readiness and outstanding gates. Do not invent a Slice 79, redesign more
+services or start another feature without an explicit user decision to reopen scope.
+
+If feature development is explicitly reopened, select only an incomplete second-screen journey
 in the current code. Historical engine, save, AI or primary-input roadmap entries
 are not eligible. Keep the integration small enough for normal future upstream merges.
 
@@ -100,7 +110,8 @@ does not override an explicit product contract recorded for a slice.
 
 ## Interpreting “Implement the next feature”
 
-Unless the user identifies a slice, perform this decision procedure and normally
+The release cutoff above takes precedence. Only when feature development is open
+and the user has not identified a slice, perform this decision procedure and normally
 continue without asking them to choose among reasonable options:
 
 1. Inspect the backlog, current-state hand-off, roadmap, latest slice records, and
@@ -312,11 +323,30 @@ meaningful checks after relevant changes, not the entire suite after every edit:
    `android/vcmi-app/test/`, and nearby component tests.
 3. Use the incremental Thor-Dev ARM64 build and verification for development
    iterations that need an APK and for the integrated Android implementation
-   before candidate handoff. Run relevant native tests separately.
+   before PR publication. Run relevant native tests separately. For hardware-relevant
+   changes, follow the local device loop below before publishing.
 4. `git diff --check`.
 5. Diff stat, changed-file inventory, and complete diff review.
 
-Before candidate publication, complete the Phase D checkpoint, close known gaps,
+### Local device testing before publication
+
+When an AYN Thor is connected, test hardware-relevant slices locally before
+publishing the implementation branch, opening a PR or triggering candidate CI.
+
+1. Verify the device model and serial, matching sources, successful build, APK
+   checksum and local package ID. Update **TEST Thor** (`is.xyz.vcmi.thor.local`)
+   in place over ADB. Preserve both apps' data and leave **VCMI Thor**
+   (`is.xyz.vcmi.thor`) untouched. Never uninstall to bypass a signing mismatch.
+2. Use the slice checklist with the local app and disposable saves. Handle
+   deployment, targeted screenshots, logs and repeatable interactions directly
+   where practical. Guide the user through gameplay and physical controls one
+   check at a time. Record observed results, build identity and untested cases.
+3. Fix findings, rerun affected checks and redeploy incrementally until the
+   journey is ready for review. While guided testing is pending, report
+   `awaiting local testing` and hold publication. If no device is available,
+   document the gap and continue the existing CI workflow.
+
+Before PR or candidate publication, complete the Phase D checkpoint, close known gaps,
 perform the separate full-diff review, and run the appropriate consolidated regression
 checks. Reuse valid earlier results; rerun affected checks after fixes or when new
 evidence warrants it. Reserve official GitHub Actions ARM64 candidates for reviewed,
@@ -394,10 +424,15 @@ candidate/device cycle where possible, avoiding consecutive APK installations fo
 predictable fragments of the same feature. Cover happy and failure paths plus
 display toggle/reconnect, background/resume, context/modal
 restoration, stale/rapid input, and upper touch/controller regressions as applicable.
-Report `awaiting hardware validation` until the user confirms the checklist for the
-exact candidate SHA and checksum. Never infer, fabricate, or mark a device pass from
-CI, emulator, source review, or an older APK. Promote only the exact hardware-tested
-product/build tree as described in the playbook.
+Use the recorded device results for promotion when the user accepts them and the
+verified CI candidate matches the tested product and build inputs for the observed
+behavior. Do not repeat matching accepted gameplay checks on the CI APK.
+Verify its checksum, install, launch and save preservation. Carry completed
+TEST Thor checks across the standard signing and package differences. Check
+behavior affected by intervening product changes or by the official package itself. Record the tested
+build identity, exact CI candidate, installation and untested cases. Report
+`awaiting hardware validation` while required device coverage is pending. Only
+record an official APK device pass for behavior observed on that exact APK.
 
 ## Documentation policy
 
@@ -491,8 +526,9 @@ status is reported or the exact candidate action is supplied. When the implement
 has been published and authenticated remote access is available, "CI status reported"
 includes advancing `ci/thor-candidate-validation` to the exact implementation SHA and
 reporting the triggered Thor workflow run; do not stop merely because a Codex branch
-or PR exists. Hardware-relevant work must include its checklist and honest
-`awaiting hardware validation` state until the exact candidate passes on-device.
+or PR exists. Hardware-relevant work must include its checklist and observed
+coverage under the hardware gate. Report `awaiting hardware validation` while
+required coverage is pending.
 
 Keep the final response concise and operational: selected/implemented feature,
 important architectural decisions, validation commands/results, CI run/link or next
@@ -500,8 +536,11 @@ action, hardware checklist/status, and unresolved issues.
 
 ## Short-prompt semantics
 
-- **“Implement the next feature.”** Discover the next logical backlog slice, announce
-  it briefly, design, implement, test, independently review, remediate, document,
+- **“Implement the next feature.”** Apply the release cutoff first. During
+  stabilization, address a demonstrated release blocker or report readiness.
+  For an explicitly authorized feature, announce
+  it briefly, design, implement, test, run the connected Thor local device loop
+  when applicable, independently review, remediate, document,
   publish the normal implementation branch/PR when supported, then hand the exact
   reviewed implementation SHA to `ci/thor-candidate-validation` and report the
   triggered Thor CI run when authenticated remote access permits it. Do not wait for

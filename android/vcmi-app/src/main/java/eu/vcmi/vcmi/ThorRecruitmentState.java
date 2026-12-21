@@ -255,6 +255,26 @@ final class ThorRecruitmentState
         return width < 800 || height < 900 ? 4 : PAGE_SIZE;
     }
 
+    // Keep card positions stable while quantities or selection change.
+    static float cardAreaHeight(int size, int count, boolean review)
+    {
+        if (!review) return .372f;
+        int columns = size == 4 ? 1 : 2;
+        int bands = (Math.min(size, count) + columns - 1) / columns;
+        return Math.max(.17f, bands * .085f);
+    }
+
+    static float[] cardBounds(int size, int count, int position, boolean review)
+    {
+        if (position < 0 || position >= count || position >= size)
+            return new float[4];
+        int columns = size == 4 || count == 1 ? 1 : 2;
+        int bands = (Math.min(size, count) + columns - 1) / columns;
+        float step = cardAreaHeight(size, count, review) / bands;
+        return new float[]{.045f + .46f * (position % columns), .155f + step * (position / columns),
+                columns == 1 ? .91f : .45f, step - .009f};
+    }
+
     int pages(int size, boolean review)
     {
         int cards = Math.max(1, (rows.length + size - 1) / size);

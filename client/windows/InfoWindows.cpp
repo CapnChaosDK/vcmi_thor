@@ -232,6 +232,7 @@ void publishThorEncounterContext(ThorContextRecord context)
 	bridge.publishThorContext(context.revision, context.contextId, context.title, context.status, context.details);
 	bridge.publishThorActionState(context.revision, context.enabledActionMask, context.activeActionMask);
 	if(context.contextId == ThorContextIds::ENCOUNTER_CHOICE || context.contextId == ThorContextIds::KINGDOM_OVERVIEW
+		|| context.contextId == ThorContextIds::DIALOG_INFORMATION
 		|| context.contextId == ThorContextIds::THIEVES_GUILD || context.contextId == ThorContextIds::BATTLE_RESULT)
 		bridge.publishThorBrowser(context.revision, context.browserPage, context.browserPageCount, context.browserEntries);
 	if(context.contextId == ThorContextIds::BATTLE_RESULT)
@@ -283,7 +284,7 @@ void CSelWindow::publishThorEncounter()
 		if(component.data.type == ComponentType::RESOURCE || component.data.type == ComponentType::RESOURCE_PER_DAY)
 			label += " " + GAME->translator().translate("core.restypes", component.data.subType.getNum());
 		if(component.data.type == ComponentType::EXPERIENCE)
-			label = GAME->translator().translate("core.genrltxt", 241) + " " + label;
+			label += " " + GAME->translator().translate("vcmi.stackExperience.table.experience");
 		std::replace(label.begin(), label.end(), '\n', ' ');
 		return label;
 	};
@@ -305,9 +306,19 @@ void CSelWindow::publishThorEncounter()
 			publishThorEncounterContext();
 			return;
 		}
-		const auto description = thorChoices[selected]->getDescription();
-		if(!description.empty())
-			question += "\n\n" + context.status + "\n" + description;
+		// Resource and experience descriptions are generic help, not encounter text.
+		const auto type = thorChoices[selected]->data.type;
+		if(type == ComponentType::RESOURCE || type == ComponentType::EXPERIENCE)
+		{
+			if(question.empty())
+				question = context.status;
+		}
+		else
+		{
+			const auto description = thorChoices[selected]->getDescription();
+			if(!description.empty())
+				question += "\n\n" + context.status + "\n" + description;
+		}
 		if(!buttons.empty() && !buttons[0]->isBlocked() && !buttons[0]->isDisabled())
 			context.enabledActionMask |= thorActionMask(ThorAction::WINDOW_CONFIRM);
 	}
@@ -653,6 +664,40 @@ CRClickPopupInt::~CRClickPopupInt()
 {
 	ENGINE->cursor().show();
 }
+
+#if defined(VCMI_ANDROID) && defined(TARGET_AYN_THOR)
+void CRClickPopupInt::activate()
+{
+	CRClickPopup::activate();
+	const auto * info = dynamic_cast<const CInfoWindow *>(inner.get());
+	if(!info || !info->text || !info->text->label || ENGINE->windows().topWindow<CRClickPopupInt>().get() != this)
+		return;
+
+	// Use only the upper inspection's visible content. No callbacks or lower actions.
+	auto message = info->text->label->getText();
+	if(info->components)
+	{
+		for(auto * child : info->components->children)
+		{
+			const auto * component = dynamic_cast<const CComponent *>(child);
+			if(!component)
+				continue;
+			const auto subtitle = component->getSubtitle();
+			if(subtitle.empty() || message.size() + subtitle.size() + 1 > 8192)
+				return;
+			message += "\n" + subtitle;
+		}
+	}
+	publishThorEncounterContext(thorInspectionContext(message, this, ENGINE->windows().thorParentOfTopWindow(this)));
+}
+
+void CRClickPopupInt::deactivate()
+{
+	if(thorContextStore().snapshot().nativeOwnerToken == this)
+		publishThorEncounterContext();
+	CRClickPopup::deactivate();
+}
+#endif
 
 void CRClickPopupInt::mouseDraggedPopup(const Point & cursorPosition, const Point & lastUpdateDistance)
 {

@@ -112,12 +112,18 @@ namespace
 				armies.leftSlots[i].slot = armies.rightSlots[i].slot = static_cast<int>(i);
 			}
 		}
-		if(id == ThorContextIds::TOWN_RECRUITMENT_QUICK || id == ThorContextIds::TOWN_RECRUITMENT_DWELLING)
+		if(id == ThorContextIds::TOWN_RECRUITMENT_QUICK || id == ThorContextIds::TOWN_RECRUITMENT_DWELLING
+			|| id == ThorContextIds::ADVENTURE_RECRUITMENT)
 		{
 			context.recruitment.emplace();
 			context.recruitment->townId = 12;
 			context.recruitment->destinationArmyId = 12;
-			if(id == ThorContextIds::TOWN_RECRUITMENT_DWELLING)
+			if(id == ThorContextIds::ADVENTURE_RECRUITMENT)
+			{
+				context.recruitment->mode = ThorRecruitmentMode::ADVENTURE_DWELLING;
+				context.recruitment->destinationArmyId = 34;
+			}
+			else if(id == ThorContextIds::TOWN_RECRUITMENT_DWELLING)
 			{
 				context.recruitment->mode = ThorRecruitmentMode::TOWN_DWELLING;
 				context.recruitment->dwellingLevel = 0;
@@ -146,6 +152,7 @@ TEST_F(ThorContextWindowPublisherTest, PreservesEachFamilySequenceAndNormalizedP
 		{ThorContextIds::TOWN_WINDOW, {"context", "actions", "browser"}},
 		{ThorContextIds::HERO_MEETING, {"context", "armies", "artifacts", "actions", "visuals"}},
 		{ThorContextIds::TOWN_RECRUITMENT_QUICK, {"context", "actions", "recruitment", "visuals"}},
+		{ThorContextIds::ADVENTURE_RECRUITMENT, {"context", "actions", "recruitment", "visuals"}},
 		{ThorContextIds::TOWN_RECRUITMENT_DWELLING, {"context", "actions", "recruitment", "visuals"}}};
 	for(const auto & [id, expected] : cases)
 	{
