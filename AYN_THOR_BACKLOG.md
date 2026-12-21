@@ -59,7 +59,7 @@ Status values: `planned`, `proposed`, `approved`, `in progress`, `awaiting CI`, 
 
 ## Current state
 
-- **Thor 1.0.1 — awaiting CI.** [PR #80](https://github.com/CapnChaosDK/vcmi_thor/pull/80) follows [Thor 1.0](https://github.com/CapnChaosDK/vcmi_thor/releases/tag/thor-v1.0). [Official candidate run](https://github.com/CapnChaosDK/vcmi_thor/actions/runs/50775806250) targets `e80065a10f9378c4b14897fb9f869faa431a3b3f`. See [local checks](#recruitment-readability-and-reusable-local-checks) for the tested APK and remaining coverage. Official package verification, in-place update, startup and save checks are pending.
+- **Thor 1.0.1 — official candidate verified.** [PR #80](https://github.com/CapnChaosDK/vcmi_thor/pull/80) follows [Thor 1.0](https://github.com/CapnChaosDK/vcmi_thor/releases/tag/thor-v1.0). See the [official validation receipt](#thor-101-official-validation) and [local checks](#recruitment-readability-and-reusable-local-checks).
 
 - **Release stabilization.** The user accepted [Slice 78](#slice-78-acceptance-and-promotion), the final feature. Feature development is closed. Limit work to demonstrated release blockers, affected regression checks and release preparation. No Slice 79.
 
@@ -3759,3 +3759,10 @@ The official launcher remains **VCMI Thor** (`is.xyz.vcmi.thor`). Local release 
 - Thor-Dev passed 229 Android tests and the upstream boundary check passed. AYN Thor `42d0284` installed the verified ARM64 TEST Thor APK with SHA-256 `612639c596ef447f51b1661bc7acb5bf1be6c4e383046e111d39226796b1f2c2`. The [validation plan](CI/thor-validation-plan.json) remains the candidate checklist.
 - Reclamation Day 3, local save `Thor03ChestAndOrcs` (private, outside Git). Choose Thant and tap the foot of the Orc Tower northwest of him twice. Three Orcs showed 450 gold, then an upper increment gave four for 600. Cancelling preserved 22,400. After reload, buying seven added seven Orcs to Thant and left 21,350. Agoura Review showed five Goblins and nine Wolf Riders for 1,100. Krellion's chest offered 1,500 Gold or 1,000 Experience and the latter triggered level 4. Reload restored 22,400 and the unopened encounters.
 - Four local saves were backed up with verified hashes. Physical Y, reconnect, insufficient funds, rapid duplicate purchase and dense modded recruitment remain unverified on this build. The official candidate is tracked under [Current state](#current-state).
+
+### Thor 1.0.1 official validation
+
+- [Thor CI run 50775806250](https://github.com/CapnChaosDK/vcmi_thor/actions/runs/50775806250) passed preflight, upstream regressions, native and Android contracts, ARM64 build and package verification for `e80065a10f9378c4b14897fb9f869faa431a3b3f`. Only Markdown changed after the candidate.
+- Archive SHA-256 `3cb8c0352aff379d781fedb790b30da7c760900aa44b8b2788f219d97f17e9ce`. The receipt and packaged plan match the candidate and APK. The signed `VCMI-Thor-1.0.1-arm64.apk` has SHA-256 `6b4526880514f75abb6de28dce2ac5d102d186a5b3c47e3eb6205f13954f2963`.
+- On AYN Thor `42d0284`, the certificate matched Thor 1.0. The official `is.xyz.vcmi.thor` package updated in place. The installed APK matched the signed artifact. The launcher cold-started and the main menu appeared on both screens. All 13 files across Saves and Saves-upstream matched their backed-up paths and hashes after game startup.
+- Gameplay evidence comes from the matching TEST Thor checks above. The official smoke test covered installation, startup, both displays and save preservation. It did not repeat gameplay or extend coverage to the untested cases above.
