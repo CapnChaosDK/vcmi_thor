@@ -27,8 +27,8 @@
     {
       "id": "recruit",
       "title": "Recruit at a map dwelling",
-      "steps": "Visit the tower. Change quantity on each screen. Cancel, reopen, review Max and buy once with rapid taps. Check an unaffordable purchase and Town recruitment with one, two and several creature cards.",
-      "expected": "Both screens agree on creatures, amount and total cost. Cards fill available space without covering the army or slider. Cancel spends nothing. Invalid buys stay blocked. Army and gold update once and Town recruitment still works."
+      "steps": "Visit the tower. Change quantity on each screen. Drag across the full slider and compare the Review ledger with the upper cost. Cancel, reopen, review Max and buy once with rapid taps. Check an unaffordable purchase and Town recruitment with one, two and several creature cards.",
+      "expected": "Both screens agree on creatures, amount and total cost. Portraits stay compact. The handle travels below the labels. Review gives the ledger more room without hiding cards or shifting Buy. Cancel spends nothing. Invalid buys stay blocked. Army and gold update once and Town recruitment still works."
     },
     {
       "id": "restore",

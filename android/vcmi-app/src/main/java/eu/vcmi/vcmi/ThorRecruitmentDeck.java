@@ -31,9 +31,9 @@ final class ThorRecruitmentDeck
         return new RectF(left, top, left + w * f.width(), top + h * f.height());
     }
 
-    static RectF card(RectF f, int size, int count, int position)
+    static RectF card(RectF f, int size, int count, int position, boolean review)
     {
-        float[] bounds = ThorRecruitmentState.cardBounds(size, count, position);
+        float[] bounds = ThorRecruitmentState.cardBounds(size, count, position, review);
         return box(f, bounds[0], bounds[1], bounds[2], bounds[3]);
     }
 
@@ -93,10 +93,11 @@ final class ThorRecruitmentDeck
         {
             int index = state.rowIndexOnPage(cardPage, i, size);
             if (index >= 0)
-                card(c, skin, card(f, size, count, i), state.rows[index], review);
+                card(c, skin, card(f, size, count, i, review), state.rows[index], review);
         }
+        float summaryTop = .155f + ThorRecruitmentState.cardAreaHeight(size, count, review) - .002f;
         if (state.rows.length == 0)
-            label(c, box(f, .06f, .3f, .88f, .04f), context.getString(R.string.thor_recruitment_empty), PARCHMENT_DARK);
+            label(c, box(f, .06f, .22f, .88f, .04f), context.getString(R.string.thor_recruitment_empty), PARCHMENT_DARK);
         int pages = state.pages(size, review);
         String summary = (review ? "" : context.getString(R.string.thor_plan_army) + "   ·   ")
                 + (pages > 1 ? context.getString(R.string.thor_recruitment_page, page + 1, pages) + "   ·   " : "")
@@ -104,10 +105,10 @@ final class ThorRecruitmentDeck
                 + (state.totalCost.isEmpty() ? "0" : state.totalCost);
         if (state.skipped() > 0)
             summary += "   ·   " + context.getString(R.string.thor_plan_skipped, state.skipped());
-        label(c, box(f, .045f, .525f, .91f, .033f), summary, PARCHMENT_DARK);
+        label(c, box(f, .045f, summaryTop, .91f, .033f), summary, PARCHMENT_DARK);
         if (review)
         {
-            ledger(c, skin, f, state, page);
+            ledger(c, skin, f, state, page, summaryTop + .035f);
             return;
         }
         if (state.labels.length >= 7)
@@ -121,12 +122,15 @@ final class ThorRecruitmentDeck
         }
         int amount = drag >= 0 ? drag : selected.selectedAmount;
         float progress = selected.maximum == 0 ? 0 : (float) amount / selected.maximum;
-        brush.setColor(0xff79602c);
-        c.drawRect(box(track, 0, 0, progress, 1), brush);
+        // Keep the full track touchable while reserving a separate rail below both labels.
+        RectF rail = box(track, 0, .75f, 1, .12f);
+        brush.setColor(STONE_LIGHT);
+        c.drawRect(rail, brush);
         brush.setColor(GOLD);
-        c.drawCircle(track.left + track.width() * progress, track.centerY(), track.height() * .14f, brush);
-        label(c, box(track, .03f, .04f, .94f, .48f), selected.name + "   " + amount + " / " + selected.maximum, TEXT);
-        label(c, box(track, .03f, .52f, .94f, .43f), context.getString(R.string.thor_plan_each,
+        c.drawRect(box(rail, 0, 0, progress, 1), brush);
+        c.drawCircle(rail.left + rail.width() * progress, rail.centerY(), track.height() * .15f, brush);
+        label(c, box(track, .02f, .02f, .54f, .61f), selected.name + "   " + amount + " / " + selected.maximum, TEXT);
+        label(c, box(track, .58f, .02f, .4f, .61f), context.getString(R.string.thor_plan_each,
                 selected.unitCost.isEmpty() ? "0" : selected.unitCost), GOLD);
     }
 
@@ -156,9 +160,9 @@ final class ThorRecruitmentDeck
         }
     }
 
-    private void ledger(Canvas c, ThorSkin skin, RectF f, ThorRecruitmentState state, int page)
+    private void ledger(Canvas c, ThorSkin skin, RectF f, ThorRecruitmentState state, int page, float top)
     {
-        RectF b = box(f, .045f, .56f, .91f, .245f);
+        RectF b = box(f, .045f, top, .91f, .805f - top);
         skin.panel(c, b, 0xd21d1109);
         if (state.labels.length <= 7)
         {

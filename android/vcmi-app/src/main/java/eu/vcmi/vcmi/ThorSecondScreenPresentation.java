@@ -395,7 +395,8 @@ final class ThorSecondScreenPresentation extends Presentation
         private int townManagementPressedTab = -1;
         private int townManagementPressedArmyKey = -1;
         private final ThorTownHallBrowser townHall = new ThorTownHallBrowser();
-        private final ThorRecruitmentDeck recruitmentDeck = new ThorRecruitmentDeck(getContext(), this::drawVisualAsset);
+        private final ThorRecruitmentDeck recruitmentDeck = new ThorRecruitmentDeck(getContext(),
+                (canvas, key, area) -> drawVisualAsset(canvas, key, area, 2f));
         private boolean reviewing;
         private boolean purchasePending;
         private int editPage;
@@ -1718,7 +1719,7 @@ final class ThorSecondScreenPresentation extends Presentation
                 {
                     int i = recruitment.rowIndexOnPage(recruitmentPage, position, size);
                     if (i >= 0 && ThorRecruitmentDeck.card(frame, size,
-                            recruitment.rows.length - recruitmentPage * size, position).contains(x, y)
+                            recruitment.rows.length - recruitmentPage * size, position, false).contains(x, y)
                             && recruitment.rows[i].canEdit(ThorRecruitmentState.SELECT_ROW))
                         return new RecruitmentHit(recruitment.rows[i].target, ThorRecruitmentState.SELECT_ROW);
                 }
@@ -4354,10 +4355,15 @@ final class ThorSecondScreenPresentation extends Presentation
 
         private boolean drawVisualAsset(final Canvas canvas, final long key, final RectF area)
         {
+            return drawVisualAsset(canvas, key, area, Float.MAX_VALUE);
+        }
+
+        private boolean drawVisualAsset(final Canvas canvas, final long key, final RectF area, final float maxScale)
+        {
             final Bitmap bitmap = visualAssets.get(key);
             if (bitmap == null || bitmap.isRecycled() || !ThorVisualAssetKey.isValid(key))
                 return false;
-            final float scale = Math.min(area.width() / bitmap.getWidth(), area.height() / bitmap.getHeight());
+            final float scale = Math.min(maxScale, Math.min(area.width() / bitmap.getWidth(), area.height() / bitmap.getHeight()));
             if (!(scale > 0f) || !Float.isFinite(scale))
                 return false;
             final float width = bitmap.getWidth() * scale;
