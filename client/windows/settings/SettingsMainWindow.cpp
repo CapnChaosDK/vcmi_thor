@@ -19,8 +19,6 @@
 #if defined(VCMI_ANDROID) && defined(TARGET_AYN_THOR)
 #include "../../../lib/CAndroidVMHelper.h"
 #include "../../widgets/Slider.h"
-#include "../../widgets/TextControls.h"
-#include <iterator>
 #endif
 
 #include "CMT.h"
@@ -118,7 +116,7 @@ void SettingsMainWindow::openTab(size_t index)
 	Settings lastUsedTab = settings.write["general"]["lastSettingsTab"];
 	lastUsedTab->Integer() = index;
 #if defined(VCMI_ANDROID) && defined(TARGET_AYN_THOR)
-	thorPage = 2;
+	thorPage = 1;
 	publishThorContext();
 #endif
 }
@@ -217,8 +215,7 @@ void SettingsMainWindow::onScreenResize()
 #if defined(VCMI_ANDROID) && defined(TARGET_AYN_THOR)
 namespace
 {
-	constexpr int thorSettingsPageSize = 5;
-	constexpr std::size_t thorSettingsMaximumControls = 10000;
+	constexpr std::size_t thorSettingsPageSize = 8;
 
 	bool settingsControlEnabled(const CIntObject & object)
 	{
@@ -228,139 +225,57 @@ namespace
 		return true;
 	}
 
-	void collectSettingsLabels(CIntObject & object, std::vector<CLabel *> & labels)
+	bool volumeSliderEnabled(CSlider & slider)
 	{
-		if(auto * label = dynamic_cast<CLabel *>(&object))
-			if(!label->getText().empty())
-				labels.push_back(label);
-		for(auto * child : object.children)
-			collectSettingsLabels(*child, labels);
+		return settingsControlEnabled(slider) && std::none_of(slider.children.begin(), slider.children.end(), [](auto * child)
+		{
+			auto * button = dynamic_cast<CButton *>(child);
+			return button && button->isBlocked();
+		});
 	}
 
-	const JsonNode * findSettingsConfig(const JsonNode & node, const std::string & name)
-	{
-		if(node.isStruct())
-		{
-			if(node["name"].String() == name)
-				return &node;
-			for(const auto & item : node.Struct())
-				if(const auto * found = findSettingsConfig(item.second, name))
-					return found;
-		}
-		else if(node.isVector())
-			for(const auto & item : node.Vector())
-				if(const auto * found = findSettingsConfig(item, name))
-					return found;
-		return nullptr;
-	}
 }
 
-void SettingsMainWindow::collectThorControls(InterfaceObjectConfigurable & source, const std::string & configPath)
+void SettingsMainWindow::collectThorControls(InterfaceObjectConfigurable & source, const std::vector<std::string> & names)
 {
-	if(!thorControlsValid || source.widgets.size() > thorSettingsMaximumControls)
+	// Explicit order keeps the session actions stable even when blocked.
+	for(const auto & name : names)
 	{
-		thorControlsValid = false;
-		return;
-	}
-	auto cached = thorConfigs.find(configPath);
-	if(cached == thorConfigs.end())
-		cached = thorConfigs.emplace(configPath, JsonNode(JsonPath::builtin(configPath))).first;
-	const JsonNode & config = cached->second;
-	std::vector<CLabel *> labels;
-	collectSettingsLabels(source, labels);
-	std::vector<std::pair<std::string, std::shared_ptr<CIntObject>>> controls;
-	for(const auto & entry : source.widgets)
-		if(entry.second && (dynamic_cast<CButton *>(entry.second.get())
-			|| dynamic_cast<CToggleGroup *>(entry.second.get())
-			|| dynamic_cast<CSlider *>(entry.second.get())))
-			controls.push_back(entry);
-	std::stable_sort(controls.begin(), controls.end(), [](const auto & lhs, const auto & rhs)
-	{
-		return std::tie(lhs.second->pos.y, lhs.second->pos.x, lhs.first)
-			< std::tie(rhs.second->pos.y, rhs.second->pos.x, rhs.first);
-	});
-	for(const auto & [name, object] : controls)
-	{
-		if(thorControls.size() >= thorSettingsMaximumControls || name.size() > 256)
-		{
-			thorControlsValid = false;
-			return;
-		}
-		if(name == "closeSettingsButton")
-			continue; // The lower Settings deck already has a persistent Back action.
-		std::string label;
-		if(const auto * entry = findSettingsConfig(config, name))
-			label = source.readHintText((*entry)["help"]).first;
-		// Several upstream settings intentionally have no tooltip. Reuse their
-		// visible label, in the same column and closest row, rather than an ID.
-		if(label.empty())
-		{
-			int best = std::numeric_limits<int>::max();
-			for(auto * candidate : labels)
-			{
-				const int dx = candidate->pos.x - object->pos.x;
-				const int dy = candidate->pos.y - object->pos.y;
-				if(std::abs(dx) > 220 || std::abs(dy) > 45)
-					continue;
-				const int distance = std::abs(dy) * 10 + std::abs(dx);
-				if(distance < best)
-				{
-					best = distance;
-					label = candidate->getText();
-				}
-			}
-		}
-		if(name == "scalingButton" || name == "longTouchButton")
-		{
-			if(const auto live = source.widget<CLabel>(name == "scalingButton" ? "scalingLabel" : "longTouchLabel"))
-				label = live->getText();
-		}
-		else if(name == "spellbookAnimationCheckbox")
-			label = "spellbook-animation";
-		else if(name == "musicSlider")
-			label = LIBRARY->generaltexth->translate("core.genrltxt.394");
-		else if(name == "soundVolumeSlider")
-			label = LIBRARY->generaltexth->translate("core.genrltxt.395");
+		auto found = source.widgets.find(name);
+		if(found == source.widgets.end() || !found->second)
+			continue;
+		const auto & object = found->second;
 		if(auto group = std::dynamic_pointer_cast<CToggleGroup>(object))
 		{
+			const bool category = name == "settingsTabs";
+			const int current = group->getSelected();
+			if(group->buttons.empty() || group->buttons.size() > thorSettingsPageSize)
+			{
+				thorControlsValid = false;
+				return;
+			}
+			// A preset advances to the next existing native choice, wrapping at the end.
+			auto next = group->buttons.upper_bound(current);
+			if(next == group->buttons.end())
+				next = group->buttons.begin();
 			for(const auto & [value, base] : group->buttons)
 			{
-				if(thorControls.size() >= thorSettingsMaximumControls)
-				{
-					thorControlsValid = false;
-					return;
-				}
-				auto button = std::dynamic_pointer_cast<CToggleButton>(base);
-				if(!button)
+				if(!category && value != next->first)
 					continue;
-				std::vector<CLabel *> choiceLabels;
-				collectSettingsLabels(*button, choiceLabels);
-				std::string choice = choiceLabels.empty() ? std::string() : choiceLabels.front()->getText();
-				if(choice.empty())
-					if(const auto * groupConfig = findSettingsConfig(config, name))
-					{
-						int optionIndex = -1;
-						for(const auto & option : (*groupConfig)["items"].Vector())
-						{
-							optionIndex = option["index"].isNull() ? optionIndex + 1 : option["index"].Integer();
-							if(optionIndex == value)
-								choice = source.readHintText(option["help"]).first;
-						}
-					}
-				if(choice.empty())
-					choice = std::to_string(value);
-				const std::string rowLabel = name == "settingsTabs" ? choice : label + ": " + choice;
-				thorControls.push_back({configPath + ":" + name + ":" + std::to_string(value),
-					rowLabel,
-					!rowLabel.empty() && settingsControlEnabled(*object) && settingsControlEnabled(*button) && !button->isBlocked(),
-					group->getSelected() == value,
-					[this, group, button, value, category = name == "settingsTabs"]()
+				auto button = std::dynamic_pointer_cast<CToggleButton>(base);
+				if(!button || (category && (value < 0 || value > 2)))
+					continue;
+				const auto label = name + ":" + std::to_string(category ? value : current);
+				thorControls.push_back({name + ":" + std::to_string(value), label,
+					settingsControlEnabled(*group) && settingsControlEnabled(*button) && !button->isBlocked(),
+					category && current == value,
+					[this, group, button, value, category]()
 					{
 						if(!settingsControlEnabled(*group) || !settingsControlEnabled(*button) || button->isBlocked())
 							return false;
-						if(category && group->getSelected() == value)
-							thorPage = 2;
-						else
+						if(category)
+							thorPage = 1;
+						if(group->getSelected() != value)
 							group->setSelected(value);
 						return true;
 					}});
@@ -368,26 +283,18 @@ void SettingsMainWindow::collectThorControls(InterfaceObjectConfigurable & sourc
 		}
 		else if(auto slider = std::dynamic_pointer_cast<CSlider>(object))
 		{
-			for(const int delta : {-1, 1})
+			const int position = slider->CSlider::getValue();
+			const int limit = slider->getAmount() - slider->getCapacity();
+			for(const int delta : {-10, 10})
 			{
-				// scrollBy changes one native slider position, including nonlinear
-				// sliders; getValue remains the native displayed/settings value.
-				const int position = slider->CSlider::getValue();
-				const bool within = delta < 0 ? position > 0
-					: position < slider->getAmount() - slider->getCapacity();
-				const bool blocked = std::any_of(slider->children.begin(), slider->children.end(), [](const auto * child)
-				{
-					auto * button = dynamic_cast<CButton *>(const_cast<CIntObject *>(child));
-					return button && button->isBlocked();
-				});
-				const bool enabled = settingsControlEnabled(*slider) && !blocked && within;
-				thorControls.push_back({configPath + ":" + name + ":" + std::to_string(delta),
-					label + ": " + std::to_string(slider->getValue()) + (delta < 0 ? "  −" : "  +"),
-					enabled, false, [slider, delta]()
+				const int target = std::clamp(position + delta, 0, std::max(0, limit));
+				thorControls.push_back({name + ":" + std::to_string(target) + ":" + std::to_string(delta),
+					name + ":" + std::to_string(slider->getValue()) + (delta < 0 ? "-" : "+"),
+					volumeSliderEnabled(*slider) && target != position, false, [slider, target]()
 					{
-						if(!settingsControlEnabled(*slider))
+						if(!volumeSliderEnabled(*slider))
 							return false;
-						slider->scrollBy(delta);
+						slider->scrollTo(target);
 						return true;
 					}});
 			}
@@ -395,8 +302,8 @@ void SettingsMainWindow::collectThorControls(InterfaceObjectConfigurable & sourc
 		else if(auto button = std::dynamic_pointer_cast<CButton>(object))
 		{
 			auto toggle = std::dynamic_pointer_cast<CToggleButton>(button);
-			thorControls.push_back({configPath + ":" + name, label,
-				!label.empty() && settingsControlEnabled(*button) && !button->isBlocked(), toggle && toggle->isSelected(),
+			thorControls.push_back({name, name,
+				settingsControlEnabled(*button) && !button->isBlocked(), toggle && toggle->isSelected(),
 				[button, toggle]()
 				{
 					if(!settingsControlEnabled(*button) || button->isBlocked())
@@ -431,31 +338,59 @@ void SettingsMainWindow::deactivate()
 
 void SettingsMainWindow::publishThorContext()
 {
-	if(!isActive() || !ENGINE->windows().isTopWindow(this))
+	if(thorUpdatingVolumes || !isActive() || !ENGINE->windows().isTopWindow(this))
 		return;
 	thorControls.clear();
 	thorControlsValid = true;
-	collectThorControls(*this, "config/widgets/settings/settingsMainContainer.json");
-	// Container controls are three category selectors followed by session actions.
-	const auto categoryEnd = std::find_if(thorControls.begin(), thorControls.end(), [](const auto & control)
-	{
-		return control.key.find(":settingsTabs:") == std::string::npos;
-	});
-	const auto categoryCount = static_cast<std::size_t>(categoryEnd - thorControls.begin());
-	std::vector<ThorControl> sessionControls(std::make_move_iterator(categoryEnd), std::make_move_iterator(thorControls.end()));
-	thorControls.erase(categoryEnd, thorControls.end());
-	static const std::array<std::string, 4> tabConfigs = {
-		"config/widgets/settings/generalOptionsTab.json", "config/widgets/settings/adventureOptionsTab.json",
-		"config/widgets/settings/battleOptionsTab.json", "config/widgets/settings/otherOptionsTab.json"};
+	collectThorControls(*this, {"saveButton", "loadButton", "settingsTabs", "restartButton", "mainMenuButton", "quitButton"});
+	const auto menuSize = thorControls.size();
+	static const std::array<std::vector<std::string>, 3> preferences = {{
+		{"musicSlider", "soundVolumeSlider"},
+		{"heroMovementSpeedPicker", "enemyMovementSpeedPicker", "quickCombatCheckbox",
+			"heroReminderCheckbox", "showGridCheckbox", "showMovePathCheckbox"},
+		{"animationSpeedPicker", "queueSizePicker", "viewGridCheckbox",
+			"movementShadowCheckbox", "showHealthBarCheckbox", "showQuickSpellCheckbox"}
+	}};
+	const auto active = tabContentArea->getActive();
 	auto tab = std::dynamic_pointer_cast<InterfaceObjectConfigurable>(tabContentArea->getItem());
-	if(tab && tabContentArea->getActive() < tabConfigs.size())
-		collectThorControls(*tab, tabConfigs[tabContentArea->getActive()]);
-	const auto preferencesEnd = thorControls.size();
-	thorControls.insert(thorControls.end(), std::make_move_iterator(sessionControls.begin()),
-		std::make_move_iterator(sessionControls.end()));
+	if(tab && active < preferences.size())
+		collectThorControls(*tab, preferences[active]);
 	ThorContextRecord context;
-	if(!thorControlsValid || thorControls.size() > thorSettingsMaximumControls
-		|| categoryCount > thorSettingsPageSize || sessionControls.size() > thorSettingsPageSize)
+	if(tab && active == 0 && thorControls.size() == menuSize + 4)
+	{
+		auto music = tab->widget<CSlider>("musicSlider");
+		auto effects = tab->widget<CSlider>("soundVolumeSlider");
+		if(music && effects)
+		{
+			const std::pair<int, int> levels{music->getValue(), effects->getValue()};
+			const bool audible = levels.first > 0 || levels.second > 0;
+			if(audible)
+				thorRestoreVolumes = {0, 0};
+			const bool restore = !audible && (thorRestoreVolumes.first > 0 || thorRestoreVolumes.second > 0);
+			const std::string action = restore ? "restoreVolumes" : "muteVolumes";
+			thorControls.push_back({action, action,
+				(audible || restore) && volumeSliderEnabled(*music) && volumeSliderEnabled(*effects), false,
+				[this, music, effects, levels, restore]()
+				{
+					if(!volumeSliderEnabled(*music) || !volumeSliderEnabled(*effects)
+						|| music->getValue() != levels.first || effects->getValue() != levels.second)
+						return false;
+					const auto target = restore ? thorRestoreVolumes : std::pair<int, int>{0, 0};
+					// Slider callbacks can redraw synchronously. Publish only the finished pair.
+					thorUpdatingVolumes = true;
+					music->scrollTo(target.first);
+					effects->scrollTo(target.second);
+					thorRestoreVolumes = levels;
+					thorUpdatingVolumes = false;
+					return true;
+				}});
+		}
+	}
+	// Do not reflow an incomplete panel into a different set of hit regions.
+	const auto expected = active == 0 ? 5u : 6u;
+	if(thorControls.size() != menuSize + expected)
+		thorControls.resize(menuSize);
+	if(!thorControlsValid || menuSize != thorSettingsPageSize)
 	{
 		thorControls.clear();
 		thorActionQueue().clear();
@@ -465,31 +400,20 @@ void SettingsMainWindow::publishThorContext()
 		return;
 	}
 	context.contextId = ThorContextIds::SETTINGS;
-	static const std::array<std::string, 4> tabTitles = {"generalTab", "adventureTab", "battleTab", "generalTab"};
-	context.title = LIBRARY->generaltexth->translate("vcmi.settingsMainWindow."
-		+ tabTitles.at(std::min(tabContentArea->getActive(), tabTitles.size() - 1)) + ".hover");
+	context.title = "settingsTabs:" + std::to_string(active);
 	context.nativeOwnerToken = this;
 	context.actionEpoch = thorEpoch;
-	const auto preferencePages = (preferencesEnd - categoryCount + thorSettingsPageSize - 1) / thorSettingsPageSize;
-	context.browserPageCount = 1 + static_cast<int>(preferencePages) + (sessionControls.empty() ? 0 : 1);
+	context.browserPageCount = thorControls.size() > menuSize ? 2 : 1;
 	thorPage = std::clamp(thorPage, 0, context.browserPageCount - 1);
 	context.browserPage = thorPage;
-	const auto page = static_cast<std::size_t>(thorPage);
-	// Session actions come first. Keep native target indices stable across pages.
-	const bool session = page == 0 && !sessionControls.empty();
-	const auto categories = sessionControls.empty() ? 0u : 1u;
-	const auto begin = session ? preferencesEnd : page == categories ? 0
-		: categoryCount + (page - categories - 1) * thorSettingsPageSize;
-	const auto end = session ? thorControls.size() : page == categories ? categoryCount
-		: std::min(preferencesEnd, begin + thorSettingsPageSize);
-	context.status = session ? "session" : page == categories ? "categories" : "preferences";
+	const auto begin = thorPage == 0 ? 0u : menuSize;
+	const auto end = thorPage == 0 ? menuSize : thorControls.size();
+	context.status = thorPage == 0 ? "session" : "preferences";
 	const auto back = widget<CButton>("closeSettingsButton");
 	if(back && settingsControlEnabled(*back) && !back->isBlocked())
 		context.enabledActionMask = thorActionMask(ThorAction::WINDOW_CLOSE);
 	if(thorPage > 0)
 		context.enabledActionMask |= thorActionMask(ThorAction::LOAD_BROWSER_PREVIOUS_PAGE);
-	if(thorPage + 1 < context.browserPageCount)
-		context.enabledActionMask |= thorActionMask(ThorAction::LOAD_BROWSER_NEXT_PAGE);
 	std::vector<std::string> fullState;
 	for(std::size_t i = 0; i < thorControls.size(); ++i)
 	{
@@ -540,10 +464,10 @@ bool SettingsMainWindow::executeThorAction(const ThorActionRequest & request)
 	if(request.action == ThorAction::WINDOW_CLOSE)
 		invoke = [back = widget<CButton>("closeSettingsButton")]()
 		{ return back && settingsControlEnabled(*back) && back->invokeThorCallback(); };
-	else if(request.action == ThorAction::LOAD_BROWSER_PREVIOUS_PAGE || request.action == ThorAction::LOAD_BROWSER_NEXT_PAGE)
-		invoke = [this, action = request.action]()
+	else if(request.action == ThorAction::LOAD_BROWSER_PREVIOUS_PAGE)
+		invoke = [this]()
 		{
-			thorPage += action == ThorAction::LOAD_BROWSER_NEXT_PAGE ? 1 : -1;
+			thorPage = 0;
 			return true;
 		};
 	else if(request.action == ThorAction::LOAD_BROWSER_SELECT)

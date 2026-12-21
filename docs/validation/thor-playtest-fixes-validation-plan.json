@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "feature_id": "thor-playtest-fixes",
+  "title": "Adventure choices, inspection and recruitment",
+  "summary": "Read the reward or skill, inspect a dwelling and recruit troops from the map.",
+  "preparation": "Verify the APK checksum. Use disposable saves before a treasure chest, a level gain and a stocked owned Orc Tower. Enable UI enhancements and note army slots and gold.",
+  "limitations": "Inspection covers single-page text popups with readable component captions. Special hero and town popups remain upper-only. Stick speed is an upstream user preference and is separate from the APK.",
+  "checks": [
+    {
+      "id": "chest",
+      "title": "Compare rewards",
+      "steps": "Switch between Gold and Experience. Check the text and footer for both choices. Repeat on a genuinely long encounter. Try dragging off Confirm, then confirm Experience twice rapidly.",
+      "expected": "Cards and Confirm show the amount and reward. The chest keeps its original question without generic Resources or Experience help. A single page with no Cancel has one wide Confirm button. Long questions still page. Dragging off does nothing. Only one reward is granted."
+    },
+    {
+      "id": "level",
+      "title": "Choose a skill",
+      "steps": "Compare Advanced Necromancy and the alternative. Switch with upper touch and lower cards. Confirm below.",
+      "expected": "Skill descriptions remain available. Rank and skill are legible, with a check on the selected card. The header, haptics and description stay separate. The hero gains the chosen skill once."
+    },
+    {
+      "id": "inspect",
+      "title": "Hold Y over the Orc Tower",
+      "steps": "Inspect a stocked tower, release Y and repeat. Tap below while holding. Also long-press a Magic Well and tap the upper screen to dismiss it.",
+      "expected": "Text and visible troop count agree with the popup. No lower game command fires. The dark panel and dismissal hint are readable. Releasing Y or tapping above after touch inspection restores Adventure."
+    },
+    {
+      "id": "recruit",
+      "title": "Recruit at a map dwelling",
+      "steps": "Visit the tower. Change quantity on each screen. Drag across the full slider and compare the Review ledger with the upper cost. Cancel, reopen, review Max and buy once with rapid taps. Check an unaffordable purchase and Town recruitment with one, two and several creature cards.",
+      "expected": "Both screens agree on creatures, amount and total cost. Portraits stay compact. The handle travels below the labels. Review gives the ledger more room without hiding cards or shifting Buy. Cancel spends nothing. Invalid buys stay blocked. Army and gold update once and Town recruitment still works."
+    },
+    {
+      "id": "restore",
+      "title": "Interrupt and restore",
+      "steps": "During selection or recruitment try a second finger, background and resume, then toggle and reconnect the lower display. Check upper controller and touch.",
+      "expected": "No stale purchase or selection occurs. The current window and valid controls return. Upper input remains usable."
+    }
+  ]
+}

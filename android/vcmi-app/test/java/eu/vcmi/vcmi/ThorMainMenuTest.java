@@ -72,11 +72,11 @@ public class ThorMainMenuTest
                 assertEquals(control, ThorMainMenuState.controlAt(context,
                         (bounds[0] + bounds[2]) / 2f, (bounds[1] + bounds[3]) / 2f,
                         1000f, 800f, 272f));
-                if (control > 1)
+                for (int earlier = 1; earlier < control; ++earlier)
                 {
                     final float[] previous = ThorMainMenuState.boundsForControl(context,
-                            control - 1, 1000f, 800f, 272f);
-                    assertTrue(previous[3] < bounds[1]);
+                            earlier, 1000f, 800f, 272f);
+                    assertTrue(previous[3] < bounds[1] || previous[2] < bounds[0]);
                 }
             }
             assertEquals(ThorMainMenuState.CONTROL_NONE,

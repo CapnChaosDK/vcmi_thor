@@ -1,40 +1,52 @@
 {
   "schema_version": 1,
-  "feature_id": "thor-playtest-fixes",
-  "title": "Adventure choices, inspection and recruitment",
-  "summary": "Read the reward or skill, inspect a dwelling and recruit troops from the map.",
-  "preparation": "Verify the APK checksum. Use disposable saves before a treasure chest, a level gain and a stocked owned Orc Tower. Enable UI enhancements and note army slots and gold.",
-  "limitations": "Inspection covers single-page text popups with readable component captions. Special hero and town popups remain upper-only. Stick speed is an upstream user preference and is separate from the APK.",
+  "feature_id": "thor-companion-menus",
+  "title": "Companion menus and quick settings",
+  "summary": "Launch, choose a game, manage a session and adjust live Adventure, Battle and Audio preferences.",
+  "preparation": "Verify the checksum. Use disposable saves, a manual battle and installed game data. Record current settings before changes.",
+  "limitations": "Continue is unavailable on the native main menu. Network and campaign checks require suitable sessions and installed content. Record missing cases as untested.",
   "checks": [
     {
-      "id": "chest",
-      "title": "Compare rewards",
-      "steps": "Switch between Gold and Experience. Check the text and footer for both choices. Repeat on a genuinely long encounter. Try dragging off Confirm, then confirm Experience twice rapidly.",
-      "expected": "Cards and Confirm show the amount and reward. The chest keeps its original question without generic Resources or Experience help. A single page with no Cancel has one wide Confirm button. Long questions still page. Dragging off does nothing. Only one reward is granted."
+      "id": "home",
+      "title": "Launch and navigate",
+      "steps": "Cold start, open New and Load, try both modes, back out of Credits and High Scores, then cancel Quit.",
+      "expected": "The crest and two large primary actions appear. Each choice matches the upper menu. No old button responds during transitions."
     },
     {
-      "id": "level",
-      "title": "Choose a skill",
-      "steps": "Compare Advanced Necromancy and the alternative. Switch with upper touch and lower cards. Confirm below.",
-      "expected": "Skill descriptions remain available. Rank and skill are legible, with a check on the selected card. The header, haptics and description stay separate. The hero gains the chosen skill once."
+      "id": "legacy",
+      "title": "Campaign and multiplayer",
+      "steps": "Browse campaign choices and bonuses. Open multiplayer setup and cancel a join. Check unavailable entries and an unsupported window.",
+      "expected": "Selection has a visible cue. Empty campaign lists and upper-only input are explained. Back returns to the correct parent."
     },
     {
-      "id": "inspect",
-      "title": "Hold Y over the Orc Tower",
-      "steps": "Inspect a stocked tower, release Y and repeat. Tap below while holding. Also long-press a Magic Well and tap the upper screen to dismiss it.",
-      "expected": "Text and visible troop count agree with the popup. No lower game command fires. The dark panel and dismissal hint are readable. Releasing Y or tapping above after touch inspection restores Adventure."
+      "id": "session",
+      "title": "Game menu",
+      "steps": "Open Game menu on Adventure and in a manual battle. Check guest restrictions when possible. Cancel Restart, Main menu and Quit.",
+      "expected": "Save and Load stay in place. Save is blocked in battle. Guest restrictions and upper confirmations agree. Return to game closes Settings."
     },
     {
-      "id": "recruit",
-      "title": "Recruit at a map dwelling",
-      "steps": "Visit the tower. Change quantity on each screen. Drag across the full slider and compare the Review ledger with the upper cost. Cancel, reopen, review Max and buy once with rapid taps. Check an unaffordable purchase and Town recruitment with one, two and several creature cards.",
-      "expected": "Both screens agree on creatures, amount and total cost. Portraits stay compact. The handle travels below the labels. Review gives the ledger more room without hiding cards or shifting Buy. Cancel spends nothing. Invalid buys stay blocked. Army and gold update once and Town recruitment still works."
+      "id": "options",
+      "title": "Adventure and Battle",
+      "steps": "Open each category, cycle both movement speeds, animation and queue through wraparound. Change each toggle, compare above, then restore. Change tabs above.",
+      "expected": "Current values and enabled states agree. Game menu returns without closing Settings. No display, mouse or unrelated controls appear."
     },
     {
-      "id": "restore",
-      "title": "Interrupt and restore",
-      "steps": "During selection or recruitment try a second finger, background and resume, then toggle and reconnect the lower display. Check upper controller and touch.",
-      "expected": "No stale purchase or selection occurs. The current window and valid controls return. Upper input remains usable."
+      "id": "audio",
+      "title": "Audio",
+      "steps": "Note initial levels. Tap Mute both, verify silence and restore the exact levels before leaving Settings. Adjust both channels to each limit and compare the upper sliders. Restore the original values above.",
+      "expected": "Mute changes both game sliders. Each step button adjusts only its channel by ten or the remaining distance. Outward buttons disable at the limits."
+    },
+    {
+      "id": "files",
+      "title": "Save and load",
+      "steps": "Use a disposable game. Edit a long filename, save, cancel overwrite, browse pages, select the save and load it.",
+      "expected": "Both ends of long names remain identifiable. Selection, confirmation and destination agree. Back does not save or load."
+    },
+    {
+      "id": "lifecycle",
+      "title": "Interrupt and resume",
+      "steps": "Try rapid taps, a second pointer and a held press across an upper modal. Background and resume, toggle the companion and reconnect. Test upper touch and controller input.",
+      "expected": "No stale action or unintended confirmation. Both screens restore the correct context. Upper input works with and without the companion."
     }
   ]
 }

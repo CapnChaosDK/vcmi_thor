@@ -40,12 +40,13 @@ class SettingsMainWindow : public InterfaceObjectConfigurable
 	};
 	std::vector<ThorControl> thorControls;
 	bool thorControlsValid = true;
-	std::map<std::string, JsonNode> thorConfigs;
+	bool thorUpdatingVolumes = false;
 	int thorPage = 0;
+	std::pair<int, int> thorRestoreVolumes{0, 0};
 	std::uint64_t thorEpoch = 0;
 	std::vector<std::string> thorLastState;
 	std::uint64_t thorStateRevision = 0;
-	void collectThorControls(InterfaceObjectConfigurable & source, const std::string & configPath);
+	void collectThorControls(InterfaceObjectConfigurable & source, const std::vector<std::string> & names);
 public:
 	void activate() override;
 	void deactivate() override;
