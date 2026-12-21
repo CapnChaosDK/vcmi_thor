@@ -31,11 +31,10 @@ final class ThorRecruitmentDeck
         return new RectF(left, top, left + w * f.width(), top + h * f.height());
     }
 
-    static RectF card(RectF f, int position)
+    static RectF card(RectF f, int size, int count, int position, boolean review)
     {
-        if (ThorRecruitmentState.pageSize(f.width(), f.height()) == 4)
-            return box(f, .045f, .155f + .093f * position, .91f, .086f);
-        return box(f, .045f + .46f * (position % 2), .155f + .093f * (position / 2), .45f, .086f);
+        float[] bounds = ThorRecruitmentState.cardBounds(size, count, position, review);
+        return box(f, bounds[0], bounds[1], bounds[2], bounds[3]);
     }
 
     static RectF slider(RectF f)
@@ -59,10 +58,13 @@ final class ThorRecruitmentDeck
         RectF portrait = box(b, .015f, .06f, .215f, .88f);
         if (!art.draw(c, row.visualAssetKey, portrait))
             label(c, box(b, .015f, .26f, .215f, .48f), row.name.substring(0, row.name.offsetByCodePoints(0, 1)), GOLD);
+        // Cap typography on a single oversized card without shrinking the army or ledger.
+        RectF text = new RectF(b);
+        text.inset(0, Math.max(0, (b.height() - b.width() * .4f) / 2));
         String name = (row.selected ? "◆ " : "") + row.name;
         if (row.variantCount > 1)
             name += "  " + (row.variantIndex + 1) + "/" + row.variantCount;
-        label(c, box(b, .24f, .02f, .75f, .33f), name, row.selected ? GOLD : TEXT);
+        label(c, box(text, .24f, .02f, .75f, .33f), name, row.selected ? GOLD : TEXT);
         String status = context.getString(R.string.thor_plan_stock, row.selectedAmount, row.available);
         if (!row.armyAvailable)
             status = "× " + row.selectedAmount + " · " + context.getString(R.string.thor_recruitment_no_army_space);
@@ -70,7 +72,7 @@ final class ThorRecruitmentDeck
             status = context.getString(R.string.thor_plan_sold);
         else if (row.maximum == 0)
             status = context.getString(R.string.thor_plan_short);
-        label(c, box(b, .24f, .36f, .75f, .3f), status, blocked ? WARN : row.selectedAmount > 0 ? READY : TEXT);
+        label(c, box(text, .24f, .36f, .75f, .3f), status, blocked ? WARN : row.selectedAmount > 0 ? READY : TEXT);
         String cost = row.selectedAmount > 0 ? row.selectedCost : row.unitCost;
         String price = context.getString(row.selectedAmount > 0 ? R.string.thor_plan_stack : R.string.thor_plan_each,
                 cost.isEmpty() ? "0" : cost);
@@ -78,32 +80,35 @@ final class ThorRecruitmentDeck
             price = context.getString(row.destination == 7 ? R.string.thor_plan_machine : R.string.thor_plan_merge) + " · " + price;
         if (review && !row.armyAvailable && row.selectedAmount > 0)
             price = context.getString(R.string.thor_plan_skip);
-        label(c, box(b, .24f, .67f, .75f, .3f), price, GOLD);
+        label(c, box(text, .24f, .67f, .75f, .3f), price, GOLD);
     }
 
     void draw(Canvas c, ThorSkin skin, RectF f, ThorRecruitmentState state, int page,
               boolean review, ThorRecruitmentState.Row selected, int drag)
     {
         int size = ThorRecruitmentState.pageSize(f.width(), f.height());
+        int cardPage = Math.min(page, state.pages(size, false) - 1);
+        int count = state.rows.length - cardPage * size;
         for (int i = 0; i < size; ++i)
         {
-            int index = state.rowIndexOnPage(Math.min(page, state.pages(size, false) - 1), i, size);
+            int index = state.rowIndexOnPage(cardPage, i, size);
             if (index >= 0)
-                card(c, skin, card(f, i), state.rows[index], review);
+                card(c, skin, card(f, size, count, i, review), state.rows[index], review);
         }
+        float summaryTop = .155f + ThorRecruitmentState.cardAreaHeight(size, count, review) - .002f;
         if (state.rows.length == 0)
-            label(c, box(f, .06f, .3f, .88f, .04f), context.getString(R.string.thor_recruitment_empty), PARCHMENT_DARK);
+            label(c, box(f, .06f, .22f, .88f, .04f), context.getString(R.string.thor_recruitment_empty), PARCHMENT_DARK);
         int pages = state.pages(size, review);
         String summary = (review ? "" : context.getString(R.string.thor_plan_army) + "   ·   ")
-                + context.getString(R.string.thor_recruitment_page, page + 1, pages)
-                + "   ·   " + context.getString(R.string.thor_recruitment_total) + " "
+                + (pages > 1 ? context.getString(R.string.thor_recruitment_page, page + 1, pages) + "   ·   " : "")
+                + context.getString(R.string.thor_recruitment_total) + " "
                 + (state.totalCost.isEmpty() ? "0" : state.totalCost);
         if (state.skipped() > 0)
             summary += "   ·   " + context.getString(R.string.thor_plan_skipped, state.skipped());
-        label(c, box(f, .045f, .525f, .91f, .033f), summary, PARCHMENT_DARK);
+        label(c, box(f, .045f, summaryTop, .91f, .033f), summary, PARCHMENT_DARK);
         if (review)
         {
-            ledger(c, skin, f, state, page);
+            ledger(c, skin, f, state, page, summaryTop + .035f);
             return;
         }
         if (state.labels.length >= 7)
@@ -117,12 +122,15 @@ final class ThorRecruitmentDeck
         }
         int amount = drag >= 0 ? drag : selected.selectedAmount;
         float progress = selected.maximum == 0 ? 0 : (float) amount / selected.maximum;
-        brush.setColor(0xff79602c);
-        c.drawRect(box(track, 0, 0, progress, 1), brush);
+        // Keep the full track touchable while reserving a separate rail below both labels.
+        RectF rail = box(track, 0, .75f, 1, .12f);
+        brush.setColor(STONE_LIGHT);
+        c.drawRect(rail, brush);
         brush.setColor(GOLD);
-        c.drawCircle(track.left + track.width() * progress, track.centerY(), track.height() * .14f, brush);
-        label(c, box(track, .03f, .04f, .94f, .48f), selected.name + "   " + amount + " / " + selected.maximum, TEXT);
-        label(c, box(track, .03f, .52f, .94f, .43f), context.getString(R.string.thor_plan_each,
+        c.drawRect(box(rail, 0, 0, progress, 1), brush);
+        c.drawCircle(rail.left + rail.width() * progress, rail.centerY(), track.height() * .15f, brush);
+        label(c, box(track, .02f, .02f, .54f, .61f), selected.name + "   " + amount + " / " + selected.maximum, TEXT);
+        label(c, box(track, .58f, .02f, .4f, .61f), context.getString(R.string.thor_plan_each,
                 selected.unitCost.isEmpty() ? "0" : selected.unitCost), GOLD);
     }
 
@@ -152,9 +160,9 @@ final class ThorRecruitmentDeck
         }
     }
 
-    private void ledger(Canvas c, ThorSkin skin, RectF f, ThorRecruitmentState state, int page)
+    private void ledger(Canvas c, ThorSkin skin, RectF f, ThorRecruitmentState state, int page, float top)
     {
-        RectF b = box(f, .045f, .56f, .91f, .245f);
+        RectF b = box(f, .045f, top, .91f, .805f - top);
         skin.panel(c, b, 0xd21d1109);
         if (state.labels.length <= 7)
         {

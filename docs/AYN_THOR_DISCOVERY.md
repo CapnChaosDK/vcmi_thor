@@ -506,6 +506,10 @@ Android stores only the zoom preference alongside Map first. Recreating the lowe
 
 ### Recruitment and army preparation (Slice 75)
 
+Adventure reward cards show the amount and translated reward name. The original question remains visible. Resource and Experience help stays out of the question, while skill descriptions and longer questions can still page. A single page without a cancel action gives Confirm the full footer. Read-only text inspections use the upper popup's visible captions and publish no actions. After a touch hold, tap the upper display to dismiss the popup.
+
+The window publisher forwards Adventure dwelling snapshots through the existing recruitment bridge. On Review, smaller offers leave more room for the cost ledger. The quantity slider keeps its full touch area with the rail below the labels. Recruitment artwork scales to at most twice its decoded size.
+
 The recruitment deck shares one snapshot across Town quick recruitment and individual Town and Adventure dwellings. Kingdom and map quick shortcuts remain upper-only. Quick recruitment projects destinations in reverse purchase order, using the existing native slot lookup and ordered free slots. Dwellings distinguish equipment and automatic merging. Android displays these results without assigning slots or deciding affordability.
 
 The revision includes seven creature ID and count pairs, then up to 16 resource ID, balance, planned cost and fitting cost records. Parallel names identify slots and resources. Larger resource sets retain the ordinary cost summary. Row flags above bit two encode destination plus one, with zero for no incoming stack, 1–7 for slots, 8 for equipment and 9 for automatic merging. Keep JNI signatures, flag validation and asset references aligned during upstream updates. Recheck purchase order if the upstream window changes.

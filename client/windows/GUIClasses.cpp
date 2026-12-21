@@ -983,8 +983,13 @@ void CLevelWindow::refreshThorLevel()
 	context.browserPageCount = std::max(1, (count + THOR_ENCOUNTER_PAGE_SIZE - 1) / THOR_ENCOUNTER_PAGE_SIZE);
 	context.browserPage = thorSkillPage;
 	auto question = mainTitle->getText() + "\n" + levelTitle->getText() + "\n" + skillValue->getText();
+	const auto skillLabel = [this](SecondarySkill skill)
+	{
+		return GAME->translator().translate("core.skilllev", hero->getSecSkillLevel(skill))
+			+ " " + LIBRARY->skillh->getById(skill)->getNameTranslated();
+	};
 	if(selected >= 0)
-		context.status = LIBRARY->skillh->getById(sortedSkills[selected])->getNameTranslated();
+		context.status = skillLabel(sortedSkills[selected]);
 	if(nativeSelection >= 0)
 		question += "\n\n" + thorSkillComponents[nativeSelection]->getDescription();
 	const auto pages = thorEncounterPages(question);
@@ -1008,7 +1013,7 @@ void CLevelWindow::refreshThorLevel()
 	for(int index = thorSkillPage * THOR_ENCOUNTER_PAGE_SIZE;
 		index < std::min(count, (thorSkillPage + 1) * THOR_ENCOUNTER_PAGE_SIZE); ++index)
 	{
-		auto label = LIBRARY->skillh->getById(sortedSkills[index])->getNameTranslated();
+		auto label = skillLabel(sortedSkills[index]);
 		if(!thorEncounterLabelValid(label))
 		{
 			publishThorEncounterContext();

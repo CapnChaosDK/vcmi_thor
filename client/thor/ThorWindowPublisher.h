@@ -23,7 +23,8 @@ void publishThorWindowContext(ThorContextStore & store, ThorContextRecord next,
 	const bool town = next.contextId == ThorContextIds::TOWN_WINDOW;
 	const bool meeting = next.contextId == ThorContextIds::HERO_MEETING;
 	const bool recruitment = next.contextId == ThorContextIds::TOWN_RECRUITMENT_QUICK
-		|| next.contextId == ThorContextIds::TOWN_RECRUITMENT_DWELLING;
+		|| next.contextId == ThorContextIds::TOWN_RECRUITMENT_DWELLING
+		|| next.contextId == ThorContextIds::ADVENTURE_RECRUITMENT;
 	// Quick Recruitment also uses this path to withdraw an unsupported owner.
 	if(!hero && !town && !meeting && !recruitment && next.contextId != ThorContextIds::UNKNOWN)
 		return;

@@ -277,7 +277,14 @@ final class ThorBrowserState
     }
 
     static float[] encounterBounds(final int control, final float width, final float height,
-                                   final float density, final boolean choice)
+                                   final float density, final boolean choice, final int rowCount)
+    {
+        return encounterBounds(control, width, height, density, choice, rowCount, false);
+    }
+
+    static float[] encounterBounds(final int control, final float width, final float height,
+                                   final float density, final boolean choice, final int rowCount,
+                                   final boolean singleConfirm)
     {
         final float side = width * .055f;
         final float gap = 4f * density;
@@ -285,16 +292,27 @@ final class ThorBrowserState
         final float target = Math.max(48f * density, height * .084f);
         final float bottom = height - gap;
         final float pagingTop = bottom - 2f * target - gap;
-        final float rowsTop = pagingTop - ENCOUNTER_ROWS * (target + gap);
-        final float textTop = height * .055f;
+        final int bands = rowCount > 2 ? 2 : 1;
+        final float cardHeight = Math.max(target, height * (bands == 1 ? .21f : .135f));
+        final float rowsTop = pagingTop - bands * (cardHeight + gap);
+        final float textTop = height * (choice ? .15f : .055f);
         if (density <= 0f || content < 4f * 48f * density + 3f * gap
                 || (choice ? rowsTop : pagingTop) - textTop < 48f * density)
             return new float[4];
 
         if (choice && control >= CONTROL_FIRST_ROW && control < CONTROL_FIRST_ROW + ENCOUNTER_ROWS)
         {
-            final float top = rowsTop + (control - CONTROL_FIRST_ROW) * (target + gap);
-            return new float[]{side, top, width - side, top + target};
+            final int index = control - CONTROL_FIRST_ROW;
+            if (index >= Math.max(1, rowCount)) return new float[4];
+            final float top = rowsTop + (index / 2) * (cardHeight + gap);
+            final float cell = (content - gap) / 2f;
+            final float left = side + (index % 2) * (cell + gap);
+            return new float[]{left, top, left + cell, top + cardHeight};
+        }
+        if (singleConfirm)
+        {
+            if (control != CONTROL_PRIMARY) return new float[4];
+            return new float[]{side, pagingTop + target * .35f, width - side, bottom};
         }
         final boolean text = control == CONTROL_TEXT_PREVIOUS || control == CONTROL_TEXT_NEXT;
         if (text || control == CONTROL_PREVIOUS || control == CONTROL_NEXT)
@@ -318,19 +336,20 @@ final class ThorBrowserState
     static float[] resultBounds(int control, float width, float height, float density, boolean replay)
     {
         if (control == CONTROL_BACK && !replay) return new float[4];
-        float[] bounds = encounterBounds(control, width, height * .975f, density, false);
+        float[] bounds = encounterBounds(control, width, height * .975f, density, false, 0);
         if (!replay && control == CONTROL_PRIMARY && bounds[2] > bounds[0])
             bounds[2] = width - bounds[0];
         return bounds;
     }
 
     static int encounterControlAt(final float x, final float y, final float width, final float height,
-                                  final float density, final int rowCount, final boolean choice)
+                                  final float density, final int rowCount, final boolean choice,
+                                  final boolean singleConfirm)
     {
         for (int control = CONTROL_FIRST_ROW; control <= CONTROL_TEXT_NEXT; ++control)
         {
             if (isRowControl(control) && control - CONTROL_FIRST_ROW >= rowCount) continue;
-            final float[] bounds = encounterBounds(control, width, height, density, choice);
+            final float[] bounds = encounterBounds(control, width, height, density, choice, rowCount, singleConfirm);
             if (bounds[2] > bounds[0] && x >= bounds[0] && x < bounds[2]
                     && y >= bounds[1] && y < bounds[3])
                 return control;
