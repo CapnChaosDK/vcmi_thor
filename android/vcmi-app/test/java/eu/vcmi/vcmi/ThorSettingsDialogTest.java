@@ -6,6 +6,47 @@ import static org.junit.Assert.*;
 public class ThorSettingsDialogTest
 {
     @Test
+    public void volumeMetersOnlyAcceptCurrentChannelLevels()
+    {
+        assertEquals(0, ThorQuickSettings.volume("musicSlider:0-"));
+        assertEquals(88, ThorQuickSettings.volume("soundVolumeSlider:88+"));
+        assertEquals(100, ThorQuickSettings.volume("musicSlider:100+"));
+        for (String invalid : new String[]{"", "musicSlider:101+", "musicSlider:-1-", "musicSlider:50",
+                "musicSlider:abc+", "musicSlider:+", "queueSizePicker:1+"})
+            assertEquals(-1, ThorQuickSettings.volume(invalid));
+    }
+
+    @Test
+    public void menuAndQuickSettingsHitOnlyTheirOwnRows()
+    {
+        String context = ThorContextIds.SETTINGS;
+        for (int count : new int[]{5, 6, 8})
+        {
+            int[] targets = new int[count];
+            String[] labels = new String[count];
+            int[] flags = new int[count];
+            for (int i = 0; i < count; ++i)
+            {
+                targets[i] = count == 8 ? i : 8 + i;
+                labels[i] = "Choice " + i;
+                flags[i] = i == 0 ? 0 : 1;
+            }
+            ThorBrowserState state = ThorBrowserState.copyOf(context, count == 8 ? 0 : 1, 2, targets, labels, flags);
+            assertEquals(count, state.rowCount());
+            assertFalse(state.enabled(0));
+            for (int[] size : new int[][]{{1080, 1240}, {540, 620}, {960, 640}})
+                for (int control = 1; control <= count; ++control)
+                {
+                    float[] box = ThorBrowserState.rowBounds(context, control, size[0], size[1], count);
+                    assertTrue(box[0] > 0 && box[2] < size[0] && box[3] < size[1] * .81f);
+                    for (int corner : new int[]{0, 2})
+                        assertEquals(control, ThorBrowserState.controlAt(context, box[corner], box[corner + 1],
+                                size[0], size[1], count));
+                }
+        }
+    }
+
+    @Test
     public void guildPagesAndKingdomTargetsUseSeparateControls()
     {
         final String guild = ThorContextIds.THIEVES_GUILD;
@@ -39,20 +80,32 @@ public class ThorSettingsDialogTest
             assertTrue(state.enabled(0));
             assertTrue(state.selected(0));
             assertFalse(state.enabled(1));
-            for (int row = 1; row <= 5; ++row)
+            int limit = ThorContextIds.SETTINGS.equals(context) ? 8 : 5;
+            for (int row = 1; row <= limit; ++row)
                 assertEquals(ThorActionIds.LOAD_BROWSER_SELECT, ThorBrowserState.actionForControl(context, row));
-            for (int row = 6; row <= 8; ++row)
+            for (int row = limit + 1; row <= 8; ++row)
                 assertEquals(ThorActionIds.NONE, ThorBrowserState.actionForControl(context, row));
             for (int control : new int[]{9, 10, 12})
             {
+                if (control == 10 && ThorContextIds.SETTINGS.equals(context))
+                {
+                    assertEquals(ThorActionIds.NONE, ThorBrowserState.actionForControl(context, control));
+                    continue;
+                }
                 float[] bounds = ThorBrowserState.boundsForControl(context, control, 960, 640);
                 assertEquals(control, ThorBrowserState.controlAt(context,
                         (bounds[0] + bounds[2]) / 2, (bounds[1] + bounds[3]) / 2, 960, 640, 5));
             }
             assertEquals(ThorActionIds.WINDOW_CLOSE, ThorBrowserState.actionForControl(context, 12));
+            int[] targets = new int[limit + 1];
+            String[] labels = new String[limit + 1];
+            for (int i = 0; i <= limit; ++i)
+            {
+                targets[i] = i;
+                labels[i] = "Choice " + i;
+            }
             assertSame(ThorBrowserState.EMPTY, ThorBrowserState.copyOf(context, 0, 1,
-                    new int[]{1, 2, 3, 4, 5, 6}, new String[]{"a", "b", "c", "d", "e", "f"},
-                    new int[]{1, 1, 1, 1, 1, 1}));
+                    targets, labels, new int[limit + 1]));
         }
         assertEquals(ThorActionIds.NONE, ThorBrowserState.actionForControl(ThorContextIds.SETTINGS, 11));
         assertEquals(ThorActionIds.WINDOW_CONFIRM,

@@ -426,7 +426,7 @@ final class ThorSecondScreenPresentation extends Presentation
             this.presentationSessionId = presentationSessionId;
             this.sessionValidity = sessionValidity;
             title = context.getString(R.string.thor_deck_title);
-            status = context.getString(R.string.thor_deck_status);
+            status = context.getString(R.string.thor_quick_starting);
             touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
             heroMeeting = new ThorHeroMeetingDeck(this, paint, touchSlop, new ThorHeroMeetingDeck.Drawing()
             {
@@ -625,7 +625,7 @@ final class ThorSecondScreenPresentation extends Presentation
                         ? ThorContextDetails.orEmpty(publishedDetails[index]) : "";
             if (ThorContextIds.MAIN_MENU.equals(contextId))
             {
-                title = getContext().getString(R.string.thor_context_main_menu);
+                title = getContext().getString(R.string.thor_deck_title);
                 status = getContext().getString(R.string.thor_context_main_menu_status);
             }
             else if (ThorContextIds.MAIN_MENU_NEW_GAME.equals(contextId))
@@ -682,7 +682,7 @@ final class ThorSecondScreenPresentation extends Presentation
                     || ThorContextIds.SIMPLE_JOIN.equals(contextId))
             {
                 title = getContext().getString(R.string.thor_context_multiplayer);
-                status = "";
+                status = getContext().getString(R.string.thor_quick_multiplayer);
             }
             else if (ThorContextIds.LOBBY_NEW_GAME.equals(contextId))
             {
@@ -767,8 +767,8 @@ final class ThorSecondScreenPresentation extends Presentation
                     title = publishedTitle;
                 else if (ThorBrowserState.isSettings(contextId))
                 {
-                    if ("categories".equals(publishedStatus))
-                        title = getContext().getString(R.string.thor_settings_categories);
+                    if (ThorContextIds.SETTINGS.equals(contextId) && "preferences".equals(publishedStatus))
+                        title = ThorQuickSettings.label(getContext(), publishedTitle, false);
                     else if ("session".equals(publishedStatus))
                         title = getContext().getString(R.string.thor_settings_session);
                     else
@@ -864,7 +864,8 @@ final class ThorSecondScreenPresentation extends Presentation
             else
             {
                 title = publishedTitle.isEmpty() ? getContext().getString(R.string.thor_deck_title) : publishedTitle;
-                status = publishedStatus.isEmpty() ? getContext().getString(R.string.thor_deck_status) : publishedStatus;
+                status = publishedStatus.isEmpty() ? getContext().getString(revision == 0
+                        ? R.string.thor_quick_starting : R.string.thor_deck_status) : publishedStatus;
             }
             setContentDescription(commandDeckDescription());
             invalidate();
@@ -877,7 +878,7 @@ final class ThorSecondScreenPresentation extends Presentation
                 browserGesture.cancel();
             townServices.cancel();
             browser = publishedBrowser == null ? ThorBrowserState.EMPTY : publishedBrowser;
-            if (ThorContextIds.BATTLE_RESULT.equals(contextId))
+            if (ThorContextIds.BATTLE_RESULT.equals(contextId) || ThorContextIds.SETTINGS.equals(contextId))
                 setContentDescription(commandDeckDescription());
             if (ThorContextIds.TOWN_HALL.equals(contextId))
                 townHall.update(contextId, revision, presentationSessionId, browser);
@@ -1014,7 +1015,8 @@ final class ThorSecondScreenPresentation extends Presentation
             paint.setColor(GOLD);
             canvas.drawLine(frame.left + bevel * 2f, dividerY, frame.right - bevel * 2f, dividerY, paint);
 
-            if (battleDashboard || ThorContextIds.TAVERN.equals(contextId) || ThorContextIds.TOWN_WINDOW.equals(contextId)
+            if (ThorMainMenuState.choiceCount(contextId) > 0 || ThorContextIds.UNKNOWN.equals(contextId)
+                    || ThorContextIds.SETTINGS.equals(contextId) || battleDashboard || ThorContextIds.TAVERN.equals(contextId) || ThorContextIds.TOWN_WINDOW.equals(contextId)
                     || ThorContextIds.SPELLBOOK.equals(contextId) || adventure
                     || ThorContextIds.BATTLE_RESULT.equals(contextId))
             {
@@ -1094,7 +1096,7 @@ final class ThorSecondScreenPresentation extends Presentation
             {
                 drawBuildConfirmationDashboard(canvas, frame, dividerY, bevel, density);
             }
-            else if (ThorMainMenuState.choiceCount(contextId) > 0)
+            else if (ThorMainMenuState.choiceCount(contextId) > 0 || ThorContextIds.UNKNOWN.equals(contextId))
             {
                 mainMenu.draw(canvas, paint, skin, getContext(), contextId, title, status,
                         enabledActionMask, activeActionMask, frame, dividerY, density);
@@ -1881,6 +1883,15 @@ final class ThorSecondScreenPresentation extends Presentation
             paint.setFakeBoldText(false);
             String pageLabel = getContext().getString(R.string.thor_browser_page,
                     browser.pageCount == 0 ? 0 : (townHallContext ? townHall.page() : browser.page) + 1, browser.pageCount);
+            final boolean quick = ThorContextIds.SETTINGS.equals(contextId);
+            final boolean session = quick && "session".equals(status);
+            if (quick)
+                pageLabel = getContext().getString(session ? R.string.thor_quick_menu_hint
+                        : browser.rowCount() == ThorBrowserState.AUDIO_ROWS
+                        ? R.string.thor_quick_volume_hint : R.string.thor_quick_prefs_hint);
+            if (campaign)
+                pageLabel = browser.rowCount() == 0 ? getContext().getString(R.string.thor_quick_empty_campaign)
+                        : pageLabel + "  ·  " + getContext().getString(R.string.thor_quick_campaign_hint);
             if (townHallContext)
                 pageLabel += "   ·   " + ("limit".equals(status) ? getContext().getString(R.string.thor_hall_limit)
                         : getContext().getString(R.string.thor_town_buildings) + " " + status);
@@ -1915,10 +1926,10 @@ final class ThorSecondScreenPresentation extends Presentation
             {
                 final int index = first + row;
                 String label = townHallContext ? townHall.labelAt(row) : browser.labels[index];
-                if (ThorContextIds.SETTINGS.equals(contextId) && "spellbook-animation".equals(label))
-                    label = getContext().getString(R.string.thor_settings_spellbook_animation);
+                if (quick)
+                    label = ThorQuickSettings.label(getContext(), label, browser.selected(index));
                 if (label.isEmpty())
-                    label = getContext().getString(R.string.thor_browser_unavailable);
+                    label = getContext().getString(campaign ? R.string.thor_browser_unavailable : R.string.thor_quick_unavailable);
                 if (townHallContext)
                 {
                     constructionDeck.card(canvas, browserControlBounds(ThorBrowserState.CONTROL_FIRST_ROW + row, frame),
@@ -1928,11 +1939,31 @@ final class ThorSecondScreenPresentation extends Presentation
                 else if (browser.completed(index))
                     label += "  " + getContext().getString(R.string.thor_browser_completed);
                 final RectF rowBounds = browserControlBounds(ThorBrowserState.CONTROL_FIRST_ROW + row, frame);
+                if (quick && browser.rowCount() == ThorBrowserState.AUDIO_ROWS && index < 4)
+                {
+                    if (index % 2 == 0)
+                    {
+                        float left = frame.left + frame.width() * .27f;
+                        float width = frame.width() * .46f;
+                        float y = rowBounds.centerY();
+                        paint.setColor(TEXT);
+                        drawFittedText(canvas, label, frame.centerX(), y - rowBounds.height() * .15f,
+                                width, rowBounds.height() * .27f);
+                        paint.setColor(STONE_DARK);
+                        canvas.drawRect(left, y + rowBounds.height() * .12f, left + width,
+                                y + rowBounds.height() * .23f, paint);
+                        paint.setColor(GOLD);
+                        canvas.drawRect(left, y + rowBounds.height() * .12f,
+                                left + width * Math.max(0, ThorQuickSettings.volume(browser.labels[index])) / 100f,
+                                y + rowBounds.height() * .23f, paint);
+                    }
+                    label = index % 2 == 0 ? "−" : "+";
+                }
                 if (saving || ThorContextIds.LOBBY_LOAD_GAME_SCENARIO.equals(contextId))
                 {
                     final TextPaint rowPaint = new TextPaint(paint);
                     rowPaint.setTextSize(Math.min(25f * density, rowBounds.height() * 0.36f));
-                    label = TextUtils.ellipsize(label, rowPaint, rowBounds.width() * 0.86f, TextUtils.TruncateAt.END).toString();
+                    label = TextUtils.ellipsize(label, rowPaint, rowBounds.width() * 0.86f, TextUtils.TruncateAt.MIDDLE).toString();
                 }
                 drawLobbyScenarioButton(canvas,
                         rowBounds,
@@ -1940,12 +1971,26 @@ final class ThorSecondScreenPresentation extends Presentation
                                 ? ThorActionIds.CAMPAIGN_BROWSER_SELECT : ThorActionIds.LOAD_BROWSER_SELECT),
                         browser.selected(index), density);
             }
-            drawLobbyScenarioButton(canvas, browserControlBounds(ThorBrowserState.CONTROL_PREVIOUS, frame),
-                    getContext().getString(R.string.thor_browser_previous_page),
-                    browserControlEnabled(ThorBrowserState.CONTROL_PREVIOUS), false, density);
-            drawLobbyScenarioButton(canvas, browserControlBounds(ThorBrowserState.CONTROL_NEXT, frame),
-                    getContext().getString(settings && "session".equals(status) ? R.string.thor_settings_title : R.string.thor_browser_next_page),
-                    browserControlEnabled(ThorBrowserState.CONTROL_NEXT), false, density);
+            if (quick)
+            {
+                if (!session)
+                    skin.button(canvas, browserControlBounds(ThorBrowserState.CONTROL_PREVIOUS, frame),
+                            getContext().getString(R.string.thor_settings_session),
+                            browserControlEnabled(ThorBrowserState.CONTROL_PREVIOUS), false, 0, false);
+                skin.button(canvas, browserControlBounds(ThorBrowserState.CONTROL_BACK, frame),
+                        getContext().getString(R.string.thor_quick_resume),
+                        browserControlEnabled(ThorBrowserState.CONTROL_BACK), false, 0, false);
+                return;
+            }
+            if (townHallContext || browser.pageCount > 1)
+            {
+                drawLobbyScenarioButton(canvas, browserControlBounds(ThorBrowserState.CONTROL_PREVIOUS, frame),
+                        getContext().getString(R.string.thor_browser_previous_page),
+                        browserControlEnabled(ThorBrowserState.CONTROL_PREVIOUS), false, density);
+                drawLobbyScenarioButton(canvas, browserControlBounds(ThorBrowserState.CONTROL_NEXT, frame),
+                        getContext().getString(R.string.thor_browser_next_page),
+                        browserControlEnabled(ThorBrowserState.CONTROL_NEXT), false, density);
+            }
             if (!campaign && (!settings || ThorContextIds.SETTINGS_SELECTION.equals(contextId)))
                 drawLobbyScenarioButton(canvas, browserControlBounds(ThorBrowserState.CONTROL_PRIMARY, frame),
                         getContext().getString(saving ? R.string.thor_action_save_game : settings ? R.string.thor_menu_ok : townHallContext ? R.string.thor_town_hall_build : R.string.thor_lobby_load),
@@ -2425,11 +2470,7 @@ final class ThorSecondScreenPresentation extends Presentation
         private void drawLobbyScenarioButton(final Canvas canvas, final RectF bounds, final String label,
                                              final boolean enabled, final boolean selected, final float density)
         {
-            if (ThorContextIds.SETTINGS.equals(contextId) || ThorContextIds.TOWN_HALL.equals(contextId)
-                    || ThorContextIds.BUILD_CONFIRMATION.equals(contextId))
-                skin.button(canvas, bounds, label, enabled, selected, 0, false);
-            else
-                ThorDeckDrawing.drawChoiceButton(canvas, paint, bounds, label, enabled, selected, density);
+            skin.button(canvas, bounds, (selected ? "✓  " : "") + label, enabled, selected, 0, false);
         }
 
         private RectF townManagementTabBounds(int tab, RectF frame)
@@ -4215,6 +4256,13 @@ final class ThorSecondScreenPresentation extends Presentation
                 return title + ". " + dialogText(String.join("", detailLines)) + ". " + String.join(". ", browser.labels);
             if (ThorBrowserState.isDialog(contextId) || ThorBrowserState.isEncounter(contextId))
                 return title + ". " + dialogText(String.join("", detailLines)) + ". " + dialogText(status);
+            if (ThorContextIds.SETTINGS.equals(contextId))
+            {
+                StringBuilder description = new StringBuilder(title);
+                for (int i = 0; i < browser.rowCount(); i += browser.rowCount() == ThorBrowserState.AUDIO_ROWS ? 2 : 1)
+                    description.append(". ").append(ThorQuickSettings.label(getContext(), browser.labels[i], browser.selected(i)));
+                return description.append(". ").append(getContext().getString(R.string.thor_quick_resume)).toString();
+            }
             if (ThorContextIds.SAVE_GAME.equals(contextId))
                 return title + ". " + saveFilename() + ". " + status + ". " + detailLines[3] + ". "
                         + getContext().getString(R.string.thor_save_edit) + ", "

@@ -132,6 +132,19 @@ final class ThorMainMenuState
         if (count == 1)
             return new float[]{left, dividerY + lowerHeight * 0.38f,
                     right, dividerY + lowerHeight * 0.66f};
+        if (count == MAX_CHOICES)
+        {
+            boolean home = ThorContextIds.MAIN_MENU.equals(contextId);
+            boolean primary = control <= 2;
+            int columns = home && !primary ? 3 : control == 5 ? 1 : 2;
+            int column = home && !primary ? control - 3 : (control - 1) % 2;
+            float step = .91f / columns;
+            float start = .055f + column * step;
+            float y = home ? (primary ? .06f : .60f) : .04f + .325f * ((control - 1) / 2);
+            float h = home ? (primary ? .45f : .24f) : .268f;
+            return new float[]{width * start, dividerY + lowerHeight * y,
+                    width * (start + step - .02f), dividerY + lowerHeight * (y + h)};
+        }
         final float top = dividerY + lowerHeight * 0.11f;
         final float gap = lowerHeight * 0.025f;
         final float rowHeight = (lowerHeight * 0.78f - gap * (count - 1)) / count;

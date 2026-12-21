@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "feature_id": "thor-tavern-hiring",
+  "title": "Graphical Tavern and hero hiring",
+  "summary": "Compare both offers, choose a replacement when enabled and review the exact hire before spending gold.",
+  "preparation": "Verify the candidate checksum. Open VCMI Thor. TEST Thor is the separate local app. Use disposable saves with free Town visitor and garrison slots, enough gold for two hires, two offers and a reachable Adventure Tavern. Note starting gold and roster. Do not overwrite your saves.",
+  "limitations": "Invitations depend on game settings and eligible heroes. Native hiring closes immediately. Check the roster and balance for acceptance. Record unavailable scenarios as untested.",
+  "checks": [
+    {
+      "id": "compare",
+      "title": "Compare heroes",
+      "steps": "Open Town → Services → Tavern. Compare the cards with upper hero inspection. Select the second hero below and check Details, Rumor and Guild, then return.",
+      "expected": "Both screens agree on the selection. Full portraits, names, classes, levels, specialties, skill icons and stacks match. Review shows the charge and remaining balance once. Check and gold rim identify the selection. Guild and inspection restore the Tavern."
+    },
+    {
+      "id": "invite",
+      "title": "Choose a replacement",
+      "steps": "When enabled, page forward, choose a replacement and page back. Try Random, then choose a named replacement again. Tap an empty row.",
+      "expected": "The hire stays visible. Only current rows respond. Random hides its result. The replacement persists across pages and matches the upper picker."
+    },
+    {
+      "id": "review",
+      "title": "Review without spending",
+      "steps": "Note gold. Tap Review twice rapidly at the same spot. Try Back and reopen. Hold Hire while changing the upper selection, then release. Drag away and try a second finger.",
+      "expected": "Review shows the exact hero, army, destination, replacement when available, price and remaining gold. Back restores the page. No cancelled, repeated Review or stale tap hires anyone."
+    },
+    {
+      "id": "resume",
+      "title": "Interrupt Review",
+      "steps": "During Review, toggle the panel, reconnect the display and background/resume. Try upper touch and controller input. Test with the lower display disabled.",
+      "expected": "Only one live deck returns, with current choices and no pending Hire. Upper controls and single-screen play remain usable."
+    },
+    {
+      "id": "town",
+      "title": "Hire once in Town",
+      "steps": "Review again and tap Hire rapidly. Compare gold and visiting army in Town. Move the visitor into an empty garrison and hire again. Check Services and Army immediately, before reopening any window. Reopen the Tavern with the visitor present and inspect the replacement.",
+      "expected": "Each hire adds one hero. Both Town tabs show the new balance immediately after each charge. The first hero and army remain in the garrison. Town controls return. An occupied town blocks another hire. Offers refresh under native rules."
+    },
+    {
+      "id": "adventure",
+      "title": "Hire on the Adventure map",
+      "steps": "Use a reachable map Tavern. Compare offers, cancel once, reopen and hire. Check the Adventure roster, army and gold.",
+      "expected": "The destination says Adventure map. Cancel spends nothing. Success returns to Adventure with the correct hero and one deduction. No old Tavern controls remain."
+    },
+    {
+      "id": "blocked",
+      "title": "Check restrictions and fallback",
+      "steps": "Use available saves with low gold, hero limit or missing offers. Try long names, missing artwork and a compact frame where possible.",
+      "expected": "The native reason or shortfall is readable. Empty slots stay fixed and inert. Blocked hires cannot enter Review. Labels remain usable without art, overlap or clipped controls."
+    }
+  ]
+}

@@ -1169,6 +1169,34 @@ TEST(ThorContextStoreTest, GenericDialogRequiresTheExactLiveOwnerAndParent)
 		"", &owner, &parent, true, true));
 }
 
+TEST(ThorContextStoreTest, SettingsMenuAndPreferencesNeverShareLiveTargets)
+{
+	ThorContextStore store;
+	int owner = 0;
+	ThorContextRecord panel;
+	panel.contextId = ThorContextIds::SETTINGS;
+	panel.nativeOwnerToken = &owner;
+	panel.browserPageCount = 2;
+	panel.enabledActionMask = thorActionMask(ThorAction::LOAD_BROWSER_SELECT) | thorActionMask(ThorAction::WINDOW_CLOSE);
+	for(int i = 0; i < 8; ++i)
+	{
+		panel.browserEntries.push_back({i, std::to_string(i), i != 0, false});
+		panel.browserNativeKeys.push_back(std::to_string(i));
+	}
+	const auto menu = store.publishNext(panel);
+	ASSERT_EQ(menu.browserEntries.size(), 8);
+	EXPECT_EQ(validateThorActionRequest({menu.revision, ThorAction::LOAD_BROWSER_SELECT, 0}, menu), ThorActionValidation::INVALID_TARGET);
+	EXPECT_EQ(validateThorActionRequest({menu.revision, ThorAction::LOAD_BROWSER_SELECT, 7}, menu), ThorActionValidation::VALID);
+	panel.browserPage = 1;
+	panel.browserEntries = {{8, "musicSlider:0-", false, false}, {9, "musicSlider:0+", true, false}};
+	panel.browserNativeKeys = {"musicSlider:0:-10", "musicSlider:10:10"};
+	const auto audio = store.publishNext(panel);
+	EXPECT_EQ(validateThorActionRequest({menu.revision, ThorAction::LOAD_BROWSER_SELECT, 7}, audio), ThorActionValidation::STALE_REVISION);
+	EXPECT_EQ(validateThorActionRequest({audio.revision, ThorAction::LOAD_BROWSER_SELECT, 7}, audio), ThorActionValidation::INVALID_TARGET);
+	EXPECT_EQ(validateThorActionRequest({audio.revision, ThorAction::LOAD_BROWSER_SELECT, 8}, audio), ThorActionValidation::INVALID_TARGET);
+	EXPECT_EQ(validateThorActionRequest({audio.revision, ThorAction::LOAD_BROWSER_SELECT, 9}, audio), ThorActionValidation::VALID);
+}
+
 TEST(ThorContextStoreTest, SettingsBrowserKeepsOwnerPageAndNativeIdentityRevisionBound)
 {
 	ThorContextStore store;

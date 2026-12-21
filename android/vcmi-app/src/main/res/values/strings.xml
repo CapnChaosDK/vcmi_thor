@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="thor_deck_title">VCMI command deck</string>
-    <string name="thor_deck_status">Companion controls will appear here</string>
+    <string name="thor_deck_title">VCMI Thor</string>
+    <string name="thor_deck_status">Continue on the upper screen</string>
     <string name="thor_context_main_menu">Main menu</string>
-    <string name="thor_context_main_menu_status">Choose a game mode</string>
+    <string name="thor_context_main_menu_status">Single player · Multiplayer · Campaign</string>
     <string name="thor_context_new_game">New game</string>
     <string name="thor_context_new_game_status">Choose single-player, multiplayer, campaign, or tutorial</string>
     <string name="thor_context_load_game">Load game</string>
@@ -395,10 +395,11 @@
     <string name="thor_service_blacksmith_hint">Confirm replacement in the dialog.</string>
     <string name="thor_service_guild_hint">Select a spell to read it. Research opens a confirmation dialog.</string>
     <string name="thor_settings_title">Settings</string>
-    <string name="thor_settings_categories">Settings categories</string>
+    <string name="thor_quick_mute">Mute both</string>
+    <string name="thor_quick_restore">Restore volume</string>
     <string name="thor_game_menu">Menu</string>
     <string name="thor_settings_session">Game menu</string>
-    <string name="thor_settings_spellbook_animation">Spellbook animation</string>
+
     <string name="thor_kingdom_open">Open selected</string>
     <string name="thor_encounter_pages">Text %1$s · Choices %2$d / %3$d</string>
     <string name="thor_encounter_use_upper">Use the upper screen to continue</string>
@@ -433,4 +434,35 @@
     <string name="thor_reference_unavailable">Details unavailable below; use the native window</string>
     <string name="thor_reference_image_pending">Waiting for the native puzzle reveal</string>
     <string name="thor_reference_progress">Obelisks discovered: %1$d%%</string>
+    <string name="thor_quick_audio">Audio</string>
+    <string name="thor_quick_adventure">Adventure</string>
+    <string name="thor_quick_restart">Restart</string>
+    <string name="thor_quick_resume">Return to game</string>
+    <string name="thor_quick_menu_hint">Save, load or choose quick settings</string>
+    <string name="thor_quick_prefs_hint">Tap a value to change it</string>
+    <string name="thor_quick_volume_hint">Adjust volume in steps of 10</string>
+    <string name="thor_quick_on">On</string>
+    <string name="thor_quick_off">Off</string>
+    <string name="thor_quick_hero">Hero speed</string>
+    <string name="thor_quick_enemy">Enemy speed</string>
+    <string name="thor_quick_instant">Instant</string>
+    <string name="thor_quick_animation">Battle speed</string>
+    <string name="thor_quick_queue">Turn queue</string>
+    <string name="thor_quick_auto">Auto</string>
+    <string name="thor_quick_small">Small</string>
+    <string name="thor_quick_large">Large</string>
+    <string name="thor_quick_music">Music</string>
+    <string name="thor_quick_effects">Effects</string>
+    <string name="thor_quick_combat">Quick combat</string>
+    <string name="thor_quick_reminder">Hero reminder</string>
+    <string name="thor_quick_grid">Show grid</string>
+    <string name="thor_quick_path">Movement path</string>
+    <string name="thor_quick_shadow">Movement shadow</string>
+    <string name="thor_quick_health">Health bars</string>
+    <string name="thor_quick_spell">Quick spells</string>
+    <string name="thor_quick_unavailable">Unavailable</string>
+    <string name="thor_quick_starting">Starting game</string>
+    <string name="thor_quick_multiplayer">Enter player or connection details above</string>
+    <string name="thor_quick_empty_campaign">No campaigns available</string>
+    <string name="thor_quick_campaign_hint">Select a campaign to open it</string>
 </resources>

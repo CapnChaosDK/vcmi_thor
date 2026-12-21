@@ -59,6 +59,8 @@ Status values: `planned`, `proposed`, `approved`, `in progress`, `awaiting CI`, 
 
 ## Current state
 
+- [Companion menus and quick settings](#companion-menus-and-quick-settings) are awaiting local testing. The [Tavern checklist](docs/validation/thor-tavern-hiring-validation-plan.json) is archived separately.
+
 - [Slice 76](#slice-76--graphical-tavern-and-hero-hiring) is implemented and awaiting CI and hardware validation. Slice 75 remains the accepted gameplay baseline.
 
 - The user accepted [Slice 75](#slice-75-acceptance) on the official AYN Thor build. [PR #76](https://github.com/CapnChaosDK/vcmi_thor/pull/76) delivers graphical recruitment and army preparation.
@@ -3689,3 +3691,11 @@ GitHub digest, and the APK matched receipt SHA-256
 - Awaiting local review and a new official candidate. These checks do not establish official hardware acceptance, invitation coverage or Adventure Tavern behaviour.
 
 The official launcher remains **VCMI Thor** (`is.xyz.vcmi.thor`). Local release builds show **TEST Thor** (`is.xyz.vcmi.thor.local`) after an in-place update. Their data stays separate.
+
+## Companion menus and quick settings
+
+- Scope includes launch and fallback artwork, primary New and Load targets, compact mode and campaign choices, upper multiplayer guidance, save name disambiguation, selection indicators and shared dialog controls. Continue has no native main-menu action. Campaign and multiplayer keep their native parent menus.
+- The Game menu exposes Save, Load, Audio, Adventure, Battle, Restart, Main menu and Quit. Each category fits one screen. Tap to cycle existing presets or change a toggle. Audio adjusts each channel in ten-point steps with clamped endpoints. Mute both sets the game sliders to zero. Restore recalls both levels within the same Settings window until a level changes. Game menu returns from a category. Return to game invokes the ordinary close button.
+- Native owner and enabled state, browser target, revision, guest restrictions and confirmation windows stay authoritative. The existing eight-entry browser carries the menu. Upper settings selectors retain five rows. No changes to saves, game rules or primary input.
+- [Device checklist](CI/thor-validation-plan.json). Local verification covers 207 native tests and 222 Android tests. The local ARM64 SHA-256 is `undefined`. Awaiting local testing and official candidate validation.
+- Local AYN Thor 42d0284 on this APK showed the launch artwork, main menu, Load → Single Player, Reclamation, Adventure, Game menu and all three settings pages. The first mute implementation lost the remembered levels during redraw. The revised owner publishes after both sliders finish. Music and Effects went from 78% and 88% to zero and restored separately. Both finished at the original 88%. Return to game restored Adventure. These checks cover displayed levels only. Physical controls, manual battle, guest restrictions, campaign, destructive confirmations and interruption cases still need review.

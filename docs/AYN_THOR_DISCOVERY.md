@@ -130,16 +130,20 @@ VCMI combines Qt and SDL in one Android package:
 - Lower-deck haptics belong to the active Android `Presentation` view and use `View.performHapticFeedback` with default flags, so Android's system touch-feedback preference remains authoritative. The existing general `NativeMethods.hapticFeedback()` path is separate.
 - The validated main-menu slices show that `CMenuScreen` already publishes configured tab names. Map only exact approved names (`main`, `new`, `load`, `campaign`, and `credits`) to stable context IDs; every other name, including malformed and mod-added names, must publish `UNKNOWN`. Android must render known IDs from bounded local resources rather than from arbitrary native title/status text.
 
-### Settings and standard dialogs (local implementation, 2026-10-31)
+### Settings and standard dialogs
 
-Settings publishes five native widget rows per page, including live tab/action
-buttons, toggles, grouped choices and slider steps. The Thor-only friend declaration
-in `InterfaceObjectConfigurable` lets the Settings owner inspect its existing widget
-registry and native localized hints without adding a second settings implementation.
-Only selectors opened directly by Settings use the lower selector adapter. Both
-owners refresh and revalidate the exact native owner, target, enabled state and
-revision before invoking existing callbacks. Future upstream widget/config changes
-must preserve these registry/hint seams or update this small adapter.
+The Thor Settings owner publishes eight menu targets in fixed order. Save and Load
+precede Audio, Adventure and Battle, then Restart, Main menu and Quit. The three
+category actions select existing native tabs. One preference panel exposes the
+live widgets for that tab. Previous returns to the menu and Close exits Settings.
+The existing five-row selector remains separate for upper-screen pickers.
+
+The native adapter reads the widget registry through the existing Thor friendship.
+On upstream changes check widget names, tab indices, speed and queue values and
+the volume range against ThorQuickSettings. The lower labels use Android resources.
+The native window remembers pre-mute levels only until an audible setting replaces them or the window closes.
+Only the owner resolves targets and invokes callbacks after live revision and
+availability checks. No new JNI channel or saved preference is needed.
 
 Standard `CInfoWindow::showYesNoDialog` and `create` factories opt into lower Yes/No
 and OK panels. On activation, queued dialogs bind to their actual stack parent.
@@ -499,7 +503,7 @@ The Hall owns the last reviewed building ID. On reactivation it marks that row i
 
 The optional construction panel participates in revision equality. JNI sends version 1, faction, resource count and row count, then resource ID and balance pairs followed by each building ID and its costs in resource order. The strings are resource names followed by reason and description pairs. At most 16 resources and 64 buildings are supported. Android checks row order against the current browser. Ordinary text remains available without the panel. Asset kinds 8 and 9 select the installed faction building sheet (faction times 65536 plus building ID) and RESOURCE frames. Respect the shared 64-key limit.
 
-Extended command 41 has no target. Adventure resolves GLOBAL_OPTIONS on the live map. Battle resolves bOptionsf through the current battle window on a controllable manual turn. Settings displays its existing session widgets before categories and preferences. Keep widget indices, guest and battle restrictions, and native warning dialogs intact. On upstream updates compare shortcut eligibility, Settings widget grouping, construction state formatting, resource IDs and the building frame convention.
+Extended command 41 has no target. Adventure resolves GLOBAL_OPTIONS on the live map. Battle resolves bOptionsf through the current battle window on a controllable manual turn. Settings groups session actions and categories on its first screen. Keep widget indices, guest and battle restrictions, and native warning dialogs intact. On upstream updates compare shortcut eligibility, Settings widget grouping, construction state formatting, resource IDs and the building frame convention.
 
 ### Town selector and dashboard (Slice 73)
 

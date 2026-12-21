@@ -7,6 +7,8 @@ final class ThorBrowserState
 {
     static final int MAX_ROWS = 64;
     static final int CAMPAIGN_MAX_ROWS = 8;
+    static final int SETTINGS_ROWS = 8;
+    static final int AUDIO_ROWS = 5;
     static final int SAVE_ROWS = 5;
     static final int TOWN_HALL_PAGE_SIZE = 5;
     static final int CONTROL_NONE = 0;
@@ -65,7 +67,8 @@ final class ThorBrowserState
         final boolean settings = isSettings(contextId);
         final boolean dialog = isDialog(contextId);
         final boolean encounter = isEncounter(contextId);
-        final int maxRows = encounter ? ENCOUNTER_ROWS : campaign ? CAMPAIGN_MAX_ROWS : town ? ThorTownServices.SERVICE_COUNT : ((load || settings) ? SAVE_ROWS : MAX_ROWS);
+        final int maxRows = ThorContextIds.SETTINGS.equals(contextId) ? SETTINGS_ROWS
+                : encounter ? ENCOUNTER_ROWS : campaign ? CAMPAIGN_MAX_ROWS : town ? ThorTownServices.SERVICE_COUNT : ((load || settings) ? SAVE_ROWS : MAX_ROWS);
         final int maxPages = hall ? (MAX_ROWS + TOWN_HALL_PAGE_SIZE - 1) / TOWN_HALL_PAGE_SIZE : 2000;
         if ((!campaign && !load && !town && !hall && !settings && !dialog && !encounter) || page < 0 || pageCount < 0
                 || pageCount > maxPages
@@ -167,8 +170,13 @@ final class ThorBrowserState
         if (settings || dialog)
         {
             if (isRowControl(control))
-                return settings && control < CONTROL_FIRST_ROW + SAVE_ROWS ? ThorActionIds.LOAD_BROWSER_SELECT : ThorActionIds.NONE;
+            {
+                int limit = ThorContextIds.SETTINGS.equals(contextId) ? SETTINGS_ROWS : SAVE_ROWS;
+                return settings && control < CONTROL_FIRST_ROW + limit
+                        ? ThorActionIds.LOAD_BROWSER_SELECT : ThorActionIds.NONE;
+            }
             if (control == CONTROL_PREVIOUS) return dialog ? ThorActionIds.WINDOW_PREVIOUS : ThorActionIds.LOAD_BROWSER_PREVIOUS_PAGE;
+            if (control == CONTROL_NEXT && ThorContextIds.SETTINGS.equals(contextId)) return ThorActionIds.NONE;
             if (control == CONTROL_NEXT) return dialog ? ThorActionIds.WINDOW_NEXT : ThorActionIds.LOAD_BROWSER_NEXT_PAGE;
             if (control == CONTROL_PRIMARY) return dialog || ThorContextIds.SETTINGS_SELECTION.equals(contextId)
                     ? ThorActionIds.WINDOW_CONFIRM : ThorActionIds.NONE;
@@ -219,6 +227,15 @@ final class ThorBrowserState
             return new float[]{0f, 0f, 0f, 0f};
         if (hall && control >= CONTROL_FIRST_ROW && control < CONTROL_FIRST_ROW + TOWN_HALL_PAGE_SIZE)
             return rowBounds(contextId, control, width, height, TOWN_HALL_PAGE_SIZE);
+        if (ThorContextIds.SETTINGS.equals(contextId))
+        {
+            if (control == CONTROL_PREVIOUS || control == CONTROL_BACK)
+            {
+                float left = control == CONTROL_PREVIOUS ? .055f : .51f;
+                return new float[]{width * left, height * .817f, width * (left + .435f), height * .962f};
+            }
+            return new float[4];
+        }
         final float side = width * 0.055f;
         final float gap = width * 0.018f;
         if (control >= CONTROL_FIRST_ROW && control < CONTROL_FIRST_ROW + (campaign ? CAMPAIGN_MAX_ROWS : SAVE_ROWS))
@@ -261,7 +278,7 @@ final class ThorBrowserState
             return new float[]{width * .055f, top, width * .945f, top + height * .115f};
         }
         return control >= CONTROL_PREVIOUS && control <= CONTROL_BACK
-                ? boundsForControl(ThorContextIds.SETTINGS, control, width, height) : new float[4];
+                ? boundsForControl(ThorContextIds.SETTINGS_SELECTION, control, width, height) : new float[4];
     }
 
     static int kingdomControlAt(final float x, final float y, final float width, final float height,
@@ -340,6 +357,29 @@ final class ThorBrowserState
 
     static float[] rowBounds(String context, int control, float width, float height, int count)
     {
+        if (ThorContextIds.SETTINGS.equals(context) && isRowControl(control))
+        {
+            int row = control - CONTROL_FIRST_ROW;
+            if (row >= count || (count != AUDIO_ROWS && count != 6 && count != SETTINGS_ROWS)) return new float[4];
+            if (count == AUDIO_ROWS)
+            {
+                if (row == 4)
+                    return new float[]{width * .20f, height * .638f, width * .80f, height * .763f};
+                float top = .20f + (row / 2) * .22f;
+                float left = row % 2 == 0 ? .055f : .765f;
+                return new float[]{width * left, height * top, width * (left + .18f), height * (top + .18f)};
+            }
+            // Save/load, quick settings and destructive actions occupy separate bands.
+            boolean menu = count == SETTINGS_ROWS;
+            int columns = menu && row >= 2 ? 3 : 2;
+            int column = menu && row >= 2 ? (row - 2) % 3 : row % 2;
+            int line = menu ? (row < 2 ? 0 : row < 5 ? 1 : 2) : row / 2;
+            float cell = .91f / columns;
+            float left = .055f + cell * column;
+            float top = .21f + line * .192f;
+            return new float[]{width * left, height * top, width * (left + cell - .02f),
+                    height * (top + (menu && line == 2 ? .124f : .168f))};
+        }
         if (!ThorContextIds.TOWN_HALL.equals(context) || control < CONTROL_FIRST_ROW
                 || control >= CONTROL_FIRST_ROW + TOWN_HALL_PAGE_SIZE || count <= 0)
             return boundsForControl(context, control, width, height);
@@ -351,12 +391,13 @@ final class ThorBrowserState
     static int controlAt(final String contextId, final float x, final float y,
                          final float width, final float height, final int rowCount)
     {
-        final int visibleRows = ThorContextIds.TOWN_HALL.equals(contextId) ? TOWN_HALL_PAGE_SIZE
+        final int visibleRows = ThorContextIds.SETTINGS.equals(contextId) ? SETTINGS_ROWS
+                : ThorContextIds.TOWN_HALL.equals(contextId) ? TOWN_HALL_PAGE_SIZE
                 : ThorContextIds.CAMPAIGN_BROWSER.equals(contextId) ? CAMPAIGN_MAX_ROWS : SAVE_ROWS;
         for (int row = 0; row < Math.min(rowCount, visibleRows); ++row)
         {
             final float[] bounds = rowBounds(contextId, CONTROL_FIRST_ROW + row, width, height, rowCount);
-            if (x >= bounds[0] && x <= bounds[2] && y >= bounds[1] && y <= bounds[3])
+            if (bounds[2] > bounds[0] && x >= bounds[0] && x <= bounds[2] && y >= bounds[1] && y <= bounds[3])
                 return CONTROL_FIRST_ROW + row;
         }
         for (int control = CONTROL_PREVIOUS; control <= CONTROL_EDIT_NAME; ++control)

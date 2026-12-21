@@ -1,52 +1,52 @@
 {
   "schema_version": 1,
-  "feature_id": "thor-tavern-hiring",
-  "title": "Graphical Tavern and hero hiring",
-  "summary": "Compare both offers, choose a replacement when enabled and review the exact hire before spending gold.",
-  "preparation": "Verify the candidate checksum. Open VCMI Thor. TEST Thor is the separate local app. Use disposable saves with free Town visitor and garrison slots, enough gold for two hires, two offers and a reachable Adventure Tavern. Note starting gold and roster. Do not overwrite your saves.",
-  "limitations": "Invitations depend on game settings and eligible heroes. Native hiring closes immediately. Check the roster and balance for acceptance. Record unavailable scenarios as untested.",
+  "feature_id": "thor-companion-menus",
+  "title": "Companion menus and quick settings",
+  "summary": "Launch, choose a game, manage a session and adjust live Adventure, Battle and Audio preferences.",
+  "preparation": "Verify the checksum. Use disposable saves, a manual battle and installed game data. Record current settings before changes.",
+  "limitations": "Continue is unavailable on the native main menu. Network and campaign checks require suitable sessions and installed content. Record missing cases as untested.",
   "checks": [
     {
-      "id": "compare",
-      "title": "Compare heroes",
-      "steps": "Open Town → Services → Tavern. Compare the cards with upper hero inspection. Select the second hero below and check Details, Rumor and Guild, then return.",
-      "expected": "Both screens agree on the selection. Full portraits, names, classes, levels, specialties, skill icons and stacks match. Review shows the charge and remaining balance once. Check and gold rim identify the selection. Guild and inspection restore the Tavern."
+      "id": "home",
+      "title": "Launch and navigate",
+      "steps": "Cold start, open New and Load, try both modes, back out of Credits and High Scores, then cancel Quit.",
+      "expected": "The crest and two large primary actions appear. Each choice matches the upper menu. No old button responds during transitions."
     },
     {
-      "id": "invite",
-      "title": "Choose a replacement",
-      "steps": "When enabled, page forward, choose a replacement and page back. Try Random, then choose a named replacement again. Tap an empty row.",
-      "expected": "The hire stays visible. Only current rows respond. Random hides its result. The replacement persists across pages and matches the upper picker."
+      "id": "legacy",
+      "title": "Campaign and multiplayer",
+      "steps": "Browse campaign choices and bonuses. Open multiplayer setup and cancel a join. Check unavailable entries and an unsupported window.",
+      "expected": "Selection has a visible cue. Empty campaign lists and upper-only input are explained. Back returns to the correct parent."
     },
     {
-      "id": "review",
-      "title": "Review without spending",
-      "steps": "Note gold. Tap Review twice rapidly at the same spot. Try Back and reopen. Hold Hire while changing the upper selection, then release. Drag away and try a second finger.",
-      "expected": "Review shows the exact hero, army, destination, replacement when available, price and remaining gold. Back restores the page. No cancelled, repeated Review or stale tap hires anyone."
+      "id": "session",
+      "title": "Game menu",
+      "steps": "Open Game menu on Adventure and in a manual battle. Check guest restrictions when possible. Cancel Restart, Main menu and Quit.",
+      "expected": "Save and Load stay in place. Save is blocked in battle. Guest restrictions and upper confirmations agree. Return to game closes Settings."
     },
     {
-      "id": "resume",
-      "title": "Interrupt Review",
-      "steps": "During Review, toggle the panel, reconnect the display and background/resume. Try upper touch and controller input. Test with the lower display disabled.",
-      "expected": "Only one live deck returns, with current choices and no pending Hire. Upper controls and single-screen play remain usable."
+      "id": "options",
+      "title": "Adventure and Battle",
+      "steps": "Open each category, cycle both movement speeds, animation and queue through wraparound. Change each toggle, compare above, then restore. Change tabs above.",
+      "expected": "Current values and enabled states agree. Game menu returns without closing Settings. No display, mouse or unrelated controls appear."
     },
     {
-      "id": "town",
-      "title": "Hire once in Town",
-      "steps": "Review again and tap Hire rapidly. Compare gold and visiting army in Town. Move the visitor into an empty garrison and hire again. Check Services and Army immediately, before reopening any window. Reopen the Tavern with the visitor present and inspect the replacement.",
-      "expected": "Each hire adds one hero. Both Town tabs show the new balance immediately after each charge. The first hero and army remain in the garrison. Town controls return. An occupied town blocks another hire. Offers refresh under native rules."
+      "id": "audio",
+      "title": "Audio",
+      "steps": "Note initial levels. Tap Mute both, verify silence and restore the exact levels before leaving Settings. Adjust both channels to each limit and compare the upper sliders. Restore the original values above.",
+      "expected": "Mute changes both game sliders. Each step button adjusts only its channel by ten or the remaining distance. Outward buttons disable at the limits."
     },
     {
-      "id": "adventure",
-      "title": "Hire on the Adventure map",
-      "steps": "Use a reachable map Tavern. Compare offers, cancel once, reopen and hire. Check the Adventure roster, army and gold.",
-      "expected": "The destination says Adventure map. Cancel spends nothing. Success returns to Adventure with the correct hero and one deduction. No old Tavern controls remain."
+      "id": "files",
+      "title": "Save and load",
+      "steps": "Use a disposable game. Edit a long filename, save, cancel overwrite, browse pages, select the save and load it.",
+      "expected": "Both ends of long names remain identifiable. Selection, confirmation and destination agree. Back does not save or load."
     },
     {
-      "id": "blocked",
-      "title": "Check restrictions and fallback",
-      "steps": "Use available saves with low gold, hero limit or missing offers. Try long names, missing artwork and a compact frame where possible.",
-      "expected": "The native reason or shortfall is readable. Empty slots stay fixed and inert. Blocked hires cannot enter Review. Labels remain usable without art, overlap or clipped controls."
+      "id": "lifecycle",
+      "title": "Interrupt and resume",
+      "steps": "Try rapid taps, a second pointer and a held press across an upper modal. Background and resume, toggle the companion and reconnect. Test upper touch and controller input.",
+      "expected": "No stale action or unintended confirmation. Both screens restore the correct context. Upper input works with and without the companion."
     }
   ]
 }
