@@ -59,6 +59,8 @@ Status values: `planned`, `proposed`, `approved`, `in progress`, `awaiting CI`, 
 
 ## Current state
 
+- **Thor 1.0.1 — awaiting CI.** [PR #80](https://github.com/CapnChaosDK/vcmi_thor/pull/80) follows [Thor 1.0](https://github.com/CapnChaosDK/vcmi_thor/releases/tag/thor-v1.0). [Official candidate run](https://github.com/CapnChaosDK/vcmi_thor/actions/runs/50775806250) targets `e80065a10f9378c4b14897fb9f869faa431a3b3f`. See [local checks](#recruitment-readability-and-reusable-local-checks) for the tested APK and remaining coverage. Official package verification, in-place update, startup and save checks are pending.
+
 - **Release stabilization.** The user accepted [Slice 78](#slice-78-acceptance-and-promotion), the final feature. Feature development is closed. Limit work to demonstrated release blockers, affected regression checks and release preparation. No Slice 79.
 
 - The user accepted the focused [Slice 77 coverage](#slice-77-acceptance-and-promotion) for merge. The verified official candidate includes graphical Blacksmith and Mage Guild with the larger description layout.
@@ -3738,7 +3740,7 @@ The official launcher remains **VCMI Thor** (`is.xyz.vcmi.thor`). Local release 
 
 ## Release stabilization — Adventure playtest
 
-- Status is **awaiting local testing**. The [validation plan](CI/thor-validation-plan.json) covers the chest, level gain, held inspection, dwelling purchase and interrupted input.
+- Initial local build. The [validation plan](CI/thor-validation-plan.json) covers the chest, level gain, held inspection, dwelling purchase and interrupted input.
 - The lower encounter panel separates the explanation from the selectable cards. Reward and confirmation labels use the short translated Experience name. Level choices include the offered proficiency. Paging and hit testing share the same control bounds.
 - Holding Y on a standard text popup shows a read-only information dialog with visible component captions. Unsupported multi-page inspections and specialized popup windows remain on the upper screen. The Thor-only popup hooks must continue to call the upstream activation and deactivation methods during merges. The window publisher now forwards Adventure dwellings through the existing recruitment transport and owner checks.
 - Review checkpoint covered selection, confirmation, cancellation, disabled and pending actions, parent restoration and stale input. Review found that inspection ownership required the information modal type. The corrected store test verifies retention and withdrawal without actions. No changes to saves, game rules or controller defaults.
@@ -3749,11 +3751,11 @@ The official launcher remains **VCMI Thor** (`is.xyz.vcmi.thor`). Local release 
 - On the previous local build, chest pages included generic resource and experience help. Dragging off Confirm cancelled the gesture. Skill selection matched across displays and survived Home and resume. Touch inspection matched the Magic Well. Both Town recruitment paths synchronized quantities and cancellation retained 22,400 gold. These observations do not cover the new build.
 - Resource and Experience choices retain the original question and omit generic help. Other descriptions and long questions still page. A single page without Cancel uses a full-width confirmation. Read-only inspection has a separate panel and dismissal hint. Both upstream touch handlers wait for a second tap after a long press. The lower display leaves that behavior intact. Recruitment cards share adaptive bounds with touch handling.
 - Review covered page and footer hit regions, selected and pending states, owner withdrawal, and the unchanged upstream input and purchase routes. Thor-Dev passed 209 native and 229 Android tests. TEST Thor was updated in place on AYN Thor `42d0284`. Installed APK SHA-256 `7dd9c0f09288088dc434207ad7e9cf7e206dd6a62802596cdae9ee19a068f9f7` matched the verified ARM64 build. Stick speed remained 650.
-- **Awaiting local testing** against the [updated plan](CI/thor-validation-plan.json), including physical Y, map dwellings and display recreation. No official candidate submitted.
+- This intermediate build preceded the map dwelling tests below. The [validation plan](CI/thor-validation-plan.json) tracks the complete journey.
 
 ### Recruitment readability and reusable local checks
 
 - The Review ledger uses space reclaimed from sparse creature cards. The slider rail runs below both labels and shares the full touch range. Recruitment artwork is limited to twice its decoded size. Review checked card bounds, ledger spacing, stable footer positions, cancellation and pending purchase behavior. No native rules or transport changed.
 - Thor-Dev passed 229 Android tests and the upstream boundary check passed. AYN Thor `42d0284` installed the verified ARM64 TEST Thor APK with SHA-256 `612639c596ef447f51b1661bc7acb5bf1be6c4e383046e111d39226796b1f2c2`. The [validation plan](CI/thor-validation-plan.json) remains the candidate checklist.
 - Reclamation Day 3, local save `Thor03ChestAndOrcs` (private, outside Git). Choose Thant and tap the foot of the Orc Tower northwest of him twice. Three Orcs showed 450 gold, then an upper increment gave four for 600. Cancelling preserved 22,400. After reload, buying seven added seven Orcs to Thant and left 21,350. Agoura Review showed five Goblins and nine Wolf Riders for 1,100. Krellion's chest offered 1,500 Gold or 1,000 Experience and the latter triggered level 4. Reload restored 22,400 and the unopened encounters.
-- Four local saves were backed up with verified hashes. Physical Y, reconnect, insufficient funds, rapid duplicate purchase and dense modded recruitment remain unverified on this build. Awaiting local testing before publication.
+- Four local saves were backed up with verified hashes. Physical Y, reconnect, insufficient funds, rapid duplicate purchase and dense modded recruitment remain unverified on this build. The official candidate is tracked under [Current state](#current-state).
