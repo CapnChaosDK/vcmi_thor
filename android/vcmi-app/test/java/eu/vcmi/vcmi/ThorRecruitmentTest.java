@@ -8,6 +8,25 @@ import static org.junit.Assert.assertTrue;
 
 public class ThorRecruitmentTest
 {
+    @Test
+    public void recruitmentCardsUseAvailableSpaceWithoutCoveringTheArmy()
+    {
+        for (int size : new int[]{4, 8})
+            for (int count = 1; count <= size; ++count)
+                for (int i = 0; i < count; ++i)
+                {
+                    float[] a = ThorRecruitmentState.cardBounds(size, count, i);
+                    assertTrue(a[1] >= .155f && a[1] + a[3] < .525f);
+                    if (count <= 2) assertTrue(a[3] > .17f);
+                    if (count == 1) assertTrue(a[2] > .9f);
+                    for (int j = 0; j < i; ++j)
+                    {
+                        float[] b = ThorRecruitmentState.cardBounds(size, count, j);
+                        assertTrue(b[0] + b[2] < a[0] || b[1] + b[3] < a[1]);
+                    }
+                }
+    }
+
     private ThorRecruitmentState state(final String context, final int mode, final int count)
     {
         final int[] targets = new int[count];

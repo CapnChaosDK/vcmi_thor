@@ -1569,6 +1569,14 @@ final class ThorSecondScreenPresentation extends Presentation
             }
         }
 
+        private boolean singleEncounterConfirm()
+        {
+            return ThorContextIds.ENCOUNTER_CHOICE.equals(contextId) && browser.pageCount == 1
+                    && !isActionEnabled(ThorActionIds.WINDOW_PREVIOUS)
+                    && !isActionEnabled(ThorActionIds.WINDOW_NEXT)
+                    && !isActionEnabled(ThorActionIds.WINDOW_CLOSE);
+        }
+
         private RectF browserControlBounds(final int control, final RectF frame)
         {
             final boolean choice = ThorBrowserState.isEncounter(contextId);
@@ -1578,7 +1586,7 @@ final class ThorSecondScreenPresentation extends Presentation
                     : ThorContextIds.KINGDOM_OVERVIEW.equals(contextId)
                     ? ThorBrowserState.kingdomBounds(control, frame.width(), frame.height())
                     : choice || ThorBrowserState.isDialog(contextId) ? ThorBrowserState.encounterBounds(control, frame.width(), frame.height(),
-                            getResources().getDisplayMetrics().density, choice, browser.rowCount())
+                            getResources().getDisplayMetrics().density, choice, browser.rowCount(), singleEncounterConfirm())
                     : ThorBrowserState.rowBounds(contextId, control, frame.width(), frame.height(), browser.rowCount());
             return new RectF(frame.left + bounds[0], frame.top + bounds[1],
                     frame.left + bounds[2], frame.top + bounds[3]);
@@ -1709,7 +1717,8 @@ final class ThorSecondScreenPresentation extends Presentation
                 for (int position = 0; position < size; ++position)
                 {
                     int i = recruitment.rowIndexOnPage(recruitmentPage, position, size);
-                    if (i >= 0 && ThorRecruitmentDeck.card(frame, position).contains(x, y)
+                    if (i >= 0 && ThorRecruitmentDeck.card(frame, size,
+                            recruitment.rows.length - recruitmentPage * size, position).contains(x, y)
                             && recruitment.rows[i].canEdit(ThorRecruitmentState.SELECT_ROW))
                         return new RecruitmentHit(recruitment.rows[i].target, ThorRecruitmentState.SELECT_ROW);
                 }
@@ -2035,8 +2044,12 @@ final class ThorSecondScreenPresentation extends Presentation
 
             final float h = frame.height();
             final float headerRight = hapticsToggleBounds().left - frame.width() * .02f;
-            drawFittedText(canvas, getContext().getString(R.string.thor_encounter_pages, title,
-                            browser.page + 1, browser.pageCount),
+            final boolean textPages = isActionEnabled(ThorActionIds.WINDOW_PREVIOUS)
+                    || isActionEnabled(ThorActionIds.WINDOW_NEXT);
+            final String heading = browser.pageCount > 1
+                    ? getContext().getString(R.string.thor_encounter_pages, title, browser.page + 1, browser.pageCount)
+                    : textPages ? title : getContext().getString(R.string.thor_encounter_choose);
+            drawFittedText(canvas, heading,
                     (firstRow.left + headerRight) / 2, frame.top + h * .07f,
                     headerRight - firstRow.left, Math.min(17f * density, h * .038f));
             final RectF reading = new RectF(firstRow.left, frame.top + h * .13f,
@@ -2095,6 +2108,12 @@ final class ThorSecondScreenPresentation extends Presentation
             return text.replaceAll("\\{#[0-9a-fA-F]{6}\\|", "").replace("{", "").replace("}", "");
         }
 
+        private boolean isReadOnlyInspection()
+        {
+            return ThorContextIds.DIALOG_INFORMATION.equals(contextId) && enabledActionMask == 0
+                    && browser.pageCount == 1;
+        }
+
         private void drawDialogText(final Canvas canvas, final RectF frame, final float density,
                                     final float top, final float height)
         {
@@ -2102,7 +2121,8 @@ final class ThorSecondScreenPresentation extends Presentation
             final String message = dialogText(String.join("", detailLines));
             final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
             textPaint.setColor(ThorContextIds.BATTLE_RESULT.equals(contextId)
-                    || ThorContextIds.ENCOUNTER_CHOICE.equals(contextId) ? TEXT : PARCHMENT_DARK);
+                    || ThorContextIds.ENCOUNTER_CHOICE.equals(contextId)
+                    || isReadOnlyInspection() ? TEXT : PARCHMENT_DARK);
             final int width = Math.max(1, (int) (frame.width() * .86f));
             StaticLayout textLayout;
             float size = Math.min(28f * density, frame.height() * .047f);
@@ -2122,6 +2142,26 @@ final class ThorSecondScreenPresentation extends Presentation
 
         private void drawDialogDashboard(final Canvas canvas, final RectF frame, final float density)
         {
+            if (isReadOnlyInspection())
+            {
+                final float h = frame.height();
+                final float inset = frame.width() * .045f;
+                final RectF panel = new RectF(frame.left + inset, frame.top + h * .16f,
+                        frame.right - inset, frame.bottom - h * .15f);
+                skin.panel(canvas, panel, 0xd0181009);
+                skin.rim(canvas, panel, GOLD);
+                paint.setStyle(Paint.Style.FILL);
+                paint.setTextAlign(Paint.Align.CENTER);
+                paint.setColor(TEXT);
+                final float right = hapticsToggleBounds().left - inset;
+                drawFittedText(canvas, title, (panel.left + right) / 2, frame.top + h * .08f,
+                        right - panel.left, h * .05f);
+                drawDialogText(canvas, frame, density, h * .19f, h * .63f);
+                paint.setColor(PARCHMENT_DARK);
+                drawFittedText(canvas, getContext().getString(R.string.thor_inspection_hint),
+                        frame.centerX(), frame.bottom - h * .08f, panel.width(), h * .036f);
+                return;
+            }
             paint.setStyle(Paint.Style.FILL);
             paint.setTextAlign(Paint.Align.CENTER);
             paint.setColor(TEXT);
@@ -3894,7 +3934,7 @@ final class ThorSecondScreenPresentation extends Presentation
             if (choice || ThorBrowserState.isDialog(contextId))
                 return ThorBrowserState.encounterControlAt(x - frame.left, y - frame.top,
                         frame.width(), frame.height(), getResources().getDisplayMetrics().density,
-                        browser.rowCount(), choice);
+                        browser.rowCount(), choice, singleEncounterConfirm());
             return ThorBrowserState.controlAt(contextId, x - frame.left, y - frame.top,
                     frame.width(), frame.height(), browser.rowCount());
         }

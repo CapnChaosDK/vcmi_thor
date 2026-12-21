@@ -306,9 +306,19 @@ void CSelWindow::publishThorEncounter()
 			publishThorEncounterContext();
 			return;
 		}
-		const auto description = thorChoices[selected]->getDescription();
-		if(!description.empty())
-			question += "\n\n" + context.status + "\n" + description;
+		// Resource and experience descriptions are generic help, not encounter text.
+		const auto type = thorChoices[selected]->data.type;
+		if(type == ComponentType::RESOURCE || type == ComponentType::EXPERIENCE)
+		{
+			if(question.empty())
+				question = context.status;
+		}
+		else
+		{
+			const auto description = thorChoices[selected]->getDescription();
+			if(!description.empty())
+				question += "\n\n" + context.status + "\n" + description;
+		}
 		if(!buttons.empty() && !buttons[0]->isBlocked() && !buttons[0]->isDisabled())
 			context.enabledActionMask |= thorActionMask(ThorAction::WINDOW_CONFIRM);
 	}

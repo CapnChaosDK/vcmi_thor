@@ -279,6 +279,13 @@ final class ThorBrowserState
     static float[] encounterBounds(final int control, final float width, final float height,
                                    final float density, final boolean choice, final int rowCount)
     {
+        return encounterBounds(control, width, height, density, choice, rowCount, false);
+    }
+
+    static float[] encounterBounds(final int control, final float width, final float height,
+                                   final float density, final boolean choice, final int rowCount,
+                                   final boolean singleConfirm)
+    {
         final float side = width * .055f;
         final float gap = 4f * density;
         final float content = width - 2f * side;
@@ -301,6 +308,11 @@ final class ThorBrowserState
             final float cell = (content - gap) / 2f;
             final float left = side + (index % 2) * (cell + gap);
             return new float[]{left, top, left + cell, top + cardHeight};
+        }
+        if (singleConfirm)
+        {
+            if (control != CONTROL_PRIMARY) return new float[4];
+            return new float[]{side, pagingTop + target * .35f, width - side, bottom};
         }
         final boolean text = control == CONTROL_TEXT_PREVIOUS || control == CONTROL_TEXT_NEXT;
         if (text || control == CONTROL_PREVIOUS || control == CONTROL_NEXT)
@@ -331,12 +343,13 @@ final class ThorBrowserState
     }
 
     static int encounterControlAt(final float x, final float y, final float width, final float height,
-                                  final float density, final int rowCount, final boolean choice)
+                                  final float density, final int rowCount, final boolean choice,
+                                  final boolean singleConfirm)
     {
         for (int control = CONTROL_FIRST_ROW; control <= CONTROL_TEXT_NEXT; ++control)
         {
             if (isRowControl(control) && control - CONTROL_FIRST_ROW >= rowCount) continue;
-            final float[] bounds = encounterBounds(control, width, height, density, choice, rowCount);
+            final float[] bounds = encounterBounds(control, width, height, density, choice, rowCount, singleConfirm);
             if (bounds[2] > bounds[0] && x >= bounds[0] && x < bounds[2]
                     && y >= bounds[1] && y < bounds[3])
                 return control;
