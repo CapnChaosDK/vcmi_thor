@@ -498,7 +498,7 @@ Android stores only the zoom preference alongside Map first. Recreating the lowe
 
 - Start with a frequent player decision. Put the information needed for it beside the action. Count taps across the whole journey, including the return. Town opens directly on Services and keeps detailed transfers on Army.
 - Give repeated controls stable locations. Separate selection from entry or confirmation. Reserve disabled targets so a second tap cannot trigger a newly positioned command. Keep page, tab and footer IDs outside row ranges.
-- Use the shared ThorSkin panels, readable text, gold outlines and a second selection cue. Fit long labels within their own bounds. Check both the 1080 × 1240 reference panel and smaller frames. Reserve space for haptics, navigation and gaps between targets.
+- Use the shared ThorSkin panels, readable text, gold outlines and a second selection cue. Fit long labels within their own bounds. Check both the 1080 × 1240 reference panel and smaller frames. Reserve space for navigation and gaps between targets. Only the Game menu header contains haptics and left stick settings.
 - Use installed portraits, creatures and building images for recognition. Keep labels and enabled state independent of image availability. Never bundle game assets. Limit decoded dimensions, bytes and cache entries. Accept only keys referenced by the current context and revision.
 - Preserve layout preferences and zoom across child windows. Discard transient targets, gestures and pending selections when owners change. Test drag cancellation, rapid taps, a second pointer, interrupted windows, display recreation and upper input on the physical device.
 - Send only bounded visible data. MainGUI rechecks ownership, stable identity, revision and availability before invoking the ordinary upstream action. Keep rule calculations and gameplay state in their native owners.
@@ -506,7 +506,7 @@ Android stores only the zoom preference alongside Map first. Recreating the lowe
 - Show a short status on each card. Use a symbol and words alongside colour. Put the native reason, missing prerequisites or resource shortfall in the selected detail area.
 - Show the consequences before commitment. Keep resource order and number columns consistent across the overview, cost and remaining balance. Keep a second tap on Review outside the purchase target.
 - Keep frequent session actions on the first menu page. Compare every upper action with its lower route, including restricted modes and cancellation. Restore a reviewed selection only from a matching live owner.
-- Inspect the rendered header with real names, haptics and resource totals. Reserve each line once and check both dense and short lists on hardware.
+- Inspect the rendered header with real names and resource totals. Reserve each line once and check both dense and short lists on hardware.
 
 ### Recruitment and army preparation (Slice 75)
 

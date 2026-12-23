@@ -150,6 +150,9 @@
     <string name="thor_town_resources">Gold %1$d · Wood %2$d · Ore %3$d</string>
     <string name="thor_town_rare">Mercury %1$d · Sulfur %2$d · Crystal %3$d · Gems %4$d</string>
     <string name="thor_tab_towns">Towns</string>
+    <string name="thor_stick_precision">Left stick: Precision</string>
+    <string name="thor_stick_standard">Left stick: Standard</string>
+    <string name="thor_stick_fast">Left stick: Fast</string>
     <string name="thor_haptics_on">Haptics: On</string>
     <string name="thor_haptics_off">Haptics: Off</string>
     <string name="thor_no_heroes">No heroes</string>

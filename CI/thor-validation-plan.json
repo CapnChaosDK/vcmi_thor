@@ -1,46 +1,28 @@
 {
   "schema_version": 1,
-  "feature_id": "thor-companion-menus",
-  "title": "Companion menus and quick settings",
-  "summary": "Launch, choose a game, manage a session and adjust live Adventure, Battle and Audio preferences.",
-  "preparation": "Verify the checksum. Use disposable saves, a manual battle and installed game data. Record current settings before changes.",
-  "limitations": "Continue is unavailable on the native main menu. Network and campaign checks require suitable sessions and installed content. Record missing cases as untested.",
+  "feature_id": "thor-stick-settings",
+  "title": "Left stick and haptics",
+  "summary": "Adjust left stick response and lower-screen haptics in the Game menu.",
+  "preparation": "Verify the checksum. Load a disposable save on Thor with system touch feedback enabled. Record existing preferences.",
+  "limitations": "Physical stick response and vibration require a device. Compare at the same game resolution.",
   "checks": [
     {
-      "id": "home",
-      "title": "Launch and navigate",
-      "steps": "Cold start, open New and Load, try both modes, back out of Credits and High Scores, then cancel Quit.",
-      "expected": "The crest and two large primary actions appear. Each choice matches the upper menu. No old button responds during transitions."
+      "id": "menu",
+      "title": "Find both settings",
+      "steps": "Open the Game menu from Adventure and Battle. Visit Audio, return and close. Check Town, map focus and the main menu.",
+      "expected": "Both settings appear only on the Game menu. Labels fit. Map focus, menu and return work. No stray haptics button."
     },
     {
-      "id": "legacy",
-      "title": "Campaign and multiplayer",
-      "steps": "Browse campaign choices and bonuses. Open multiplayer setup and cancel a join. Check unavailable entries and an unsupported window.",
-      "expected": "Selection has a visible cue. Empty campaign lists and upper-only input are explained. Back returns to the correct parent."
+      "id": "stick",
+      "title": "Compare cursor response",
+      "steps": "Start with no saved preset. Cycle Standard, Precision, Fast and Standard. Return to play after each choice and compare partial and full travel in both directions. Check neutral, right stick, triggers and upper touch.",
+      "expected": "Standard starts slower than the previous build. Precision is slowest. Fast matches the old response. No drift or change to other inputs."
     },
     {
-      "id": "session",
-      "title": "Game menu",
-      "steps": "Open Game menu on Adventure and in a manual battle. Check guest restrictions when possible. Cancel Restart, Main menu and Quit.",
-      "expected": "Save and Load stay in place. Save is blocked in battle. Guest restrictions and upper confirmations agree. Return to game closes Settings."
-    },
-    {
-      "id": "options",
-      "title": "Adventure and Battle",
-      "steps": "Open each category, cycle both movement speeds, animation and queue through wraparound. Change each toggle, compare above, then restore. Change tabs above.",
-      "expected": "Current values and enabled states agree. Game menu returns without closing Settings. No display, mouse or unrelated controls appear."
-    },
-    {
-      "id": "audio",
-      "title": "Audio",
-      "steps": "Note initial levels. Tap Mute both, verify silence and restore the exact levels before leaving Settings. Adjust both channels to each limit and compare the upper sliders. Restore the original values above.",
-      "expected": "Mute changes both game sliders. Each step button adjusts only its channel by ten or the remaining distance. Outward buttons disable at the limits."
-    },
-    {
-      "id": "files",
-      "title": "Save and load",
-      "steps": "Use a disposable game. Edit a long filename, save, cancel overwrite, browse pages, select the save and load it.",
-      "expected": "Both ends of long names remain identifiable. Selection, confirmation and destination agree. Back does not save or load."
+      "id": "feedback",
+      "title": "Check feedback and persistence",
+      "steps": "Toggle haptics off and try an accepted action. Enable it and repeat. Set Precision, restart and reopen the Game menu. Disable system touch feedback and repeat.",
+      "expected": "Both choices persist independently. Only enabled feedback can vibrate and Android can suppress it."
     },
     {
       "id": "lifecycle",

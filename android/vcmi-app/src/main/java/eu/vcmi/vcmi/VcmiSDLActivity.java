@@ -10,6 +10,7 @@ import android.os.IBinder;
 import android.os.Message;
 import android.os.Messenger;
 import android.os.RemoteException;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -35,6 +36,25 @@ public class VcmiSDLActivity extends SDLActivity
     Messenger mServiceMessenger = null;
     boolean mIsServerServiceBound;
     private View mProgressBar;
+    @Override
+    public boolean dispatchGenericMotionEvent(MotionEvent event)
+    {
+        if (!BuildConfig.AYN_THOR_BUILD || !ThorStick.applies(event))
+            return super.dispatchGenericMotionEvent(event);
+        ThorStick preset = ThorStick.load(this);
+        if (preset == ThorStick.FAST)
+            return super.dispatchGenericMotionEvent(event);
+        MotionEvent adjusted = preset.adjust(event);
+        try
+        {
+            return super.dispatchGenericMotionEvent(adjusted);
+        }
+        finally
+        {
+            adjusted.recycle();
+        }
+    }
+
     private ThorSecondScreenController mThorSecondScreenController;
 
     private ServiceConnection mServerServiceConnection = new ServiceConnection()
